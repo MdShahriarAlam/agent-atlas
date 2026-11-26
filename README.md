@@ -27,7 +27,7 @@ Then open http://localhost:5173. (Opening `index.html` directly won't load the n
 
 ## Status
 
-Done (14 lessons, 203 steps, 112 quiz questions):
+Done (21 lessons, 314 steps, 168 quiz questions):
 
 - L01 What Are Agents? · T01 The Agent Loop & Harness Design
 - L02 Tool Use · T02 Tools at Scale & Under Attack
@@ -36,5 +36,9 @@ Done (14 lessons, 203 steps, 112 quiz questions):
 - L05 Planning and Task Decomposition · T05 Multi-Agent Systems and Search
 - L06 Coding Agents · T06 Coding Agents in the Real World
 - L07 Computer Use Agents · T07 Seeing, Clicking and Staying Safe
+- L08 SFT for Agents · T10 Building an Agent SFT Pipeline
+- L09 RL Foundations · T11 Keeping Policy Gradients Honest
+- L11 Advanced RL · T12 Rewards, Verifiers and Reward Hacking
+- L12 RL Systems
 
 The rest of the course is planned in `PLAN.md`.
