@@ -363,7 +363,7 @@ const go = i => { if (i >= 0 && i < cur.lesson.steps.length) location.hash = `#/
 function render(lesson, i) {
   const step = lesson.steps[i], n = lesson.steps.length;
   const same = L.filter(l => l.track === lesson.track), pos = same.indexOf(lesson);
-  document.title = `${lesson.code} · ${lesson.title} · Agent Atlas`;
+  document.title = `${lesson.code} · ${lesson.title} · AI Agents`;
   $('crumb').textContent = `${lesson.track} / ${lesson.code} · ${pos + 1} of ${same.length}`;
   $('title').textContent = lesson.title;
   $('summary').textContent = lesson.summary;

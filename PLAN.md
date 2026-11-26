@@ -52,6 +52,6 @@ Copy-Item -Recurse -Force "G:\My Drive\Obsidian\CMU AI Agents\*" notes\; Copy-It
 | **5 (done)** | L08 SFT, L09 RL Foundations, L11 Advanced RL, L12 RL Systems | T10 SFT, T11 Policy-Gradient RL, T12 Rewards & Reward Hacking |
 | **6 (done)** | L10 Deep Research, L20 Search over Trajectories, L21 Search & Planning | T08 Deep Research, T09 Evaluating Agents |
 | **7 (done)** | L13 Safety, L14 OpenHands, L15 Orchestration | T13 Orchestration, T14 Safety & Security |
-| 8 | L17 Human Work, L18 Multi-agent, L19 Human-AI Collaboration, L22 How to Trust Your AI Agents | T15 Human-Agent Interaction |
+| **8 (done)** | L17 Human Work, L18 Multi-agent, L19 Human-AI Collaboration, L22 How to Trust Your AI Agents | T15 Human-Agent Interaction |
 
 Each lesson ends with an 8-question quiz (`#/l01/quiz`) and remembers your best score. Later: deploy the site.

@@ -1,4 +1,4 @@
-# Agent Atlas
+# AI Agents
 
 Interactive, step-by-step visual lessons for **CMU 11-768 AI Agents**, built from my course notes.
 
@@ -27,7 +27,7 @@ Then open http://localhost:5173. (Opening `index.html` directly won't load the n
 
 ## Status
 
-Done (31 lessons, 468 steps, 248 quiz questions):
+Done (36 lessons, 543 steps, 288 quiz questions):
 
 - L01 What Are Agents? · T01 The Agent Loop & Harness Design
 - L02 Tool Use · T02 Tools at Scale & Under Attack
@@ -45,5 +45,6 @@ Done (31 lessons, 468 steps, 248 quiz questions):
 - L13 Agent Safety · T14 Controls That Don't Trust the Model
 - L14 OpenHands
 - L15 Orchestration and Monitoring · T13 Durable Workflows and Fleet Monitoring
+- L17 AI Agents for Human Work · L18 Multi-agent Systems · L19 Human-AI Collaboration · L22 How to Trust Your AI Agents · T15 The Arithmetic of Working With Agents
 
-The rest of the course is planned in `PLAN.md`.
+All planned batches are done; see `PLAN.md`.

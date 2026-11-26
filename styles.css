@@ -40,7 +40,6 @@ code, kbd { font-family: var(--mono); font-size: .84em; background: var(--sunk);
 #results a:hover { background: var(--sunk); }
 #results b { font-family: var(--mono); color: var(--hs); margin-right: 6px; }
 #results .none { padding: 7px 10px; color: var(--muted); font-size: 14px; }
-.course-tag { font: 600 12px var(--mono); padding: 6px 10px; border-radius: 9px; border: 1.5px solid var(--line-2); background: var(--card); }
 
 /* Drawer */
 #drawer { position: fixed; z-index: 40; top: 0; bottom: 0; left: 0; width: 330px; max-width: 88vw; padding: 18px; background: var(--card); border-right: 1.5px solid var(--line-2); transform: translateX(-102%); transition: transform .25s ease; display: flex; flex-direction: column; gap: 8px; overflow-y: auto; }
@@ -326,7 +325,7 @@ h1 { margin: 4px 0 2px; font: 800 30px/1.15 var(--mono); letter-spacing: -.02em;
   .layout { padding: 12px; }
   .search input { width: 44px; padding-right: 10px; }
   .search input:focus { width: 200px; }
-  .search kbd, .brand span, .course-tag { display: none; }
+  .search kbd, .brand span { display: none; }
   .lesson-head { flex-direction: column; }
   .chips { padding-top: 0; justify-content: flex-start; }
   h1 { font-size: 24px; }
