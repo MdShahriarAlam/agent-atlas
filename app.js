@@ -346,6 +346,10 @@ function moveCamera(to) {
 
 /* ---------- Page ---------- */
 function route() {
+  // Study pages (review, exam, paths, map, …) replace the lesson layout; features.js draws them.
+  const pm = location.hash.match(/^#\/(review|exam|flash|paths|map|text|notes|progress|result)(?:\/(.*))?$/);
+  document.body.classList.toggle('page-mode', !!pm);
+  if (pm) { setAutoplay(false); togglePause(true); window.showPage(pm[1], pm[2]); renderDrawer(cur?.lesson); openDrawer(false); scrollTo(0, 0); return; }
   const m = location.hash.match(/^#\/([\w-]+)(?:\/(\d+|quiz))?/);
   const lesson = L.find(l => l.id === m?.[1]) || L[0];
   const quiz = m?.[2] === 'quiz' && !!lesson.quiz;
@@ -406,6 +410,7 @@ function render(lesson, i) {
     `<li class="${i >= at ? 'got' : ''}"><span class="box" aria-hidden="true">${i >= at ? '✓' : ''}</span>${esc(t)}</li>`).join('')}</ul>`;
 
   renderDrawer(lesson);
+  window.afterRender?.(lesson, i);
 }
 
 /* ---------- Glossary: underline the first use of each term in a step ---------- */
@@ -476,6 +481,7 @@ function renderQuiz(lesson) {
       <h2>${score === n ? 'Perfect score.' : score >= n * 0.7 ? 'Solid. Review the misses.' : 'Worth another pass.'}</h2>
       <ol class="quiz-review">${Q.map((q, k) => `<li class="${st.picks[k] === q.answer ? 'ok' : 'miss'}"><span aria-hidden="true">${st.picks[k] === q.answer ? '✓' : '✗'}</span><span class="rq">${q.q}</span></li>`).join('')}</ol>
       <p class="hint">Best score: ${best[lesson.id]} / ${n}</p>
+      ${window.quizExtras?.(lesson, score, n) || ''}
       <div class="panel-foot"><div class="btns"><button data-quiz="retry">↺ Retry</button>${nextLesson ? `<a class="primary" href="#/${nextLesson.id}/1">Next: ${esc(nextLesson.code)} →</a>` : back}</div></div>`;
     return;
   }
@@ -483,8 +489,8 @@ function renderQuiz(lesson) {
   $('panel').innerHTML = `
     <div class="step-head"><span class="step-no">Quiz · ${st.k + 1} / ${n}</span><span class="tag technique">check yourself</span></div>
     <h2 class="quiz-q">${q.q}</h2>
-    <div class="options" role="group" aria-label="Answers">${q.options.map((o, k) =>
-      `<button data-opt="${k}" class="opt${answered && k === q.answer ? ' right' : ''}${answered && k === pick && k !== q.answer ? ' wrong' : ''}"${answered ? ' disabled' : ''}><b>${'ABCD'[k]}</b><span>${o}</span></button>`).join('')}</div>
+    <div class="options" role="group" aria-label="Answers">${(window.qOrder?.(q) || q.options.map((_, k) => k)).map((k, pos) =>
+      `<button data-opt="${k}" class="opt${answered && k === q.answer ? ' right' : ''}${answered && k === pick && k !== q.answer ? ' wrong' : ''}"${answered ? ' disabled' : ''}><b>${'ABCD'[pos]}</b><span>${q.options[k]}</span></button>`).join('')}</div>
     ${answered ? `<div class="key ${pick === q.answer ? 'good' : 'bad'}"><span class="key-icon" aria-hidden="true">${pick === q.answer ? '✓' : '✗'}</span><div><strong>${pick === q.answer ? 'Correct' : 'Not quite'}</strong><p>${q.why}</p></div></div>` : ''}
     <div class="panel-foot"><div class="btns">${back}${answered ? `<button class="primary" data-quiz="next">${st.k + 1 < n ? 'Next question →' : 'See results →'}</button>` : '<button class="primary" disabled>Pick an answer</button>'}</div></div>`;
 }
@@ -496,7 +502,7 @@ function renderDrawer(lesson) {
       const ls = L.filter(l => l.track === t), d = ls.filter(l => done.has(l.id)).length;
       return `<details open><summary><span class="folder" aria-hidden="true"></span>${esc(t)}<small>${d}/${ls.length}</small></summary><ul>${ls.map(l =>
         `<li><a href="#/${l.id}/1"${l === lesson ? ' aria-current="page"' : ''}><span class="dot${done.has(l.id) ? ' done' : ''}"></span><b>${l.code}</b> ${esc(l.title)}</a></li>`).join('')}</ul></details>`;
-    }).join('') +
+    }).join('') + (window.drawerExtras?.() || '') +
     `<div class="drawer-foot"><span>Progress</span><div class="bar"><i style="width:${done.size / L.length * 100}%"></i></div><b>${done.size} / ${L.length}</b></div>`;
   $('close').onclick = () => openDrawer(false);
 }
@@ -521,8 +527,14 @@ function togglePause(p = !paused) {
 const q = $('q'), results = $('results');
 q.oninput = () => {
   const t = q.value.trim().toLowerCase();
-  const hits = t ? L.filter(l => (l.code + ' ' + l.title + ' ' + l.summary + ' ' + l.steps.map(s => s.title).join(' ')).toLowerCase().includes(t)) : [];
-  results.innerHTML = hits.map(l => `<li><a href="#/${l.id}/1"><b>${l.code}</b> ${esc(l.title)}</a></li>`).join('') || (t ? '<li class="none">No matches</li>' : '');
+  // lessons first, then individual steps (title, text, key idea), then glossary terms
+  const hits = [], plain = h => String(h || '').replace(/<[^>]+>/g, ' ').toLowerCase();
+  if (t) {
+    for (const l of L) if ((l.code + ' ' + l.title + ' ' + l.summary).toLowerCase().includes(t)) hits.push(`<a href="#/${l.id}/1"><b>${l.code}</b> ${esc(l.title)}</a>`);
+    for (const l of L) l.steps.forEach((s, k) => { if (hits.length < 16 && plain(s.title + ' ' + s.text + ' ' + s.key).includes(t)) hits.push(`<a href="#/${l.id}/${k + 1}"><b>${l.code}·${k + 1}</b> ${esc(s.title)}</a>`); });
+    for (const l of L) for (const [term, def] of Object.entries(l.glossary || {})) if (hits.length < 20 && term.toLowerCase().includes(t)) hits.push(`<a href="#/${l.id}/1"><b>${l.code}</b> <i>${esc(term)}</i>: ${esc(def.length > 70 ? def.slice(0, 70) + '…' : def)}</a>`);
+  }
+  results.innerHTML = hits.slice(0, 20).map(h => `<li>${h}</li>`).join('') || (t ? '<li class="none">No matches</li>' : '');
   results.hidden = !t;
 };
 q.onkeydown = e => {
@@ -542,7 +554,7 @@ document.addEventListener('click', e => {
   const opt = e.target.closest('[data-opt]'), qa = e.target.closest('[data-quiz]');
   if ((opt && !opt.disabled) || qa) {
     const st = quizState[cur.lesson.id];
-    if (opt) st.picks[st.k] = +opt.dataset.opt;
+    if (opt) { st.picks[st.k] = +opt.dataset.opt; window.recordAnswer?.(cur.lesson.id, st.k, st.picks[st.k] === cur.lesson.quiz[st.k].answer); }
     else if (qa.dataset.quiz === 'next') st.k++;
     else Object.assign(st, { k: 0, picks: [] });
     renderQuiz(cur.lesson);
@@ -574,6 +586,7 @@ $('theme').onclick = () => {
 addEventListener('keydown', e => {
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); q.focus(); return; }
   if (e.metaKey || e.ctrlKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+  if (document.body.classList.contains('page-mode')) { if (e.key === 'Escape') openDrawer(false); return; }
   if (cur.quiz && /^Arrow(Left|Right)$/.test(e.key)) { if (e.key === 'ArrowLeft') go(cur.i); return; }
   if (e.key === 'ArrowRight') go(cur.i + 1);
   else if (e.key === 'ArrowLeft') go(cur.i - 1);

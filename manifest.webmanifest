@@ -1,0 +1,10 @@
+{
+  "name": "AI Agents, step by step",
+  "short_name": "AI Agents",
+  "description": "Interactive visual lessons on AI agents.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#e6d9be",
+  "theme_color": "#e6d9be",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

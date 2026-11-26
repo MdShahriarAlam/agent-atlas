@@ -5,9 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AI Agents, step by step</title>
 <link rel="stylesheet" href="styles.css">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#e6d9be">
 <script>document.documentElement.dataset.theme = localStorage.getItem('theme') || 'light'</script>
 </head>
 <body>
+<button class="skip" onclick="document.getElementById('panel').focus()">Skip to the step text</button>
 <header class="top">
   <button id="menu" class="icon-btn" aria-label="Open course menu" aria-controls="drawer" aria-expanded="false">
     <svg viewBox="0 0 20 20" width="18" height="18"><path d="M3 5h14M3 10h14M3 15h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -74,6 +78,8 @@
   </div>
 </div>
 
+<section id="page" class="page" aria-live="polite"></section>
+
 <div class="tip" id="tip" role="tooltip" hidden></div>
 <aside class="reader" id="reader" aria-label="Course notes" hidden>
   <div class="reader-head"><b id="reader-title"></b><button class="icon-btn sm" id="reader-close" aria-label="Close notes" onclick="closeNote()">✕</button></div>
@@ -117,6 +123,8 @@
 <script src="lessons/l20.js"></script>
 <script src="lessons/l21.js"></script>
 <script src="lessons/l22.js"></script>
+<script src="calc.js"></script>
+<script src="features.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
