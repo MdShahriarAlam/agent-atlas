@@ -14,6 +14,16 @@ npx http-server -p 5173 -c-1
 
 Then open http://localhost:5173. (Opening `index.html` directly won't load the notes reader, because browsers block `fetch` from `file://`.)
 
+## Deploy
+
+The site is hosted on Vercel as the `ai-agents` project and is live at https://agent-atlas-red.vercel.app. Deploy the current folder to production with:
+
+```
+vercel deploy --prod --project ai-agents
+```
+
+`.vercelignore` keeps local tool state (`.claude/`, `.impeccable/`) and `archive/` out of the upload.
+
 ## Layout
 
 | Path | What it is |
