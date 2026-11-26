@@ -27,7 +27,7 @@ Then open http://localhost:5173. (Opening `index.html` directly won't load the n
 
 ## Status
 
-Done (21 lessons, 314 steps, 168 quiz questions):
+Done (31 lessons, 468 steps, 248 quiz questions):
 
 - L01 What Are Agents? · T01 The Agent Loop & Harness Design
 - L02 Tool Use · T02 Tools at Scale & Under Attack
@@ -40,5 +40,10 @@ Done (21 lessons, 314 steps, 168 quiz questions):
 - L09 RL Foundations · T11 Keeping Policy Gradients Honest
 - L11 Advanced RL · T12 Rewards, Verifiers and Reward Hacking
 - L12 RL Systems
+- L10 Deep Research Agents · T08 Retrieval, Citations and Budgets
+- L20 Search over Trajectories · L21 Search and Planning · T09 Measuring Agents Honestly
+- L13 Agent Safety · T14 Controls That Don't Trust the Model
+- L14 OpenHands
+- L15 Orchestration and Monitoring · T13 Durable Workflows and Fleet Monitoring
 
 The rest of the course is planned in `PLAN.md`.
