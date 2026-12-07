@@ -2,7 +2,7 @@
 
 Interactive, step-by-step visual lessons for **CMU 11-768 AI Agents**, built from my course notes.
 
-Each lesson is an animated isometric diagram with a step-by-step explanation: messages play one at a time with captions (and optional voice), metrics update as you go, and every step links to the matching section of the full notes. Lessons end with an 8-question quiz.
+Each lesson is an animated isometric diagram with a step-by-step explanation: messages play one at a time with captions, metrics update as you go, and every step links to the matching section of the full notes. Lessons end with an 8-question quiz.
 
 ## Study features
 
@@ -47,7 +47,7 @@ vercel deploy --prod --project ai-agents
 | `index.html`, `styles.css` | Page shell and the paper theme. Text is set in IBM Plex Sans and Mono, loaded from Google Fonts; without a connection the site falls back to system fonts |
 | `icons.js` | The one line-icon set used across the interface: `icon('check')` |
 | `figs.js` | Charts and diagrams inside step text (bars, intervals, stacked bar, line chart, flow). A step writes `<figure class="fig" data-fig="bars" data-d="…">`; the file header lists the types |
-| `app.js` | Routing, isometric renderer, animation timeline, quiz, glossary, autoplay and voice |
+| `app.js` | Routing, isometric renderer, animation timeline, quiz, glossary, autoplay, and zoom, pan and hover-trace on the diagram |
 | `calc.js` | Live calculators, simulations and what-if panels, and which lesson steps show them |
 | `features.js` | Study pages (review, flashcards, exam, paths, map, text view, notes, progress), cross-lesson links, keyboard help |
 | `sw.js`, `manifest.webmanifest`, `icon.svg` | Offline support and install metadata |

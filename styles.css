@@ -111,7 +111,6 @@ h1 { margin: 4px 0; font: 600 30px/1.15 var(--sans); letter-spacing: -.01em; }
 .shadow { fill: rgba(70, 45, 10, .22); filter: url(#soft); }
 [data-theme="dark"] .shadow { fill: rgba(0, 0, 0, .6); }
 [data-theme="dark"] .link { stroke: #6a5e4b; }
-[data-theme="dark"] .pkt { stroke: #1c1915; }
 .node.active .pad .ft { stroke: var(--req); stroke-width: 2.2; }
 .code { stroke: none; } .code.c1 { fill: #7a5fc0; } .code.c2 { fill: #fffaf0; } .code.c3 { fill: #e0892b; }
 .synapse { stroke: rgba(255, 255, 255, .55); stroke-width: 1.2; }
@@ -529,7 +528,7 @@ h2.sec { margin: 32px 0 12px; font: 600 18px var(--sans); }
 .home .stats { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
 
 /* Stage: taller, and live calculator results in the metric strip */
-#svg { height: clamp(360px, 60vh, 680px); }
+#svg { height: clamp(340px, 52vh, 600px); }
 .callout line { stroke: var(--edge); stroke-width: 1.3; }
 .metric.live b { color: var(--accent); }
 .metric-reset { grid-column: 1 / -1; padding: 8px 16px; border: 0; border-top: 1px solid var(--line); background: none; text-align: left; font: 400 12px var(--sans); color: var(--muted); cursor: pointer; }
@@ -593,3 +592,28 @@ h2.sec { margin: 32px 0 12px; font: 600 18px var(--sans); }
 .fflow.col + .floop { display: flex; height: auto; margin: 4px 0 0; border: 0; justify-content: flex-start; }
 .fflow.col + .floop span { transform: none; padding: 0 0 0 12px; background: none; }
 .fflow.col + .floop span::before { content: "↺ "; }
+
+/* Stage: quieter labels, lighter arrows, zoom and pan, hover to trace */
+.tag-pill rect { fill: var(--card); stroke: var(--line-2); stroke-width: 1; }
+.tag-pill text { font: 400 11px var(--mono); fill: var(--muted); }
+.ntop { font: 500 12px var(--sans); }
+.callout rect, .callout path { fill: var(--ink); stroke: none; }
+.callout line { stroke: var(--ink); stroke-width: 1; }
+.callout text { font: 500 11.5px var(--sans); fill: var(--card); }
+.flabel rect { fill: var(--card); stroke-width: 1; }
+.flabel text { font: 400 11px var(--mono); }
+.trail { stroke-width: 1.5; stroke-dasharray: 4 5; opacity: .18; }
+.flow.past .trail { opacity: .4; }
+.flow.live .trail { opacity: 1; stroke-width: 2; }
+.pkt { stroke: var(--card); stroke-width: 2; }
+.link { stroke-width: 1.5; }
+.node.active .pad .ft { stroke-width: 1.8; }
+.hit { fill: none; stroke: transparent; stroke-width: 14; pointer-events: stroke; cursor: pointer; }
+#svg { cursor: grab; touch-action: pan-y; }
+#svg.panning { cursor: grabbing; }
+.node, .flow, .tag-pill, .ntop-g { transition: opacity .16s var(--ease); }
+#svg.trace .node:not(.rel), #svg.trace .flow:not(.rel), #svg.trace .tag-pill:not(.rel), #svg.trace .ntop-g:not(.rel) { opacity: .3; }
+#svg.trace .flow.rel .trail { opacity: 1; }
+.zoom { position: absolute; top: 12px; right: 12px; display: flex; gap: 4px; }
+.zoom .icon-btn { width: 28px; height: 28px; font: 500 14px var(--mono); }
+.zoom .icon-btn.fit { width: auto; padding: 0 8px; font: 500 12px var(--sans); }

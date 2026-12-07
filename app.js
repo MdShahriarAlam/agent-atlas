@@ -141,6 +141,15 @@ let occupied = [], nodeText = '';
 const hits = (r, m = 3) => occupied.some(o => r[0] < o[0] + o[2] + m && r[0] + r[2] + m > o[0] && r[1] < o[1] + o[3] + m && r[1] + r[3] + m > o[1]);
 const reserve = r => { occupied.push(r); return r; };
 
+// A label under an object. It drops a row at a time until it no longer sits on a neighbour's label or name.
+let later = [];
+function pill(id, nd, txt, cx, y) {
+  const w = txt.length * 6.8 + 20;
+  for (let k = 0; k < 3 && hits([cx - w / 2, y, w, 20]); k++) y += 23;
+  nodeText += `<g class="tag-pill${nd.info ? ' has-info' : ''}" data-id="${id}"><rect x="${f(cx - w / 2)}" y="${f(y)}" width="${f(w)}" height="20" rx="6"/><text x="${f(cx)}" y="${f(y + 14)}">${esc(txt)}</text></g>`;
+  reserve([cx - w / 2, y, w, 20]);
+}
+
 function nodeSVG(id, nd, st, fresh) {
   const k = KINDS[nd.kind], z = PAD_H;
   const [bx, by] = P(nd.x + 1.1, nd.y + 1.1, 0); // front corner of the pad
@@ -155,37 +164,42 @@ function nodeSVG(id, nd, st, fresh) {
     const [tx, ty] = P(nd.x, nd.y, z + k.h);
     // the name sits on the object; the detail line goes in a pill below, where it cannot spill over the object
     nodeText += `<g class="ntop-g" data-id="${id}"><text class="ntop" x="${f(tx)}" y="${f(ty + 4)}">${esc(nd.label)}</text></g>`;
+    const lw = nd.label.length * 7.5 + 8;
+    reserve([tx - lw / 2, ty - 9, lw, 16]);
     if (nd.sub) {
-      const w = nd.sub.length * 6.8 + 20;
-      nodeText += `<g class="tag-pill${nd.info ? ' has-info' : ''}" data-id="${id}"><rect x="${f(bx - w / 2)}" y="${f(by + 4)}" width="${f(w)}" height="20" rx="10"/><text x="${f(bx)}" y="${f(by + 18)}">${esc(nd.sub)}</text></g>`;
-      reserve([bx - w / 2, by + 4, w, 20]);
+      later.push(() => pill(id, nd, nd.sub, bx, by + 4));
     }
   } else {
-    const txt = nd.sub ? `${nd.label} · ${nd.sub}` : nd.label, w = txt.length * 6.8 + 20;
-    nodeText += `<g class="tag-pill${nd.info ? ' has-info' : ''}" data-id="${id}"><rect x="${f(bx - w / 2)}" y="${f(by + 4)}" width="${f(w)}" height="20" rx="10"/><text x="${f(bx)}" y="${f(by + 18)}">${esc(txt)}</text></g>`;
-    reserve([bx - w / 2, by + 4, w, 20]);
+    later.push(() => pill(id, nd, nd.sub ? `${nd.label} · ${nd.sub}` : nd.label, bx, by + 4));
   }
-  if (st) {
-    const word = { hot: 'overloaded', warn: 'at risk', down: 'offline', ok: 'ok' }[st] || st, sy = by + (k.top && !nd.sub ? 18 : 40);
+  if (st) later.push(() => {
+    const word = { hot: 'overloaded', warn: 'at risk', down: 'offline', ok: 'ok' }[st] || st;
+    let sy = by + 18; while (hits([bx - 45, sy - 11, 90, 14], 1)) sy += 12; // below this object's own label
     nodeText += `<text class="nstate ${st}" x="${f(bx)}" y="${f(sy)}">● ${word}</text>`;
     reserve([bx - 45, sy - 11, 90, 14]);
-  }
+  });
   return out + '</g>';
 }
 
 function callout(nd, text) {
-  const [x, y0] = P(nd.x, nd.y, PAD_H + KINDS[nd.kind].h + 0.55), w = text.length * 6.9 + 26;
-  // lift the bubble until it clears other labels and objects; a leader line keeps it tied to its object
-  let y = y0;
-  while (y > y0 - 112 && hits([x - w / 2, y - 24, w, 24])) y -= 14;
+  // objects with a labelled top face (cube, hex) need the bubble clear of that whole face, not just its centre
+  const kd = KINDS[nd.kind], [x0, y0] = P(nd.x, nd.y, PAD_H + kd.h + (kd.top ? 1.25 : 0.55)), w = text.length * 6.9 + 26;
+  const count = r => occupied.filter(o => r[0] < o[0] + o[2] + 3 && r[0] + r[2] + 3 > o[0] && r[1] < o[1] + o[3] + 3 && r[1] + r[3] + 3 > o[1]).length;
+  let x = x0, y = y0, least = Infinity;
+  search: for (const dx of [0, 40, -40, 80, -80, 120, -120, 160, -160]) for (const dy of [0, -14, -28, -42, -56, -70, -84]) {
+    const n = count([x0 + dx - w / 2, y0 + dy - 24, w, 24]);
+    if (n < least) { least = n; x = x0 + dx; y = y0 + dy; }
+    if (!n) break search;
+  }
   reserve([x - w / 2, y - 24, w, 31]);
-  return `<g class="callout">${y < y0 ? `<line x1="${f(x)}" y1="${f(y + 7)}" x2="${f(x)}" y2="${f(y0 + 5)}"/>` : ''}<rect x="${f(x - w / 2)}" y="${f(y - 24)}" width="${f(w)}" height="24" rx="12"/>` +
-    `<path d="M${f(x - 6)},${f(y)} L${f(x)},${f(y + 7)} L${f(x + 6)},${f(y)}"/><text x="${f(x)}" y="${f(y - 8)}">${esc(text)}</text></g>`;
+  const moved = x !== x0 || y !== y0; // a moved bubble keeps a leader line back to its object
+  return `<g class="callout">${moved ? `<line x1="${f(x)}" y1="${f(y)}" x2="${f(x0)}" y2="${f(y0 + 5)}"/>` : ''}<rect x="${f(x - w / 2)}" y="${f(y - 24)}" width="${f(w)}" height="24" rx="8"/>` +
+    `${moved ? '' : `<path d="M${f(x - 6)},${f(y)} L${f(x)},${f(y + 7)} L${f(x + 6)},${f(y)}"/>`}<text x="${f(x)}" y="${f(y - 8)}">${esc(text)}</text></g>`;
 }
 
 function drawDiagram(lesson, i) {
   const step = lesson.steps[i], N = lesson.nodes, Z = lesson.zones || {};
-  occupied = []; nodeText = '';
+  occupied = []; nodeText = ''; later = [];
   $('info').hidden = true;
   const shown = new Set();
   for (const s of lesson.steps.slice(0, i + 1)) { (s.show || []).forEach(id => shown.add(id)); (s.hide || []).forEach(id => shown.delete(id)); }
@@ -193,7 +207,7 @@ function drawDiagram(lesson, i) {
   const fresh = new Set(step.show || []);
   const anchor = id => P(N[id].x, N[id].y, PAD_H + KINDS[N[id].kind].h * 0.6);
 
-  let out = `<defs><filter id="soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="5"/></filter>${['req', 'res', 'hs'].map(k => `<marker id="m-${k}" class="mk ${k}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z"/></marker>`).join('')}</defs>`;
+  let out = `<defs><filter id="soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="5"/></filter>${['req', 'res', 'hs'].map(k => `<marker id="m-${k}" class="mk ${k}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z"/></marker>`).join('')}</defs>`;
 
   for (const [id, z] of Object.entries(Z)) if (shown.has(id)) {
     const [lx, ly] = P(z.x0, z.y0);
@@ -207,6 +221,7 @@ function drawDiagram(lesson, i) {
   // painter's order: back to front
   for (const id of [...shown].filter(id => N[id]).sort((a, b) => (N[a].x + N[a].y) - (N[b].x + N[b].y)))
     out += nodeSVG(id, N[id], state[id] || '', fresh.has(id));
+  later.forEach(fn => fn()); // labels and states, now that every object and name has its space
 
   let labels = nodeText;
   for (const [id, text] of Object.entries(step.callouts || {})) if (N[id] && shown.has(id)) labels += callout(N[id], text);
@@ -219,7 +234,7 @@ function drawDiagram(lesson, i) {
     const trim = (s, t) => { const ex = t[0] - s[0], ey = t[1] - s[1], l = Math.hypot(ex, ey) || 1; return [s[0] + ex / l * 20, s[1] + ey / l * 20]; };
     const s0 = trim(p, [cx, cy]), s1 = trim(q, [cx, cy]);
     const d = `M${f(s0[0])},${f(s0[1])} Q${f(cx)},${f(cy)} ${f(s1[0])},${f(s1[1])}`;
-    out += `<g class="flow ${kind}" data-k="${k}"><path class="trail" d="${d}" marker-end="url(#m-${kind})"/><circle class="pkt" r="6.5" cx="${f(s0[0])}" cy="${f(s0[1])}"/></g>`;
+    out += `<g class="flow ${kind}" data-k="${k}" data-a="${a}" data-b="${b}"><path class="hit" d="${d}"/><path class="trail" d="${d}" marker-end="url(#m-${kind})"/><circle class="pkt" r="5" cx="${f(s0[0])}" cy="${f(s0[1])}"/></g>`;
     if (label) {
       const w = label.length * 6.3 + 18, nx = -dy / len, ny = dx / len;
       const at = t => [(1 - t) ** 2 * s0[0] + 2 * (1 - t) * t * cx + t * t * s1[0], (1 - t) ** 2 * s0[1] + 2 * (1 - t) * t * cy + t * t * s1[1]];
@@ -233,7 +248,7 @@ function drawDiagram(lesson, i) {
           if (!n) break search;
         }
       flowRects.push(best);
-      labels += `<g class="flabel ${kind}" data-k="${k}"><rect x="${f(best[0])}" y="${f(best[1])}" width="${f(w)}" height="20" rx="10"/><text x="${f(best[0] + w / 2)}" y="${f(best[1] + 14)}">${esc(label)}</text></g>`;
+      labels += `<g class="flabel ${kind}" data-k="${k}"><rect x="${f(best[0])}" y="${f(best[1])}" width="${f(w)}" height="20" rx="6"/><text x="${f(best[0] + w / 2)}" y="${f(best[1] + 14)}">${esc(label)}</text></g>`;
     }
   });
 
@@ -246,7 +261,8 @@ function drawDiagram(lesson, i) {
   const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
   // extra room at the bottom for the message caption that overlays the stage
   let x0 = Math.min(...xs) - 24, x1 = Math.max(...xs) + 24, y0 = Math.min(...ys) - 18, y1 = Math.max(...ys) + 56;
-  const MINW = 520, MINH = 300;
+  // never draw larger than life: a small scene sits at natural size in the stage, a big one shrinks to fit
+  const MINW = Math.max(svg.clientWidth, 520), MINH = Math.max(svg.clientHeight, 300);
   if (x1 - x0 < MINW) { const c = (x0 + x1) / 2; x0 = c - MINW / 2; x1 = c + MINW / 2; }
   if (y1 - y0 < MINH) { const c = (y0 + y1) / 2; y0 = c - MINH / 2; y1 = c + MINH / 2; }
 
@@ -257,7 +273,8 @@ function drawDiagram(lesson, i) {
     const w = t.getComputedTextLength() + pad, cx = +t.getAttribute('x');
     r.setAttribute('width', f(w)); r.setAttribute('x', f(cx - w / 2));
   }
-  moveCamera([x0, y0, x1 - x0, y1 - y0]);
+  fitBox = [x0, y0, x1 - x0, y1 - y0];
+  moveCamera(fitBox);
   setupBeats(flows.map((fl, k) => ({
     a: fl[0], b: fl[1], el: svg.querySelector(`.flow[data-k="${k}"]`), lab: svg.querySelector(`.flabel[data-k="${k}"]`),
     caption: captionOf(lesson, fl),
@@ -278,27 +295,8 @@ function setupBeats(list) {
   replay();
   if (reduceMotion) { clock = TRAVEL; togglePause(true); }
 }
-// Voice: read each caption aloud with the browser's speech engine; the timeline waits at the
-// end of a message's trip until its sentence has finished.
-let voice = false, speaking = false;
-function say(text) {
-  if (!voice || !window.speechSynthesis) return;
-  speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(text);
-  u.rate = Math.min(speed, 1.6);
-  u.onend = u.onerror = () => { speaking = false; };
-  speaking = true;
-  speechSynthesis.speak(u);
-}
-function setVoice(on) {
-  voice = on && !!window.speechSynthesis;
-  $('voice').setAttribute('aria-pressed', voice);
-  $('voice').innerHTML = voice ? icon('volume2') + ' Voice on' : icon('volume') + ' Voice';
-  if (!voice) { window.speechSynthesis?.cancel(); speaking = false; } else lastK = -1; // re-announce the current message
-}
 function frame(now) {
-  const holding = voice && speaking && beats.length && (clock % (beats.length * BEAT + REST)) - lastK * BEAT >= TRAVEL;
-  if (lastNow !== null && !paused && !holding) clock += (now - lastNow) * speed;
+  if (lastNow !== null && !paused) clock += (now - lastNow) * speed;
   lastNow = now;
   // Autoplay: once every message of this step has played (and the reader had MIN_DWELL), move on.
   if (autoplay && !paused && cur && !cur.quiz && clock >= Math.max(beats.length * BEAT + REST, MIN_DWELL, cur.readMs)) {
@@ -306,7 +304,7 @@ function frame(now) {
     clock = 0;
   }
   if (beats.length) {
-    const cycle = beats.length * BEAT + REST, t = clock % cycle;
+    const t = Math.min(clock, beats.length * BEAT); // play each message once, then rest on the last (R replays)
     const k = Math.min(Math.floor(t / BEAT), beats.length - 1), p = Math.min((t - k * BEAT) / TRAVEL, 1);
     const b = beats[k], pt = b.path.getPointAtLength(p * b.len);
     b.pkt.setAttribute('cx', f(pt.x)); b.pkt.setAttribute('cy', f(pt.y));
@@ -318,7 +316,6 @@ function frame(now) {
       });
       for (const g of svg.querySelectorAll('.node[data-id]')) g.classList.toggle('active', g.dataset.id === b.a || g.dataset.id === b.b);
       $('beat-text').innerHTML = `<b>${k + 1}/${beats.length}</b> ${esc(b.caption)}`;
-      if (!paused) say(b.caption);
       document.querySelectorAll('#beatlist li').forEach((li, j) => { li.classList.toggle('live', j === k); li.classList.toggle('past', j < k); });
     }
   }
@@ -340,7 +337,7 @@ function setAutoplay(on) {
 }
 
 // Smoothly pan/zoom the viewBox; jump when motion is reduced or on first draw.
-let camera, camAnim;
+let camera, camAnim, fitBox;
 function moveCamera(to) {
   cancelAnimationFrame(camAnim);
   const from = camera;
@@ -349,12 +346,46 @@ function moveCamera(to) {
   if (!from || reduceMotion) return set(to);
   const t0 = performance.now(), D = 550;
   const tick = now => {
-    const t = Math.min((now - t0) / D, 1), e = 1 - (1 - t) ** 3;
+    const t = Math.max(0, Math.min((now - t0) / D, 1)), e = 1 - (1 - t) ** 3; // a throttled tab can hand back a frame time older than t0
     set(from.map((a, i) => a + (to[i] - a) * e));
     if (t < 1) camAnim = requestAnimationFrame(tick);
   };
   camAnim = requestAnimationFrame(tick);
 }
+
+/* ---------- Stage interaction: zoom, pan, trace ---------- */
+const setView = v => { cancelAnimationFrame(camAnim); camera = v; svg.setAttribute('viewBox', v.map(f).join(' ')); };
+const svgPoint = (cx, cy) => new DOMPoint(cx, cy).matrixTransform(svg.getScreenCTM().inverse());
+function zoomBy(k, at) {
+  const [x, y, w, h] = camera, nw = Math.min(Math.max(w * k, fitBox[2] * 0.3), fitBox[2] * 1.6), r = nw / w;
+  at ||= { x: x + w / 2, y: y + h / 2 };
+  setView([at.x - (at.x - x) * r, at.y - (at.y - y) * r, nw, h * r]);
+}
+$('zin').onclick = () => zoomBy(0.8);
+$('zout').onclick = () => zoomBy(1.25);
+$('zfit').onclick = () => moveCamera(fitBox);
+// plain scrolling still scrolls the page; Ctrl + scroll (and trackpad pinch) zooms the diagram
+svg.addEventListener('wheel', e => { if (!e.ctrlKey && !e.metaKey) return; e.preventDefault(); zoomBy(e.deltaY > 0 ? 1.12 : 0.89, svgPoint(e.clientX, e.clientY)); }, { passive: false });
+let drag = null, dragged = false;
+svg.addEventListener('pointerdown', e => { if (e.button === 0) drag = { x: e.clientX, y: e.clientY, cam: camera, k: 1 / svg.getScreenCTM().a }; });
+addEventListener('pointermove', e => {
+  if (!drag) return;
+  const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+  if (!dragged && Math.hypot(dx, dy) < 5) return; // a click, not a drag
+  dragged = true; svg.classList.add('panning');
+  setView([drag.cam[0] - dx * drag.k, drag.cam[1] - dy * drag.k, drag.cam[2], drag.cam[3]]);
+});
+addEventListener('pointerup', () => { drag = null; svg.classList.remove('panning'); setTimeout(() => { dragged = false; }, 0); });
+// hovering an object dims everything it does not exchange messages with
+svg.addEventListener('mouseover', e => {
+  const id = e.target.closest('.node[data-id], .tag-pill[data-id], .ntop-g[data-id]')?.dataset.id;
+  if (!id) return;
+  const rel = new Set([id]);
+  for (const g of svg.querySelectorAll('.flow')) { const on = g.dataset.a === id || g.dataset.b === id; g.classList.toggle('rel', on); if (on) { rel.add(g.dataset.a); rel.add(g.dataset.b); } }
+  for (const g of svg.querySelectorAll('[data-id]')) g.classList.toggle('rel', rel.has(g.dataset.id));
+  svg.classList.add('trace');
+});
+svg.addEventListener('mouseout', e => { if (!e.relatedTarget || !svg.contains(e.relatedTarget) || !e.relatedTarget.closest('[data-id]')) svg.classList.remove('trace'); });
 
 /* ---------- Page ---------- */
 async function route() {
@@ -542,10 +573,9 @@ function openDrawer(open) {
 
 const PAUSE = icon('pause');
 const PLAY = icon('play');
-function replay() { clock = 0; lastK = -1; window.speechSynthesis?.cancel(); speaking = false; togglePause(false); }
+function replay() { clock = 0; lastK = -1; togglePause(false); }
 function togglePause(p = !paused) {
   paused = p;
-  if (p) { window.speechSynthesis?.cancel(); speaking = false; }
   $('pause').innerHTML = p ? PLAY : PAUSE;
   $('pause').setAttribute('aria-label', p ? 'Play animation (Space)' : 'Pause animation (Space)');
 }
@@ -574,6 +604,9 @@ q.onblur = () => setTimeout(() => { results.hidden = true; }, 150);
 
 /* ---------- Events ---------- */
 document.addEventListener('click', e => {
+  if (dragged && svg.contains(e.target)) return; // the end of a pan is not a click
+  const fl = e.target.closest('.flow[data-k]');
+  if (fl) jumpBeat(+fl.dataset.k);
   const b = e.target.closest('[data-step]');
   if (b && !b.disabled) go(+b.dataset.step);
   const bt = e.target.closest('[data-beat]');
@@ -591,11 +624,8 @@ document.addEventListener('click', e => {
   if (e.target.closest('#results a')) { q.value = ''; results.hidden = true; }
 });
 $('replay').onclick = replay;
-$('voice').innerHTML = icon('volume') + ' Voice';
 $('auto').innerHTML = icon('play') + ' Autoplay';
 $('auto').onclick = () => setAutoplay(!autoplay);
-$('voice').onclick = () => setVoice(!voice);
-if (!window.speechSynthesis) $('voice').hidden = true;
 $('speed').onclick = () => {
   speed = { 1: 1.5, 1.5: 2, 2: 0.75, 0.75: 1 }[speed];
   $('speed').textContent = speed + '×';
