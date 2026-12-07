@@ -57,7 +57,7 @@ Read it top to bottom: the workflow graph runs on a durability layer, every run 
 
 ## Core concepts
 
-This section builds the topic in nine steps, from the basic choice between an agent and a workflow up to monitoring billions of agent actions. Each step defines its terms, explains the mechanism, and attaches the lecture evidence.
+This section builds the topic in eleven steps: nine from the basic choice between an agent and a workflow up to monitoring billions of agent actions, then two on multi-agent orchestration and monitoring (L18). Each step defines its terms, explains the mechanism, and attaches the lecture evidence.
 
 ### 1. Agents and workflows: who decides the next step?
 

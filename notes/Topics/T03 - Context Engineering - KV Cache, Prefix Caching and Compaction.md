@@ -63,7 +63,7 @@ Read it top down: the agent loop creates the growth, each column is one lever wi
 
 ## Core concepts
 
-This section builds the topic in ten steps, from why agent prompts grow, through the hardware and model mechanisms that make long context expensive, to the harness policies that keep it usable. Each step defines its terms and ends with the misconception most people hold about it.
+This section builds the topic in sixteen steps. Steps 1–10 run from why agent prompts grow, through the hardware and model mechanisms that make long context expensive, to the harness policies that keep it usable; steps 11–16 add what later lectures (L12–L18) contribute. Each step defines its terms and ends with the misconception most people hold about it.
 
 ### 1. Why agent context grows, and why cost is quadratic
 

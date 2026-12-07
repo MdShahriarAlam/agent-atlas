@@ -6,7 +6,7 @@ Each lesson is an animated isometric diagram with a step-by-step explanation: me
 
 ## Study features
 
-- **Live calculators and simulations** inside 49 lesson steps: pass@k vs pass^k, verifier caps, alert precision, reliable time horizons, GRPO advantages, PPO clipping, KV-cache memory, BM25, error bars, cost per deliverable, Wilson bounds and more; plus a Number Search rollout sampler, a token-mask explorer, a DFS/BFS/best-first frontier and a what-if panel for safety defenses.
+- **Live calculators and simulations** inside 52 lesson steps: pass@k vs pass^k, verifier caps, alert precision, reliable time horizons, GRPO advantages, PPO clipping, KV-cache memory, BM25, error bars, cost per deliverable, Wilson bounds and more; plus a Number Search rollout sampler, a token-mask explorer, a DFS/BFS/best-first frontier and a what-if panel for safety defenses.
 - **Review**: missed quiz questions come back after 1, 3, 7, 21 and 60 days (`#/review`).
 - **Flashcards** from every glossary term and key idea (`#/flash`), a **final exam** across the course or a path (`#/exam`), and an **explain-it-back** prompt after each quiz.
 - **Learning paths** (`#/paths`) and a **concept map** of lessons linked by shared terms (`#/map`).
@@ -54,7 +54,7 @@ vercel deploy --prod --project ai-agents
 
 ## Status
 
-Done (36 lessons, 543 steps, 288 quiz questions):
+Done (37 lessons, 558 steps, 296 quiz questions):
 
 - L01 What Are Agents? · T01 The Agent Loop & Harness Design
 - L02 Tool Use · T02 Tools at Scale & Under Attack
@@ -73,5 +73,6 @@ Done (36 lessons, 543 steps, 288 quiz questions):
 - L14 OpenHands
 - L15 Orchestration and Monitoring · T13 Durable Workflows and Fleet Monitoring
 - L17 AI Agents for Human Work · L18 Multi-agent Systems · L19 Human-AI Collaboration · L22 How to Trust Your AI Agents · T15 The Arithmetic of Working With Agents
+- T16 Spending Compute at Test Time
 
 All planned batches are done; see `PLAN.md`.

@@ -6,7 +6,7 @@ source: "CMU 11-768 AI Agents, Fall 2026 — lecture slides and cited papers"
 
 # Topic 15 · Human–Agent Interaction and Agents for Real-World Work
 
-[[T14 - Agent Safety and Security - Sandboxes, Permissions, Injection and Monitoring|← T14]] · [[CMU 11-768 AI Agents - Course Index|Course index]]
+[[T14 - Agent Safety and Security - Sandboxes, Permissions, Injection and Monitoring|← T14]] · [[CMU 11-768 AI Agents - Course Index|Course index]] · [[T16 - Test-Time Search and Compute Scaling for Agents|T16 →]]
 
 > [!abstract] CMU 11-768 AI Agents (Fall 2026) · Topic deep dive
 > **Draws on:** [[L07 - Computer Use Agents]], [[L10 - Deep Research Agents]], [[L13 - Agent Safety]], [[L14 - OpenHands]], [[L17 - AI Agents for Human Work]], [[L18 - Multi-agent Systems]], [[L19 - Human-AI Collaboration]], [[L22 - How to Trust Your AI Agents]]
@@ -1450,4 +1450,4 @@ Every link below was checked against the paper's page or the course's verified l
 - [[AI Agent Frameworks]]
 - [[4 Ways to Test ML Models in Production]]
 
-[[T14 - Agent Safety and Security - Sandboxes, Permissions, Injection and Monitoring|← T14]] · [[CMU 11-768 AI Agents - Course Index|Course index]]
+[[T14 - Agent Safety and Security - Sandboxes, Permissions, Injection and Monitoring|← T14]] · [[CMU 11-768 AI Agents - Course Index|Course index]] · [[T16 - Test-Time Search and Compute Scaling for Agents|T16 →]]

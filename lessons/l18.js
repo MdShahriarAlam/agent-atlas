@@ -140,7 +140,7 @@
       show: ['board', 'git'],
       callouts: { git: 'worktree per engineer' },
       flows: [['b', 'git', 'req', 'commit on a branch', "CAID: a manager plans a dependency DAG, sends structured JSON, and agents work in isolated Git worktrees with managed merges."], ['a', 'board', 'req', 'post to blackboard', "Blackboard: a main agent posts requests; helpers volunteer."]],
-      metrics: { Success: 'CAID +14.3 Commit0 · +26.7 PaperBench' },
+      metrics: { Success: 'CAID +14.7 Commit0 · +25.6 PaperBench' },
       text: `<p>Removing worktree isolation hurt CAID significantly. Human coordination tools (Git, merges, tests) transfer to agent teams.</p>`,
       key: `Shared artifacts, not chat transcripts, are the durable medium.`,
     },

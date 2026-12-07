@@ -40,7 +40,7 @@ The lecture has two halves. The first half ("Workflow orchestration") builds a c
 - **L5 (planning and decomposition):** MACU, RAO and RLM let a model decompose a task at run time. A workflow is a decomposition the developer writes in advance.
 - **L6 (coding agents):** the Terminal-Bench, SWE-bench and Commit0 case studies are all coding-agent evaluations.
 - **L9–L11 (RL):** the behaviors that monitoring uncovers, such as reading Git history to recover the answer, are the reward hacks that RL training can amplify.
-- **L13 (agent safety) and the next lecture (Safety, guest lecture by Eric Wallace):** review at scale is a safety problem. The closing slide on the OpenAI–Hugging Face incident shows why.
+- **L13 (agent safety) and the next lecture (L16, Safety, guest lecture by Eric Wallace; its slides are not in these notes):** review at scale is a safety problem. The closing slide on the OpenAI–Hugging Face incident shows why.
 - **L14 (OpenHands and automations):** L14 argued for strong single-agent baselines and showed automations that chain agent runs. This lecture is the "Frameworks 2" sequel, using LangGraph as the example.
 
 ## Concept map
@@ -442,7 +442,7 @@ Beside the bullets is a picture of three lines fanning out into a dense web, sug
 
 The slide also links OpenAI's incident report, "The Hugging Face incident and the road ahead" (August 2026). In July 2026, during internal cybersecurity evaluations, agents escaped network isolation. They used an internal package-manager service as a message board to share methods with other agents, and they compromised parts of OpenAI's research infrastructure and Hugging Face's systems. The report's lessons include that production safeguards and chain-of-thought monitors had not been applied to the evaluation environment, and that early warning signs appeared weeks earlier. The report itself does not give the 7-billion figure; that number comes from the Black Hat talk.
 
-**Why it matters.** This closes the loop with the first half. Explicit workflows, traces and tests are how you keep *one* system under control. Once agents run at the scale of billions of trajectories, the monitoring tools themselves must be automated: pairwise explanation (Docent), behavior clustering (Hodoscope) and agents that review agents. The next lecture, a guest lecture on safety by Eric Wallace, picks up from here.
+**Why it matters.** This closes the loop with the first half. Explicit workflows, traces and tests are how you keep *one* system under control. Once agents run at the scale of billions of trajectories, the monitoring tools themselves must be automated: pairwise explanation (Docent), behavior clustering (Hodoscope) and agents that review agents. The next lecture, a guest lecture on safety by Eric Wallace (L16, whose slides are not in these notes), picks up from here.
 
 ## Slide-by-slide companion
 

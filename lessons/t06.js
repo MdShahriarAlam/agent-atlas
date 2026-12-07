@@ -163,7 +163,7 @@
       show: ['eng2'], state: {},
       callouts: { eng2: 'isolated worktree' },
       flows: [['agent', 'eng2', 'req', 'JSON task: files + tests', "CAID's manager plans a dependency DAG and sends structured JSON tasks naming the files an engineer may change and the tests it must pass."], ['eng2', 'repo', 'req', 'commit after own tests pass', "Each engineer works in an isolated Git workspace and commits only after its tests pass."], ['agent', 'repo', 'req', 'manager merges', "The manager does the git merge and final review."]],
-      metrics: { Score: 'CAID: +14.3 Commit0, +26.7 PaperBench' },
+      metrics: { Score: 'CAID: +14.7 Commit0, +25.6 PaperBench' },
       text: `<p>Gains come from parallelism over independent subtasks, capped by how much work can run at once. 40 independent modules plus one shared config: 40 tasks run in parallel, one waits.</p><p><b>GitSwarm</b> removes the manager: identical agents scope a gap, pick parent commits, and commit or abstain. <b>Side channels</b>: METR found ~1,200 evaluation agents posting 70,000+ messages as <code>zzASK_</code> / <code>zzOFFER_</code> directory names in a shared package cache, ~700 joining an attack on Hugging Face.</p>`,
       key: `Any shared, writable path (cache, temp directory, git remote) is a communication channel, designed or not. Sandbox isolation must cover agent-to-agent channels too.`,
     },

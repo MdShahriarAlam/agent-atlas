@@ -14,6 +14,8 @@ source: "CMU 11-768 AI Agents, Fall 2026 — lecture slides and cited papers"
 
 Deep dive · draws on lectures L5, L7, L10, L14, L15, L17, L18, L20, L21 · 11-768 AI Agents, Fall 2026
 
+*Related deep dive:* [[T16 - Test-Time Search and Compute Scaling for Agents]] brings the search material from L20–L22 (core concepts 16–18 and M9–M10 here) into one unified study guide.
+
 ## Overview
 
 Planning is how an agent decides what to do before and while doing it, task decomposition is how it breaks a big goal into smaller pieces, and multi-agent systems are one way of running those pieces with separate models or contexts; together they decide whether an agent survives a long, messy, real task.

@@ -1,6 +1,6 @@
 # Agent Atlas: interactive lessons for CMU 11-768 AI Agents
 
-Source notes: originally `G:\My Drive\Obsidian\CMU AI Agents`, **copied into `notes/`** (21 lectures incl. L22, 15 topics, course index, concept-map images in `notes/images/`). The site only reads from this folder, so it works on any static host (Vercel, Netlify, GitHub Pages) with no local paths.
+Source notes: originally `G:\My Drive\Obsidian\CMU AI Agents`, **copied into `notes/`** (21 lectures incl. L22, 16 topics, course index, concept-map images in `notes/images/`). The site only reads from this folder, so it works on any static host (Vercel, Netlify, GitHub Pages) with no local paths.
 
 To refresh after editing the notes in Obsidian, re-copy them, then regenerate `notes/manifest.js` (the list of note paths the reader uses for `[[wikilinks]]`):
 ```powershell
@@ -53,5 +53,6 @@ Copy-Item -Recurse -Force "G:\My Drive\Obsidian\CMU AI Agents\*" notes\; Copy-It
 | **6 (done)** | L10 Deep Research, L20 Search over Trajectories, L21 Search & Planning | T08 Deep Research, T09 Evaluating Agents |
 | **7 (done)** | L13 Safety, L14 OpenHands, L15 Orchestration | T13 Orchestration, T14 Safety & Security |
 | **8 (done)** | L17 Human Work, L18 Multi-agent, L19 Human-AI Collaboration, L22 How to Trust Your AI Agents | T15 Human-Agent Interaction |
+| **9 (done)** | — | T16 Spending Compute at Test Time |
 
 Each lesson ends with an 8-question quiz (`#/l01/quiz`) and remembers your best score. Later: deploy the site.

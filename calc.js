@@ -214,6 +214,7 @@ window.CALC_STEPS = {
   t12: { Sparse: 'degenerate' },
   t13: { 'Crash cost': 'checkpoint', Retries: 'retries', Rare: 'rare', Alerts: 'alert' },
   t14: { Precision: 'alert', Redesign: 'whatif' },
+  t16: { 'pass@k': 'passk', Ceiling: 'verifier', PUCT: 'puct' },
   t15: { Horizon: 'horizon', Compound: 'compound', 'Judge flip': 'judge', 'Watch?': 'watch', Gate: 'alert', Cost: 'cost', Autonomy: 'wilson' },
 };
 

@@ -137,7 +137,7 @@ SWE-bench (Jimenez, Yang et al., 2023) moves to Rung 3. Slide 10's figure shows 
 
 The first three are *fail-to-pass* tests: they encode the fix the issue asked for. The last two are *pass-to-pass* tests: they check nothing else broke. (T9 §4 covers this design in detail.)
 
-The headline numbers are **2,000+ real GitHub issues** and **2% → 90%+ solved, 2023 to today**. The footnote clarifies that "today's number is on the human-validated Verified subset." Beyond the slides: the original test set has 2,294 issues from 12 Python repositories, and the best 2023 system (Claude 2 with retrieval) resolved 1.96%. SWE-bench Verified (OpenAI with the SWE-bench authors, August 2024) is 500 issues that human annotators screened for clear descriptions and fair tests.
+The headline numbers are **2,000+ real GitHub issues** and **2% → 90%+ solved, 2023 to today**. The footnote clarifies that "today's number is on the human-validated Verified subset." Beyond the slides: the original test set has 2,294 issues from 12 Python repositories, and the best 2023 system (Claude 2 with retrieval) resolved 1.96%. SWE-bench Verified (OpenAI with the SWE-bench authors, August 2024) is 500 issues that human annotators screened for clear descriptions and fair tests. Note on the numbers: L17's \~80–81% is the February 2026 plateau OpenAI cited when it called Verified saturated, while the slide's "90%+" matches later 2026 vendor-reported scores, which contamination makes weaker evidence than they look.
 
 - **Principle:** "Real tasks, checked by running the developers' tests." The checker costs nothing to write: the repository's own maintainers wrote it.
 - **Left open:** "Tests miss things, so the benchmark needed checking too." Tests are incomplete specifications. A patch can pass every test and still be wrong, and some tests reject correct patches. Verified exists because the raw benchmark contained underspecified issues and unfair tests.
@@ -882,7 +882,7 @@ Links were checked in November 2026; arXiv abstract pages are used where they ex
 - [τ²-Bench: Evaluating Conversational Agents in a Dual-Control Environment](https://arxiv.org/abs/2506.07982) — Barres et al., 2025 — τ-bench's successor where the user also acts.
 - [MCP-Atlas: A Large-Scale Benchmark for Tool-Use Competency with Real MCP Servers](https://arxiv.org/abs/2602.00933) — Scale AI, 2026 — tool use against real MCP servers.
 - [Establishing Best Practices for Building Rigorous Agentic Benchmarks](https://arxiv.org/abs/2507.02825) — Zhu et al., 2025 — the Agentic Benchmark Checklist; documents benchmark bugs and up-to-100% mis-estimates.
-- [Measuring AI Ability to Complete Long Tasks](https://arxiv.org/abs/2503.14499) — Kwa et al. (METR), 2025 — the 50% time-horizon metric and its doubling trend.
+- [Measuring AI Ability to Complete Long Software Tasks](https://arxiv.org/abs/2503.14499) — Kwa et al. (METR), 2025 — the 50% time-horizon metric and its doubling trend.
 
 **Part 3: reliability and trust (slides 15–25)**
 

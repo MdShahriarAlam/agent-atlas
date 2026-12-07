@@ -60,7 +60,7 @@ Read top to bottom: each threat reaches the model, and an unsafe proposal turns 
 
 ## Core concepts
 
-This section builds the topic in ten steps: why enforcement lives outside the model, who the adversaries are, the containment layers (sandbox, credentials, confirmation), the special problem of prompt injection, the model-level layer (red teaming and safety training), monitoring, evaluation, and finally AI-control protocols that assume the model itself may be working against you.
+This section builds the topic in eleven steps: why enforcement lives outside the model, who the adversaries are, the containment layers (sandbox, credentials, confirmation), the special problem of prompt injection, the model-level layer (red teaming and safety training), monitoring, evaluation, and finally AI-control protocols that assume the model itself may be working against you, plus safety when agents talk to each other (L18).
 
 ### 1. Why safety must be enforced outside the model
 

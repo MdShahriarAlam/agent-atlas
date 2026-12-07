@@ -14,6 +14,8 @@ source: "CMU 11-768 AI Agents, Fall 2026 — lecture slides and cited papers"
 
 Deep dive · draws on lectures L1, L6, L7, L10, L13, L14, L15, L17, L18, L19, L20, L22 · 11-768 AI Agents, Fall 2026
 
+*Related deep dive:* [[T16 - Test-Time Search and Compute Scaling for Agents]] treats coverage, selection and compute budgets as one search problem; this sheet keeps the measurement side.
+
 ## Overview
 
 Agent evaluation is the science of turning "the agent seemed to work" into a trustworthy number: it defines tasks, runs agents in environments, checks outcomes and processes, and reports metrics with honest uncertainty.

@@ -6,7 +6,7 @@ source: "CMU 11-768 AI Agents, Fall 2026 (Daniel Fried, Graham Neubig)"
 
 # CMU 11-768 AI Agents (Fall 2026) — Course Index
 
-Map of content for the CMU 11-768 *AI Agents* study notes: 21 lecture sheets (Lectures 1–15 and 17–22; Lecture 16's slides are not in yet), 15 topic deep dives, a shared glossary and a core reading list. Lectures 1–8 and 12–15 are expanded with a slide-by-slide companion, deeper-dive notes, extra worked examples and practice problems; Lectures 9–11 have the standard sheet, and Topics 10–12 cover their material in depth.
+Map of content for the CMU 11-768 *AI Agents* study notes: 21 lecture sheets (Lectures 1–15 and 17–22; Lecture 16's slides are not in yet), 16 topic deep dives, a shared glossary and a core reading list. Lectures 1–8 and 12–15 are expanded with a slide-by-slide companion, deeper-dive notes, extra worked examples and practice problems; Lectures 9–11 have the standard sheet, and Topics 10–12 cover their material in depth.
 
 ## How the notes are organised
 
@@ -20,6 +20,19 @@ Map of content for the CMU 11-768 *AI Agents* study notes: 21 lecture sheets (Le
 ![[cmu-ai-agents-course-map.png]]
 
 Read top down: L1 defines the loop; L2–L5 add capabilities around it; L6, L7 and L10 apply it to real domains; L14 shows a full framework (OpenHands) that packages it, and L15 shows how to fix known procedures as orchestrated workflows and monitor what agents do; L17–L19 turn to interaction, with people at work, with other agents, and in day-to-day collaboration; L20 spends test-time compute searching over many trajectories and selecting, refining and reusing them, and L21 structures that search over partial solutions, simulated futures and delegated subtasks; L22 asks how people can trust agents once generation is cheap and checking is the bottleneck; L8 → L9 → L11 → L12 train the model that drives every application and build the systems that run that training at scale; L13 wraps every layer in safety limits.
+
+## Cross-cutting themes
+
+Eight threads run through the whole course. Each one names the lectures that build it and the topic deep dives that pull it together.
+
+1. **The harness matters as much as the model.** An agent is a model in a loop; tools, context management, memory and control flow decide much of its success, and the harness itself can be searched and optimized. Lectures 1–4, 14, 15, 20 · Topics T1, T2, T3, T4, T13.
+2. **Verification is the bottleneck.** Tests, environments, rubrics and judges decide what can be trained, selected and trusted. As generation gets cheap, the cost of checking dominates. Lectures 6, 7, 10, 17, 20, 22 · Topics T9, T12.
+3. **Capability is not reliability.** pass@k asks whether an agent can solve a task at all; pass^k and selected accuracy ask whether it does so dependably and whether you can pick the right attempt. Lectures 6, 9, 11, 20, 22 · Topics T9, T16.
+4. **Compute can be spent at test time.** Sampling, refinement, tree search, simulation and decomposition trade inference compute for accuracy. Their limits are verifier quality and how cheaply partial states can be scored or undone. Lectures 5, 18, 20, 21 · Topics T5, T16.
+5. **From imitation to reinforcement.** SFT on trajectories gives a starting policy, RL with verifiable rewards improves it, systems engineering makes the sampler and trainer scale, and search results can become new training data. Lectures 8, 9, 11, 12, 21 · Topics T10, T11, T12.
+6. **Real environments are part of the system.** Resettable sandboxes, browsers and repositories serve evaluation, data collection and RL alike, and state-changing actions complicate both search and safety. Lectures 6, 7, 14, 17, 21 · Topics T6, T7.
+7. **Safety lives outside the model.** Sandboxes, scoped credentials, confirmation steps, monitors and earned autonomy limit what an agent can do whatever its behaviour. Lectures 13, 14, 15, 22 · Topics T13, T14.
+8. **Agents work with people and with other agents.** Delegation, collaboration modes, implicit feedback, simulated users and calibrated trust decide whether agents are useful in practice. Lectures 17, 18, 19, 22 · Topics T5, T15.
 
 ## Lectures
 
@@ -66,6 +79,7 @@ Read top down: L1 defines the loop; L2–L5 add capabilities around it; L6, L7 a
 | T13 | [[T13 - Workflow Orchestration and Agent Monitoring\|Workflow Orchestration and Agent Monitoring]] | [[L01 - What Are Agents\|L1]], [[L05 - Planning and Task Decomposition\|L5]], [[L13 - Agent Safety\|L13]], [[L14 - OpenHands\|L14]], [[L15 - Orchestration and Monitoring\|L15]], [[L17 - AI Agents for Human Work\|L17]], [[L18 - Multi-agent Systems\|L18]], [[L22 - How to Trust Your AI Agents\|L22]] |
 | T14 | [[T14 - Agent Safety and Security - Sandboxes, Permissions, Injection and Monitoring\|Agent Safety and Security: Sandboxes, Permissions, Injection and Monitoring]] | [[L02 - Tool Use\|L2]], [[L05 - Planning and Task Decomposition\|L5]], [[L13 - Agent Safety\|L13]], [[L14 - OpenHands\|L14]], [[L15 - Orchestration and Monitoring\|L15]], [[L17 - AI Agents for Human Work\|L17]], [[L18 - Multi-agent Systems\|L18]], [[L22 - How to Trust Your AI Agents\|L22]] |
 | T15 | [[T15 - Human-Agent Interaction and Agents for Real-World Work\|Human-Agent Interaction and Agents for Real-World Work]] | [[L07 - Computer Use Agents\|L7]], [[L10 - Deep Research Agents\|L10]], [[L13 - Agent Safety\|L13]], [[L14 - OpenHands\|L14]], [[L17 - AI Agents for Human Work\|L17]], [[L18 - Multi-agent Systems\|L18]], [[L19 - Human-AI Collaboration\|L19]], [[L22 - How to Trust Your AI Agents\|L22]] |
+| T16 | [[T16 - Test-Time Search and Compute Scaling for Agents\|Test-Time Search and Compute Scaling for Agents]] | [[L05 - Planning and Task Decomposition\|L5]], [[L06 - Coding Agents\|L6]], [[L09 - RL Foundations\|L9]], [[L11 - Advanced RL\|L11]], [[L18 - Multi-agent Systems\|L18]], [[L20 - Search over Trajectories\|L20]], [[L21 - Search and Planning\|L21]], [[L22 - How to Trust Your AI Agents\|L22]] |
 
 ## Cross-cutting glossary
 

@@ -14,6 +14,8 @@ source: "CMU 11-768 AI Agents, Fall 2026 — lecture slides and cited papers"
 
 Deep dive · draws on lectures L6, L7, L10, L11, L12, L13, L15, L17, L18, L19, L20, L21, L22 · 11-768 AI Agents, Fall 2026
 
+*Related deep dive:* [[T16 - Test-Time Search and Compute Scaling for Agents]] shows how verifiers set the ceiling on test-time search (best-of-N, voting, tree search, refinement).
+
 ## Overview
 
 A reward is the single number that tells a learning agent how good an attempt was, and because RL optimizes exactly that number, every flaw in how it is computed becomes a behaviour the agent will learn.
@@ -73,7 +75,7 @@ Read it top to bottom: programs, rubrics and learned models all collapse into on
 
 ## Core concepts
 
-This section builds the topic in eight steps: what a reward is, where it attaches in a trajectory, how to verify outcomes, how to grade open-ended work, how to learn a reward, how to make sparse rewards usable, how rewards get hacked, and how to defend and audit them.
+This section builds the topic in fifteen steps. Steps 1–8 cover what a reward is, where it attaches in a trajectory, how to verify outcomes, how to grade open-ended work, how to learn a reward, how to make sparse rewards usable, how rewards get hacked, and how to defend and audit them; steps 9–15 add what later lectures (L12–L20) contribute.
 
 ### 1. What a reward is: a signal, a specification and a proxy
 

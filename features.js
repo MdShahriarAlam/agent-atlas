@@ -30,7 +30,7 @@ const qOf = id => { const [lid, k] = id.split(':'); const l = byId(lid); return 
 /* ---------- Learning paths ---------- */
 const PATHS = [
   ['Agent foundations', 'The loop, tools, context and memory.', ['l01', 't01', 'l02', 't02', 'l03', 't03', 'l04', 't04']],
-  ['Planning, search and multi-agent', 'Decompose, search, delegate.', ['l05', 't05', 'l20', 'l21', 'l18']],
+  ['Planning, search and multi-agent', 'Decompose, search, delegate.', ['l05', 't05', 'l20', 'l21', 't16', 'l18']],
   ['Coding and computer-use agents', 'Repositories, GUIs and the SDKs that run them.', ['l06', 't06', 'l07', 't07', 'l14']],
   ['Training agents: SFT and RL', 'From recorded runs to policy gradients and the systems behind them.', ['l08', 't10', 'l09', 't11', 'l11', 't12', 'l12']],
   ['Deep research and retrieval', 'Search, citations and synthesis.', ['l10', 't08']],
