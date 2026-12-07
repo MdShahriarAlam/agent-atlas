@@ -451,11 +451,23 @@ a.xref { color: var(--accent); text-decoration: underline dotted; }
 
 /* ---------- Print: text view only ---------- */
 @media print {
-  .top, #drawer, #scrim, .skip, .back, .text-tools, .tip, .reader { display: none !important; }
-  body, html { background: #fff; color: #000; }
-  .page-inner { margin: 0 !important; max-width: none; padding: 0; }
-  .tstep { break-inside: avoid-page; }
-  .key, .deep, .card-box { background: #fff !important; box-shadow: none; }
+  /* page margins come from here; the padding keeps text off the edge even if the print dialog is set to no margins */
+  @page { margin: 12mm; }
+  /* always print in the light palette, whatever theme is on screen */
+  :root, [data-theme="dark"] { --bg: #fff; --card: #fff; --sunk: #f4f1ea; --ink: #1f1b16; --muted: #5e554a; --faint: #6b6257;
+    --line: rgba(31, 27, 22, .14); --line-2: rgba(31, 27, 22, .24); --accent: #a84c14; --accent-bg: #f6e7da; --on-accent: #fff;
+    --red-bg: #fbe5e0; --red: #b93a2f; --green-bg: #e4f0dc; --green: #3c7a32; --amber: #7f5500; --violet: #6b4fb8; --shadow-1: none; --shadow-2: none; }
+  .top, #drawer, #scrim, .skip, .crumbs, .text-tools, .tip, .reader, .mynote { display: none !important; }
+  html, body { background: #fff; color: #1f1b16; }
+  .page-inner { margin: 0 !important; max-width: none; padding: 0 4mm; }
+  .page h1 { margin-top: 0; }
+  /* let steps flow across pages; keep only small blocks whole, and keep a heading with what follows it */
+  .tstep { break-inside: auto; }
+  .tstep h2, .page h1 { break-after: avoid; }
+  .fig, .key, .chat, .formula, .tdeep, .tstep table, .tstep tr { break-inside: avoid; }
+  .key, .deep, .card-box, .fig { background: #fff !important; box-shadow: none; }
+  .frow > i > b, .fstack b, .fbox, .tag::before { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  a { text-decoration: none; }
 }
 
 /* Home dashboard */
