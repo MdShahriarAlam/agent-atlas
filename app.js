@@ -1,41 +1,47 @@
-const L = window.LESSONS;
+const L = window.LESSON_INDEX;
 const $ = id => document.getElementById(id);
 const svg = $('svg');
 const done = new Set(JSON.parse(localStorage.getItem('atlas-done') || '[]'));
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let cur, paused = false;
 
+const cap = s => s[0].toUpperCase() + s.slice(1);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
-// Lesson files use compact grid coordinates; spread them so labels have room. Object sizes stay the same.
-const SPREAD = 1.2;
-for (const l of L) {
+// Lessons load on demand. lessons/index.js lists every lesson (title, summary, counts); the full file
+// lessons/<id>.js is fetched the first time it is needed and merged into its entry in L.
+const loading = {};
+const load = id => loading[id] ||= new Promise((ok, fail) => {
+  const s = Object.assign(document.createElement('script'), { src: `lessons/${id}.js`, onload: ok,
+    onerror: () => { delete loading[id]; s.remove(); fail(new Error(`Couldn't load lesson ${id}`)); } });
+  document.head.append(s);
+});
+const loadAll = () => Promise.all(L.map(l => load(l.id)));
+window.LESSONS = { push(full) { const slot = L.find(l => l.id === full.id); if (slot) { prep(full); Object.assign(slot, full); } } };
+
+function prep(l) {
+  // Lesson files use compact grid coordinates; spread them so labels have room. Object sizes stay the same.
+  const SPREAD = 1.4;
   for (const nd of Object.values(l.nodes)) { nd.x *= SPREAD; nd.y *= SPREAD; }
   for (const z of Object.values(l.zones || {})) for (const k of ['x0', 'y0', 'x1', 'y1']) z[k] *= SPREAD;
-}
-
-// Self-check: every id a step references must exist in its lesson.
-for (const l of L) for (const s of l.steps) {
-  const ids = [...(s.show || []), ...(s.hide || []), ...Object.keys(s.state || {}), ...Object.keys(s.callouts || {}), ...(s.flows || []).flatMap(f => f.slice(0, 2))];
-  for (const id of ids) console.assert(l.nodes[id] || l.zones?.[id], `${l.id}: unknown id "${id}"`);
-  console.assert(s.short, `${l.id}: step "${s.title}" has no short label`);
-}
-// Every message and speech bubble must point at an object already on stage at that step.
-for (const l of L) l.steps.forEach((s, i) => {
-  const shown = new Set();
-  for (const t of l.steps.slice(0, i + 1)) { (t.show || []).forEach(x => shown.add(x)); (t.hide || []).forEach(x => shown.delete(x)); }
-  for (const id of [...(s.flows || []).flatMap(f => f.slice(0, 2)), ...Object.keys(s.callouts || {})])
-    console.assert(shown.has(id), `${l.id} step ${i + 1}: "${id}" is used before it is shown`);
-});
-for (const l of L) for (const s of l.steps) for (const fl of s.flows || []) {
-  console.assert(['req', 'res', 'hs'].includes(fl[2]), `${l.id}: bad flow kind in "${s.title}"`);
-  console.assert(fl[4], `${l.id}: a message in "${s.title}" has no caption`);
-}
-for (const l of L) {
+  // Self-check (scripts/check-lessons.js runs the same rules in CI): ids exist, and messages only touch objects already on stage.
+  l.steps.forEach((s, i) => {
+    const ids = [...(s.show || []), ...(s.hide || []), ...Object.keys(s.state || {}), ...Object.keys(s.callouts || {}), ...(s.flows || []).flatMap(f => f.slice(0, 2))];
+    for (const id of ids) console.assert(l.nodes[id] || l.zones?.[id], `${l.id}: unknown id "${id}"`);
+    console.assert(s.short, `${l.id}: step "${s.title}" has no short label`);
+    const shown = new Set();
+    for (const t of l.steps.slice(0, i + 1)) { (t.show || []).forEach(x => shown.add(x)); (t.hide || []).forEach(x => shown.delete(x)); }
+    for (const id of [...(s.flows || []).flatMap(f => f.slice(0, 2)), ...Object.keys(s.callouts || {})])
+      console.assert(shown.has(id), `${l.id} step ${i + 1}: "${id}" is used before it is shown`);
+    for (const fl of s.flows || []) {
+      console.assert(['req', 'res', 'hs'].includes(fl[2]), `${l.id}: bad flow kind in "${s.title}"`);
+      console.assert(fl[4], `${l.id}: a message in "${s.title}" has no caption`);
+    }
+  });
   console.assert(!l.noteSections || l.noteSections.length === l.steps.length, `${l.id}: noteSections must have one entry per step`);
   console.assert(!l.notePath || window.NOTES.includes(l.notePath), `${l.id}: notePath not in notes/manifest.js`);
+  for (const q of l.quiz || []) console.assert(q.options[q.answer] !== undefined && q.why, `${l.id}: bad quiz item "${q.q}"`);
 }
-for (const l of L) for (const q of l.quiz || []) console.assert(q.options[q.answer] !== undefined && q.why, `${l.id}: bad quiz item "${q.q}"`);
 
 /* ---------- Isometric drawing ---------- */
 const S = 30, C30 = 0.866;
@@ -147,17 +153,20 @@ function nodeSVG(id, nd, st, fresh) {
   // All text goes to the top layer (nodeText) so an object drawn later can never cover it.
   if (k.top) {
     const [tx, ty] = P(nd.x, nd.y, z + k.h);
-    nodeText += `<g class="ntop-g" data-id="${id}"><text class="ntop" x="${f(tx)}" y="${f(ty + (nd.sub ? -1 : 4))}">${esc(nd.label)}</text>` +
-      (nd.sub ? `<text class="ntop-sub" x="${f(tx)}" y="${f(ty + 11)}">${esc(nd.sub)}</text>` : '') + '</g>';
-    const w = Math.max(nd.label.length * 7.5, (nd.sub || '').length * 6.2) + 10;
-    reserve([tx - w / 2, ty - 12, w, 28]);
+    // the name sits on the object; the detail line goes in a pill below, where it cannot spill over the object
+    nodeText += `<g class="ntop-g" data-id="${id}"><text class="ntop" x="${f(tx)}" y="${f(ty + 4)}">${esc(nd.label)}</text></g>`;
+    if (nd.sub) {
+      const w = nd.sub.length * 6.8 + 20;
+      nodeText += `<g class="tag-pill${nd.info ? ' has-info' : ''}" data-id="${id}"><rect x="${f(bx - w / 2)}" y="${f(by + 4)}" width="${f(w)}" height="20" rx="10"/><text x="${f(bx)}" y="${f(by + 18)}">${esc(nd.sub)}</text></g>`;
+      reserve([bx - w / 2, by + 4, w, 20]);
+    }
   } else {
     const txt = nd.sub ? `${nd.label} · ${nd.sub}` : nd.label, w = txt.length * 6.8 + 20;
     nodeText += `<g class="tag-pill${nd.info ? ' has-info' : ''}" data-id="${id}"><rect x="${f(bx - w / 2)}" y="${f(by + 4)}" width="${f(w)}" height="20" rx="10"/><text x="${f(bx)}" y="${f(by + 18)}">${esc(txt)}</text></g>`;
     reserve([bx - w / 2, by + 4, w, 20]);
   }
   if (st) {
-    const word = { hot: 'overloaded', warn: 'at risk', down: 'offline', ok: 'ok' }[st] || st, sy = by + (k.top ? 18 : 40);
+    const word = { hot: 'overloaded', warn: 'at risk', down: 'offline', ok: 'ok' }[st] || st, sy = by + (k.top && !nd.sub ? 18 : 40);
     nodeText += `<text class="nstate ${st}" x="${f(bx)}" y="${f(sy)}">● ${word}</text>`;
     reserve([bx - 45, sy - 11, 90, 14]);
   }
@@ -165,9 +174,12 @@ function nodeSVG(id, nd, st, fresh) {
 }
 
 function callout(nd, text) {
-  const [x, y] = P(nd.x, nd.y, PAD_H + KINDS[nd.kind].h + 0.55), w = text.length * 6.9 + 26;
+  const [x, y0] = P(nd.x, nd.y, PAD_H + KINDS[nd.kind].h + 0.55), w = text.length * 6.9 + 26;
+  // lift the bubble until it clears other labels and objects; a leader line keeps it tied to its object
+  let y = y0;
+  while (y > y0 - 112 && hits([x - w / 2, y - 24, w, 24])) y -= 14;
   reserve([x - w / 2, y - 24, w, 31]);
-  return `<g class="callout"><rect x="${f(x - w / 2)}" y="${f(y - 24)}" width="${f(w)}" height="24" rx="12"/>` +
+  return `<g class="callout">${y < y0 ? `<line x1="${f(x)}" y1="${f(y + 7)}" x2="${f(x)}" y2="${f(y0 + 5)}"/>` : ''}<rect x="${f(x - w / 2)}" y="${f(y - 24)}" width="${f(w)}" height="24" rx="12"/>` +
     `<path d="M${f(x - 6)},${f(y)} L${f(x)},${f(y + 7)} L${f(x + 6)},${f(y)}"/><text x="${f(x)}" y="${f(y - 8)}">${esc(text)}</text></g>`;
 }
 
@@ -281,7 +293,7 @@ function say(text) {
 function setVoice(on) {
   voice = on && !!window.speechSynthesis;
   $('voice').setAttribute('aria-pressed', voice);
-  $('voice').textContent = voice ? '🔊 Voice on' : '🔈 Voice';
+  $('voice').innerHTML = voice ? icon('volume2') + ' Voice on' : icon('volume') + ' Voice';
   if (!voice) { window.speechSynthesis?.cancel(); speaking = false; } else lastK = -1; // re-announce the current message
 }
 function frame(now) {
@@ -289,7 +301,7 @@ function frame(now) {
   if (lastNow !== null && !paused && !holding) clock += (now - lastNow) * speed;
   lastNow = now;
   // Autoplay: once every message of this step has played (and the reader had MIN_DWELL), move on.
-  if (autoplay && !paused && !cur.quiz && clock >= Math.max(beats.length * BEAT + REST, MIN_DWELL, cur.readMs)) {
+  if (autoplay && !paused && cur && !cur.quiz && clock >= Math.max(beats.length * BEAT + REST, MIN_DWELL, cur.readMs)) {
     if (cur.i < cur.lesson.steps.length - 1) go(cur.i + 1); else setAutoplay(false);
     clock = 0;
   }
@@ -323,7 +335,7 @@ function jumpBeat(k) {
 function setAutoplay(on) {
   autoplay = on;
   $('auto').setAttribute('aria-pressed', on);
-  $('auto').innerHTML = on ? '❚❚ Stop autoplay' : '▶ Autoplay';
+  $('auto').innerHTML = on ? icon('pause') + ' Stop autoplay' : icon('play') + ' Autoplay';
   if (on) togglePause(false);
 }
 
@@ -345,13 +357,22 @@ function moveCamera(to) {
 }
 
 /* ---------- Page ---------- */
-function route() {
-  // Study pages (review, exam, paths, map, …) replace the lesson layout; features.js draws them.
-  const pm = location.hash.match(/^#\/(review|exam|flash|paths|map|text|notes|progress|result)(?:\/(.*))?$/);
+async function route() {
+  // Study pages (home, review, exam, paths, map, …) replace the lesson layout; features.js draws them.
+  const hash = location.hash.replace(/^#?\/?$/, '#/home');
+  const pm = hash.match(/^#\/(home|review|exam|flash|paths|map|text|notes|progress|result|practice)(?:\/(.*))?$/);
   document.body.classList.toggle('page-mode', !!pm);
   if (pm) { setAutoplay(false); togglePause(true); window.showPage(pm[1], pm[2]); renderDrawer(cur?.lesson); openDrawer(false); scrollTo(0, 0); return; }
-  const m = location.hash.match(/^#\/([\w-]+)(?:\/(\d+|quiz))?/);
+  const m = hash.match(/^#\/([\w-]+)(?:\/(\d+|quiz))?/);
   const lesson = L.find(l => l.id === m?.[1]) || L[0];
+  if (!lesson.steps) {
+    try { await load(lesson.id); } catch {
+      document.body.classList.add('page-mode');
+      $('page').innerHTML = `<div class="page-inner"><a class="back" href="#/home">← Home</a><h1>This lesson didn't load</h1><p class="summary">Check your connection, then <a href="javascript:location.reload()">try again</a>. Lessons you have opened before keep working offline.</p></div>`;
+      return;
+    }
+    if (location.hash.replace(/^#?\/?$/, '#/home') !== hash) return; // the reader moved on while it loaded
+  }
   const quiz = m?.[2] === 'quiz' && !!lesson.quiz;
   const i = quiz ? lesson.steps.length - 1 : Math.min(Math.max((+m?.[2] || 1) - 1, 0), lesson.steps.length - 1);
   // time to read the step's text and key idea at ~250 words/min, used by autoplay
@@ -371,18 +392,18 @@ function render(lesson, i) {
   $('crumb').textContent = `${lesson.track} / ${lesson.code} · ${pos + 1} of ${same.length}`;
   $('title').textContent = lesson.title;
   $('summary').textContent = lesson.summary;
-  $('chips').innerHTML = `<span class="chip time">◷ ${lesson.minutes} min</span><span class="chip level">${lesson.level}</span><span class="chip steps">${n} steps</span>`;
+  $('chips').innerHTML = `<span class="chip time">${lesson.minutes} min</span><span class="chip level">${lesson.level}</span><span class="chip steps">${n} steps</span>`;
 
   const vals = Object.assign({}, ...lesson.steps.slice(0, i + 1).map(s => s.metrics || {}));
-  $('metrics').innerHTML = lesson.metrics.map(([k, icon]) =>
-    `<div class="metric${step.metrics && k in step.metrics ? ' fresh' : ''}"><span class="mi" aria-hidden="true">${icon}</span><span class="mk-name">${esc(k)}</span><b>${esc(vals[k] ?? '—')}</b></div>`).join('');
+  $('metrics').innerHTML = lesson.metrics.map(([k]) =>
+    `<div class="metric${step.metrics && k in step.metrics ? ' fresh' : ''}"><span class="mk-name">${esc(k)}</span><b>${esc(vals[k] ?? '—')}</b></div>`).join('');
 
   drawDiagram(lesson, i);
 
   const q = cur.quiz;
   $('rail').innerHTML = lesson.steps.map((s, k) => {
     const past = k < i || q, now = k === i && !q;
-    return `<li class="${past ? 'past' : ''}${now ? ' now' : ''}"><button data-step="${k}" title="${esc(s.title)}" aria-label="Step ${k + 1}: ${esc(s.title)}"${now ? ' aria-current="step"' : ''}>${past ? '✓' : k + 1}</button>${now ? `<span>${esc(s.short)}</span>` : ''}</li>`;
+    return `<li class="${past ? 'past' : ''}${now ? ' now' : ''}"><button data-step="${k}" title="${esc(s.title)}" aria-label="Step ${k + 1}: ${esc(s.title)}"${now ? ' aria-current="step"' : ''}>${past ? icon('check') : k + 1}</button>${now ? `<span>${esc(s.short)}</span>` : ''}</li>`;
   }).join('') + (lesson.quiz ? `<li class="quiz-dot${q ? ' now' : ''}"><a href="#/${lesson.id}/quiz" title="Quiz" aria-label="Quiz"${q ? ' aria-current="step"' : ''}>?</a>${q ? '<span>Quiz</span>' : ''}</li>` : '');
   $('railpos').textContent = q ? 'Quiz' : `Step ${i + 1} of ${n}`;
 
@@ -391,26 +412,32 @@ function render(lesson, i) {
     ? `<button class="primary" data-step="${i + 1}">Next: ${esc(lesson.steps[i + 1].short)} <span aria-hidden="true">→</span></button>`
     : lesson.quiz ? `<a class="primary" href="#/${lesson.id}/quiz">Take the quiz <span aria-hidden="true">→</span></a>`
     : nextLesson ? `<a class="primary" href="#/${nextLesson.id}/1">Next: ${esc(nextLesson.code)} <span aria-hidden="true">→</span></a>`
-    : `<a class="primary" href="#/${all[0].id}/1">Start over ↺</a>`;
+    : `<a class="primary" href="#/${all[0].id}/1">Start over</a>`;
   $('panel').innerHTML = `
-    <div class="step-head"><span class="step-no">Step ${i + 1} / ${n}</span><span class="tag ${step.tag}">${step.tag}</span></div>
+    <div class="step-head"><span class="step-no">Step ${i + 1} / ${n}</span><span class="tag ${step.tag}">${cap(step.tag)}</span></div>
     <h2>${esc(step.title)}</h2>
     <div class="body">${step.text}</div>
     ${step.flows?.length ? `<h3 class="beats-h">What happens</h3><ol class="beats" id="beatlist">${step.flows.map((fl, k) =>
       `<li class="${fl[2]}"><button data-beat="${k}">${esc(captionOf(lesson, fl))}</button></li>`).join('')}</ol>` : ''}
-    ${step.key ? `<div class="key"><span class="key-icon" aria-hidden="true">✦</span><div><strong>Key idea</strong><p>${step.key}</p></div></div>` : ''}
+    ${step.key ? `<div class="key"><span class="key-icon" aria-hidden="true">${icon('bulb')}</span><div><strong>Key idea</strong><p>${step.key}</p></div></div>` : ''}
     ${step.deep ? `<details class="deep"><summary>Deep dive</summary><div>${step.deep}</div></details>` : ''}
-    ${lesson.notePath ? `<a class="note-link" href="#" data-note="${esc(lesson.notePath)}"${lesson.noteSections?.[i] ? ` data-h="${esc(lesson.noteSections[i])}"` : ''}>📖 Read the full notes${lesson.noteSections?.[i] ? `: <span>${esc(lesson.noteSections[i])}</span>` : ''}</a>` : ''}
+    ${lesson.notePath ? `<a class="note-link" href="#" data-note="${esc(lesson.notePath)}"${lesson.noteSections?.[i] ? ` data-h="${esc(lesson.noteSections[i])}"` : ''}>${icon('book')}<span>Read the full notes${lesson.noteSections?.[i] ? `: <span>${esc(lesson.noteSections[i])}</span>` : ''}</span></a>` : ''}
     <div class="panel-foot"><div class="btns"><button data-step="${i - 1}"${i === 0 ? ' disabled' : ''}>← Back</button>${next}</div>
     <p class="hint"><kbd>←</kbd><kbd>→</kbd> step · <kbd>[</kbd><kbd>]</kbd> message · <kbd>R</kbd> replay · <kbd>Space</kbd> pause</p></div>`;
   $('panel').scrollTop = 0;
+  window.drawFigs($('panel'));
   markTerms(document.querySelectorAll('#panel .body, #panel .key p, #panel .deep > div'), lesson.glossary || {});
 
   $('learn').innerHTML = `<h3>You'll learn</h3><ul>${lesson.learn.map(([t, at]) =>
-    `<li class="${i >= at ? 'got' : ''}"><span class="box" aria-hidden="true">${i >= at ? '✓' : ''}</span>${esc(t)}</li>`).join('')}</ul>`;
+    `<li class="${i >= at ? 'got' : ''}"><span class="box" aria-hidden="true">${i >= at ? icon('check') : ''}</span>${esc(t)}</li>`).join('')}</ul>`;
 
   renderDrawer(lesson);
   window.afterRender?.(lesson, i);
+}
+// A calculator in the step panel shows its results here while the reader moves its sliders, so the stage reacts.
+window.liveMetrics = rows => {
+  $('metrics').innerHTML = rows.map(([k, v]) => `<div class="metric live"><span class="mk-name">${esc(k)}</span><b>${esc(v)}</b></div>`).join('') +
+    `<button class="metric-reset" onclick="route()">Back to the lesson's numbers</button>`;
 }
 
 /* ---------- Glossary: underline the first use of each term in a step ---------- */
@@ -460,7 +487,7 @@ document.addEventListener('focusout', e => { if (e.target.classList?.contains('t
 function showInfo(id) {
   const box = $('info'), l = cur?.lesson, it = id && (l.nodes[id] || l.zones?.[id]);
   if (!it || !it.info) { box.hidden = true; return; }
-  box.innerHTML = `<button class="icon-btn sm" id="info-close" aria-label="Close">✕</button><h4>${esc(it.label)}${it.sub ? ` <small>${esc(it.sub)}</small>` : ''}</h4><p>${it.info}</p>`;
+  box.innerHTML = `<button class="icon-btn sm" id="info-close" aria-label="Close">${icon('x')}</button><h4>${esc(it.label)}${it.sub ? ` <small>${esc(it.sub)}</small>` : ''}</h4><p>${it.info}</p>`;
   box.hidden = false;
   $('info-close').onclick = () => showInfo(null);
 }
@@ -478,29 +505,29 @@ function renderQuiz(lesson) {
     if (score > (best[lesson.id] ?? -1)) { best[lesson.id] = score; localStorage.setItem('atlas-quiz', JSON.stringify(best)); }
     $('panel').innerHTML = `
       <div class="step-head"><span class="step-no">Quiz · results</span><span class="tag insight">${score} / ${n}</span></div>
-      <h2>${score === n ? 'Perfect score.' : score >= n * 0.7 ? 'Solid. Review the misses.' : 'Worth another pass.'}</h2>
-      <ol class="quiz-review">${Q.map((q, k) => `<li class="${st.picks[k] === q.answer ? 'ok' : 'miss'}"><span aria-hidden="true">${st.picks[k] === q.answer ? '✓' : '✗'}</span><span class="rq">${q.q}</span></li>`).join('')}</ol>
+      <h2>${score === n ? 'Perfect score' : score >= n * 0.7 ? 'Solid, review the misses' : 'Worth another pass'}</h2>
+      <ol class="quiz-review">${Q.map((q, k) => `<li class="${st.picks[k] === q.answer ? 'ok' : 'miss'}"><span aria-hidden="true">${icon(st.picks[k] === q.answer ? 'check' : 'x')}</span><span class="rq">${q.q}</span></li>`).join('')}</ol>
       <p class="hint">Best score: ${best[lesson.id]} / ${n}</p>
       ${window.quizExtras?.(lesson, score, n) || ''}
-      <div class="panel-foot"><div class="btns"><button data-quiz="retry">↺ Retry</button>${nextLesson ? `<a class="primary" href="#/${nextLesson.id}/1">Next: ${esc(nextLesson.code)} →</a>` : back}</div></div>`;
+      <div class="panel-foot"><div class="btns"><button data-quiz="retry">${icon('rotate')} Retry</button>${nextLesson ? `<a class="primary" href="#/${nextLesson.id}/1">Next: ${esc(nextLesson.code)} →</a>` : back}</div></div>`;
     return;
   }
   const q = Q[st.k], pick = st.picks[st.k], answered = pick !== undefined;
   $('panel').innerHTML = `
-    <div class="step-head"><span class="step-no">Quiz · ${st.k + 1} / ${n}</span><span class="tag technique">check yourself</span></div>
+    <div class="step-head"><span class="step-no">Quiz · ${st.k + 1} / ${n}</span><span class="tag technique">Check yourself</span></div>
     <h2 class="quiz-q">${q.q}</h2>
     <div class="options" role="group" aria-label="Answers">${(window.qOrder?.(q) || q.options.map((_, k) => k)).map((k, pos) =>
       `<button data-opt="${k}" class="opt${answered && k === q.answer ? ' right' : ''}${answered && k === pick && k !== q.answer ? ' wrong' : ''}"${answered ? ' disabled' : ''}><b>${'ABCD'[pos]}</b><span>${q.options[k]}</span></button>`).join('')}</div>
-    ${answered ? `<div class="key ${pick === q.answer ? 'good' : 'bad'}"><span class="key-icon" aria-hidden="true">${pick === q.answer ? '✓' : '✗'}</span><div><strong>${pick === q.answer ? 'Correct' : 'Not quite'}</strong><p>${q.why}</p></div></div>` : ''}
+    ${answered ? `<div class="key ${pick === q.answer ? 'good' : 'bad'}"><span class="key-icon" aria-hidden="true">${icon(pick === q.answer ? 'check' : 'x')}</span><div><strong>${pick === q.answer ? 'Correct' : 'Not quite'}</strong><p>${q.why}</p></div></div>` : ''}
     <div class="panel-foot"><div class="btns">${back}${answered ? `<button class="primary" data-quiz="next">${st.k + 1 < n ? 'Next question →' : 'See results →'}</button>` : '<button class="primary" disabled>Pick an answer</button>'}</div></div>`;
 }
 
 function renderDrawer(lesson) {
   const tracks = [...new Set(L.map(l => l.track))];
-  $('drawer').innerHTML = `<div class="drawer-head"><b>Course</b><span>${L.length} lessons</span><button class="icon-btn sm" id="close" aria-label="Close menu">✕</button></div>` +
+  $('drawer').innerHTML = `<div class="drawer-head"><b>Course</b><span>${L.length} lessons</span><button class="icon-btn sm" id="close" aria-label="Close menu">${icon('x')}</button></div>` +
     tracks.map(t => {
       const ls = L.filter(l => l.track === t), d = ls.filter(l => done.has(l.id)).length;
-      return `<details open><summary><span class="folder" aria-hidden="true"></span>${esc(t)}<small>${d}/${ls.length}</small></summary><ul>${ls.map(l =>
+      return `<details open><summary>${esc(t)}<small>${d}/${ls.length}</small></summary><ul>${ls.map(l =>
         `<li><a href="#/${l.id}/1"${l === lesson ? ' aria-current="page"' : ''}><span class="dot${done.has(l.id) ? ' done' : ''}"></span><b>${l.code}</b> ${esc(l.title)}</a></li>`).join('')}</ul></details>`;
     }).join('') + (window.drawerExtras?.() || '') +
     `<div class="drawer-foot"><span>Progress</span><div class="bar"><i style="width:${done.size / L.length * 100}%"></i></div><b>${done.size} / ${L.length}</b></div>`;
@@ -513,8 +540,8 @@ function openDrawer(open) {
   $('menu').setAttribute('aria-expanded', open);
 }
 
-const PAUSE = '<svg viewBox="0 0 20 20" width="14" height="14"><path d="M6 4v12M14 4v12" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';
-const PLAY = '<svg viewBox="0 0 20 20" width="14" height="14"><path d="M6 4l10 6-10 6z" fill="currentColor"/></svg>';
+const PAUSE = icon('pause');
+const PLAY = icon('play');
 function replay() { clock = 0; lastK = -1; window.speechSynthesis?.cancel(); speaking = false; togglePause(false); }
 function togglePause(p = !paused) {
   paused = p;
@@ -531,7 +558,7 @@ q.oninput = () => {
   const hits = [], plain = h => String(h || '').replace(/<[^>]+>/g, ' ').toLowerCase();
   if (t) {
     for (const l of L) if ((l.code + ' ' + l.title + ' ' + l.summary).toLowerCase().includes(t)) hits.push(`<a href="#/${l.id}/1"><b>${l.code}</b> ${esc(l.title)}</a>`);
-    for (const l of L) l.steps.forEach((s, k) => { if (hits.length < 16 && plain(s.title + ' ' + s.text + ' ' + s.key).includes(t)) hits.push(`<a href="#/${l.id}/${k + 1}"><b>${l.code}·${k + 1}</b> ${esc(s.title)}</a>`); });
+    for (const l of L) (l.steps || []).forEach((s, k) => { if (hits.length < 16 && plain(s.title + ' ' + s.text + ' ' + s.key).includes(t)) hits.push(`<a href="#/${l.id}/${k + 1}"><b>${l.code}·${k + 1}</b> ${esc(s.title)}</a>`); });
     for (const l of L) for (const [term, def] of Object.entries(l.glossary || {})) if (hits.length < 20 && term.toLowerCase().includes(t)) hits.push(`<a href="#/${l.id}/1"><b>${l.code}</b> <i>${esc(term)}</i>: ${esc(def.length > 70 ? def.slice(0, 70) + '…' : def)}</a>`);
   }
   results.innerHTML = hits.slice(0, 20).map(h => `<li>${h}</li>`).join('') || (t ? '<li class="none">No matches</li>' : '');
@@ -541,6 +568,8 @@ q.onkeydown = e => {
   if (e.key === 'Enter') results.querySelector('a')?.click();
   if (e.key === 'Escape') { q.value = ''; q.oninput(); q.blur(); }
 };
+// step and glossary search needs every lesson: fetch them the first time the box is used
+q.onfocus = () => loadAll().then(() => { if (q.value) q.oninput(); }, () => {});
 q.onblur = () => setTimeout(() => { results.hidden = true; }, 150);
 
 /* ---------- Events ---------- */
@@ -562,6 +591,8 @@ document.addEventListener('click', e => {
   if (e.target.closest('#results a')) { q.value = ''; results.hidden = true; }
 });
 $('replay').onclick = replay;
+$('voice').innerHTML = icon('volume') + ' Voice';
+$('auto').innerHTML = icon('play') + ' Autoplay';
 $('auto').onclick = () => setAutoplay(!autoplay);
 $('voice').onclick = () => setVoice(!voice);
 if (!window.speechSynthesis) $('voice').hidden = true;
@@ -586,7 +617,7 @@ $('theme').onclick = () => {
 addEventListener('keydown', e => {
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); q.focus(); return; }
   if (e.metaKey || e.ctrlKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
-  if (document.body.classList.contains('page-mode')) { if (e.key === 'Escape') openDrawer(false); return; }
+  if (document.body.classList.contains('page-mode') || !cur) { if (e.key === 'Escape') openDrawer(false); return; }
   if (cur.quiz && /^Arrow(Left|Right)$/.test(e.key)) { if (e.key === 'ArrowLeft') go(cur.i); return; }
   if (e.key === 'ArrowRight') go(cur.i + 1);
   else if (e.key === 'ArrowLeft') go(cur.i - 1);

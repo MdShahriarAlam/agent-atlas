@@ -1,7 +1,7 @@
 // Offline support: serve from cache first, refresh the cache in the background (stale-while-revalidate).
 // Bump CACHE when the cached shell should be discarded wholesale.
-const CACHE = 'ai-agents-v1';
-const CORE = ['./', 'index.html', 'styles.css', 'app.js', 'reader.js', 'calc.js', 'features.js', 'notes/manifest.js', 'manifest.webmanifest', 'icon.svg'];
+const CACHE = 'ai-agents-v4';
+const CORE = ['./', 'index.html', 'styles.css', 'app.js', 'icons.js', 'figs.js', 'reader.js', 'calc.js', 'features.js', 'notes/manifest.js', 'lessons/index.js', 'manifest.webmanifest', 'icon.svg'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE))); self.skipWaiting(); });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));

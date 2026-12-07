@@ -4,7 +4,7 @@
   "description": "Interactive visual lessons on AI agents.",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#e6d9be",
-  "theme_color": "#e6d9be",
+  "background_color": "#f7f4ee",
+  "theme_color": "#f7f4ee",
   "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
 }

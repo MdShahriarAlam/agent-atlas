@@ -6,11 +6,15 @@ const S = {
   get: (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } },
   set: (k, v) => localStorage.setItem(k, JSON.stringify(v)),
 };
-const DAY = 864e5, GAPS = [0, 1, 3, 7, 21, 60]; // days until the next review, by box
+const GAPS = [0, 1, 3, 7, 21, 60]; // days until the next review, by box
+const DAY = 864e5;
 const strip = h => String(h || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const byId = id => L.find(l => l.id === id);
 const doneSet = () => new Set(S.get('atlas-done', []));
+// Study streak: days (local time) on which a lesson step was opened.
+const dayKey = (t = Date.now()) => new Date(t - new Date(t).getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+const streak = () => { const s = new Set(S.get('atlas-days', [])); let n = 0, t = Date.now(); if (!s.has(dayKey(t))) t -= DAY; while (s.has(dayKey(t))) { n++; t -= DAY; } return n; };
 const download = (name, text, type) => {
   const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(new Blob([text], { type })), download: name });
   a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
@@ -41,9 +45,8 @@ const PATHS = [
 
 /* ---------- Page shell ---------- */
 const ui = {}; // per-page transient state
-const back = () => cur ? `#/${cur.lesson.id}/${cur.i + 1}` : `#/${L[0].id}/1`;
 const page = (title, body, sub = '') => {
-  $('page').innerHTML = `<div class="page-inner"><a class="back" href="${back()}">← Back to lessons</a><h1>${title}</h1>${sub ? `<p class="summary">${sub}</p>` : ''}${body}</div>`;
+  $('page').innerHTML = `<div class="page-inner"><nav class="crumbs"><a class="back" href="#/home">${icon('home')} Home</a>${cur ? `<a class="back" href="#/${cur.lesson.id}/${cur.i + 1}">← Back to ${cur.lesson.code}</a>` : ''}</nav><h1>${title}</h1>${sub ? `<p class="summary">${sub}</p>` : ''}${body}</div>`;
   document.title = `${strip(title)} · AI Agents`;
 };
 // Options are stored with the answer mostly in slot B, so show them in a fixed per-question shuffled order.
@@ -56,7 +59,7 @@ window.qOrder = q => {
 };
 const optHTML = (q, pick) => `<div class="options">${window.qOrder(q).map((k, pos) =>
   `<button data-popt="${k}" class="opt${pick !== undefined && k === q.answer ? ' right' : ''}${pick !== undefined && k === pick && k !== q.answer ? ' wrong' : ''}"${pick !== undefined ? ' disabled' : ''}><b>${'ABCD'[pos]}</b><span>${q.options[k]}</span></button>`).join('')}</div>` +
-  (pick !== undefined ? `<div class="key ${pick === q.answer ? 'good' : 'bad'}"><span class="key-icon">${pick === q.answer ? '✓' : '✗'}</span><div><strong>${pick === q.answer ? 'Correct' : 'Not quite'}</strong><p>${q.why}</p></div></div>` : '');
+  (pick !== undefined ? `<div class="key ${pick === q.answer ? 'good' : 'bad'}"><span class="key-icon">${icon(pick === q.answer ? 'check' : 'x')}</span><div><strong>${pick === q.answer ? 'Correct' : 'Not quite'}</strong><p>${q.why}</p></div></div>` : '');
 
 const P = {};
 P.review = () => {
@@ -164,35 +167,93 @@ function mapGraph() {
 }
 P.text = id => {
   const l = byId(id) || L[0];
-  page(`${l.code} · ${esc(l.title)}`, `<div class="text-tools"><button class="cbtn" onclick="print()">🖶 Print or save as PDF</button><a class="cbtn" href="#/${l.id}/1">Open the animated lesson</a></div>
-    ${l.steps.map((s, i) => `<section class="tstep"><h2><span class="step-no">${i + 1}.</span> ${esc(s.title)} <span class="tag ${s.tag}">${s.tag}</span></h2>
+  page(`${l.code} · ${esc(l.title)}`, `<div class="text-tools"><button class="cbtn" onclick="print()">${icon('printer')} Print or save as PDF</button><a class="cbtn" href="#/${l.id}/1">Open the animated lesson</a></div>
+    ${l.steps.map((s, i) => `<section class="tstep"><h2><span class="step-no">${i + 1}.</span> ${esc(s.title)} <span class="tag ${s.tag}">${cap(s.tag)}</span></h2>
       <div class="body">${s.text}</div>
       ${s.flows?.length ? `<ol class="tflows">${s.flows.map(fl => `<li>${esc(captionOf(l, fl))}</li>`).join('')}</ol>` : ''}
-      ${s.key ? `<div class="key"><span class="key-icon">✦</span><div><strong>Key idea</strong><p>${s.key}</p></div></div>` : ''}
+      ${s.key ? `<div class="key"><span class="key-icon">${icon('bulb')}</span><div><strong>Key idea</strong><p>${s.key}</p></div></div>` : ''}
       ${s.deep ? `<div class="deep tdeep"><b>Deep dive</b>${s.deep}</div>` : ''}</section>`).join('')}
     ${Object.keys(l.glossary || {}).length ? `<section class="tstep"><h2>Glossary</h2><dl class="gloss">${Object.entries(l.glossary).map(([t, d]) => `<dt>${esc(t)}</dt><dd>${esc(d)}</dd>`).join('')}</dl></section>` : ''}
     ${l.quiz?.length ? `<section class="tstep"><h2>Quiz</h2><ol>${l.quiz.map(q => `<li><p>${q.q}</p><ol type="A">${window.qOrder(q).map(k => `<li>${q.options[k]}</li>`).join('')}</ol><details><summary>Answer</summary><p><b>${'ABCD'[window.qOrder(q).indexOf(q.answer)]}.</b> ${q.why}</p></details></li>`).join('')}</ol></section>` : ''}`,
     esc(l.summary));
+  window.drawFigs($('page'));
   linkLessons([$('page')], l.code);
 };
 P.notes = () => {
   const N = S.get('atlas-notes', {}), keys = Object.keys(N).filter(k => N[k].trim());
   const groups = {};
   keys.forEach(k => { const [lid] = k.split('/'); (groups[lid] ||= []).push(k); });
-  page('My notes', keys.length ? `<div class="text-tools"><button class="cbtn" data-act="mdexport">⬇ Download as Markdown</button></div>${Object.entries(groups).map(([lid, ks]) => {
+  page('My notes', keys.length ? `<div class="text-tools"><button class="cbtn" data-act="mdexport">${icon('download')} Download as Markdown</button></div>${Object.entries(groups).map(([lid, ks]) => {
     const l = byId(lid); if (!l) return '';
     return `<section class="card-box"><h2><a href="#/${lid}/1">${l.code} ${esc(l.title)}</a></h2>${ks.sort().map(k => { const s = k.split('/')[1];
       return `<div class="noteitem"><a href="#/${lid}/${s === 'explain' ? l.steps.length : s}">${s === 'explain' ? 'Explain it back' : `Step ${s}: ${esc(l.steps[s - 1]?.title || '')}`}</a><p>${esc(N[k]).replace(/\n/g, '<br>')}</p></div>`; }).join('')}</section>`;
-  }).join('')}` : '<div class="card-box"><p>No notes yet. Open any lesson step and use <b>✎ My note</b> under the explanation.</p></div>', 'Notes are saved in this browser. Back them up from Progress.');
+  }).join('')}` : '<div class="card-box"><p>No notes yet. Open any lesson step and use <b>My note</b> under the explanation.</p></div>', 'Notes are saved in this browser. Back them up from Progress.');
 };
 P.progress = () => {
   const d = doneSet(), best = S.get('atlas-quiz', {}), srs = S.get('atlas-srs', {}), N = S.get('atlas-notes', {});
-  const qs = Object.entries(best), pts = qs.reduce((a, [id, s]) => a + s, 0), max = qs.reduce((a, [id]) => a + (byId(id)?.quiz.length || 0), 0);
+  const qs = Object.entries(best), pts = qs.reduce((a, [id, s]) => a + s, 0), max = qs.reduce((a, [id]) => a + (byId(id)?.nQuiz || 0), 0);
   page('Progress and backup', `<div class="stats"><div><b>${d.size} / ${L.length}</b><span>lessons done</span></div><div><b>${qs.length}</b><span>quizzes taken</span></div><div><b>${max ? Math.round(pts / max * 100) : 0}%</b><span>best quiz scores</span></div><div><b>${due().length} / ${Object.keys(srs).length}</b><span>reviews due</span></div><div><b>${Object.values(N).filter(x => x.trim()).length}</b><span>notes</span></div></div>
     <section class="card-box"><h2>Move your progress</h2><p class="cnote">Progress lives in this browser only. Export it to a file, then import it on another device.</p>
-    <div class="btns"><button data-act="export">⬇ Export progress</button><label class="filebtn">⬆ Import progress<input type="file" accept="application/json,.json" data-act="import" hidden></label></div><p class="cnote" data-msg></p></section>
-    <section class="card-box"><h2>Offline</h2><p class="cnote">Lessons you've opened already work offline once this site has loaded online. The course notes (about 5.7 MB) can be saved for offline reading too.</p>
-    <div class="btns"><button data-act="offline">Save all notes for offline</button></div><p class="cnote" data-off></p></section>`);
+    <div class="btns"><button data-act="export">${icon('download')} Export progress</button><label class="filebtn">${icon('upload')} Import progress<input type="file" accept="application/json,.json" data-act="import" hidden></label></div><p class="cnote" data-msg></p></section>
+    <section class="card-box"><h2>Offline</h2><p class="cnote">Lessons you've opened already work offline once this site has loaded online. This saves every lesson and the course notes (about 7 MB) for offline use.</p>
+    <div class="btns"><button data-act="offline">Save everything for offline</button></div><p class="cnote" data-off></p></section>`);
+};
+P.home = () => {
+  const d = doneSet(), best = S.get('atlas-quiz', {}), last = S.get('atlas-last', null), ll = last && byId(last[0]), nDue = due().length, f = ui.hf || 'all';
+  const steps = L.reduce((a, l) => a + l.nSteps, 0), qs = L.reduce((a, l) => a + l.nQuiz, 0), mins = L.reduce((a, l) => a + l.minutes, 0);
+  const taken = Object.entries(best).filter(([id]) => byId(id)), avg = taken.length ? Math.round(taken.reduce((a, [id, sc]) => a + sc / byId(id).nQuiz, 0) / taken.length * 100) : null;
+  const next = L.find(l => !d.has(l.id)) || L[0], st = streak(), pct = d.size / L.length;
+  const show = L.filter(l => f === 'all' || (f === 'todo' ? !d.has(l.id) : l.track === f));
+  const R = 34, C = 2 * Math.PI * R;
+  $('page').innerHTML = `<div class="page-inner home">
+    <section class="hero">
+      <div class="hero-text"><p class="step-no">CMU 11-768 · AI Agents</p><h1>Learn how AI agents work, one step at a time</h1>
+        <p class="summary">${L.length} animated lessons, ${steps} steps and ${qs} quiz questions, with live calculators and the full course notes behind every step. About ${Math.round(mins / 60)} hours in all.</p>
+        <div class="btns">${ll
+          ? `<a class="primary" href="#/${ll.id}/${last[1]}">Continue ${ll.code}: ${esc(ll.title)} <span aria-hidden="true">→</span></a>`
+          : `<a class="primary" href="#/${next.id}/1">Start with ${next.code}: ${esc(next.title)} <span aria-hidden="true">→</span></a>`}<a href="#/paths">Choose a path</a></div>
+        ${ll ? `<p class="cnote">You were on step ${last[1]} of ${ll.nSteps}.${d.size < L.length && next !== ll ? ` Next unfinished lesson: <a href="#/${next.id}/1">${next.code} ${esc(next.title)}</a>.` : ''}</p>` : ''}</div>
+      <div class="ring" role="img" aria-label="${d.size} of ${L.length} lessons done"><svg viewBox="0 0 84 84"><circle cx="42" cy="42" r="${R}" class="ring-bg"/><circle cx="42" cy="42" r="${R}" class="ring-fg" stroke-dasharray="${(pct * C).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 42 42)"/></svg><b>${Math.round(pct * 100)}%</b><span>${d.size} / ${L.length} lessons</span></div>
+    </section>
+    <div class="stats">
+      <a href="#/progress"><b>${st} day${st === 1 ? '' : 's'}</b><span>study streak</span></a>
+      <a href="#/review" class="${nDue ? 'hot' : ''}"><b>${nDue}</b><span>review${nDue === 1 ? '' : 's'} due today</span></a>
+      <a href="#/progress"><b>${avg === null ? '—' : avg + '%'}</b><span>${taken.length} quiz${taken.length === 1 ? '' : 'zes'} taken, best scores</span></a>
+      <a href="#/notes"><b>${Object.values(S.get('atlas-notes', {})).filter(x => x.trim()).length}</b><span>notes written</span></a>
+    </div>
+    <h2 class="sec">Learning paths</h2>
+    <div class="hpaths">${PATHS.map(([t, sub, ids]) => { const n = ids.filter(id => d.has(id)).length, nx = byId(ids.find(id => !d.has(id)) || ids[0]);
+      return `<a class="hpath" href="#/${nx.id}/1"><b>${esc(t)}</b><span>${esc(sub)}</span><div class="bar"><i style="width:${n / ids.length * 100}%"></i></div><small>${n} / ${ids.length} done · ${n === ids.length ? 'revisit' : n ? 'continue' : 'start'} with ${nx.code}</small></a>`; }).join('')}</div>
+    <div class="sec-row"><h2 class="sec">All lessons</h2><div class="filters" role="group" aria-label="Filter lessons">${[['all', 'All'], ['Lectures', 'Lectures'], ['Topics', 'Topic deep dives'], ['todo', 'Not done yet']].map(([v, t]) =>
+      `<button data-act="hf" data-v="${v}" aria-pressed="${f === v}">${t}</button>`).join('')}</div></div>
+    <div class="lgrid">${show.map(l => `<a class="lcard${d.has(l.id) ? ' done' : ''}" href="#/${l.id}/1"><span class="lcode">${l.code}${d.has(l.id) ? icon('check') : ''}</span><b>${esc(l.title)}</b><span class="lsum">${esc(l.summary)}</span>
+      <small>${l.minutes} min · ${l.nSteps} steps · ${l.level}${best[l.id] !== undefined ? ` · quiz ${best[l.id]}/${l.nQuiz}` : ''}</small></a>`).join('') || '<p class="cnote">Every lesson is done. Try the final exam.</p>'}</div>
+    <h2 class="sec">Study tools</h2>
+    <div class="tools">${[['review', 'repeat', 'Review', 'Missed questions come back on a schedule'], ['flash', 'layers', 'Flashcards', 'Every glossary term and key idea'], ['exam', 'exam', 'Final exam', 'Random questions across the course'], ['map', 'graph', 'Concept map', 'Lessons linked by shared ideas'], [`practice/${(ll || next).id}`, 'swap', 'Practice', `Match terms and order the story of ${(ll || next).code}`], ['progress', 'updown', 'Backup', 'Move progress between devices']].map(([h, ic, t, sub]) =>
+      `<a class="tool" href="#/${h}">${icon(ic)}<b>${t}</b><small>${sub}</small></a>`).join('')}</div></div>`;
+  document.title = 'AI Agents, step by step';
+};
+// Practice: two quick exercises built from the lesson's own data. Match glossary terms to definitions,
+// then put five of the lesson's steps back in the order the story tells them.
+P.practice = id => {
+  const l = byId(id) || L[0];
+  const st = ui.practice?.id === l.id ? ui.practice : (ui.practice = (() => {
+    const terms = shuffle(Object.entries(l.glossary || {})).slice(0, 5);
+    const pick = shuffle(l.steps.map((_, i) => i)).slice(0, Math.min(5, l.steps.length)).sort((a, b) => a - b);
+    let order = shuffle([...pick]); if (order.every((x, i) => x === pick[i])) order.reverse();
+    return { id: l.id, terms, defs: shuffle(terms.map((_, i) => i)), sel: null, got: new Set(), miss: 0, bad: null, pick, order, checked: false };
+  })());
+  const allGot = st.got.size === st.terms.length, right = st.order.filter((x, i) => x === st.pick[i]).length;
+  page(`Practice · ${l.code}`, `
+    ${st.terms.length > 1 ? `<section class="card-box"><h2>1. Match each term to its meaning</h2><p class="cnote">Pick a term, then the definition that fits it.${st.miss ? ` ${st.miss} miss${st.miss === 1 ? '' : 'es'} so far.` : ''}</p>
+      <div class="match"><div>${st.terms.map(([t], i) => `<button data-act="pt" data-k="${i}" class="mt${st.got.has(i) ? ' got' : ''}${st.sel === i ? ' sel' : ''}"${st.got.has(i) ? ' disabled' : ''} aria-pressed="${st.sel === i}">${esc(t)}</button>`).join('')}</div>
+      <div>${st.defs.map(i => `<button data-act="pd" data-k="${i}" class="md${st.got.has(i) ? ' got' : ''}${st.bad === i ? ' bad' : ''}"${st.got.has(i) || st.sel === null ? ' disabled' : ''}>${esc(st.terms[i][1])}</button>`).join('')}</div></div>
+      ${allGot ? `<p class="cverdict good">All matched${st.miss ? ` with ${st.miss} miss${st.miss === 1 ? '' : 'es'}` : ' first time'}.</p>` : ''}</section>` : ''}
+    <section class="card-box"><h2>${st.terms.length > 1 ? '2. ' : ''}Put these steps in lesson order</h2><p class="cnote">The lesson tells one story: problem, technique, numbers, failure, fix, insight. Move the steps into the order it told them.</p>
+      <ol class="order">${st.order.map((x, i) => `<li class="${st.checked ? (x === st.pick[i] ? 'ok' : 'miss') : ''}"><span>${esc(l.steps[x].title)}</span><span class="mv"><button data-act="pup" data-k="${i}" aria-label="Move up"${i === 0 || st.checked ? ' disabled' : ''}>${icon('up')}</button><button data-act="pdown" data-k="${i}" aria-label="Move down"${i === st.order.length - 1 || st.checked ? ' disabled' : ''}>${icon('down')}</button></span>${st.checked ? `<a href="#/${l.id}/${x + 1}" class="cnote">step ${x + 1}</a>` : ''}</li>`).join('')}</ol>
+      ${st.checked ? `<p class="cverdict ${right === st.order.length ? 'good' : 'bad'}">${right} of ${st.order.length} in the right place.</p>` : ''}
+      <div class="btns">${st.checked ? '<button data-act="pagain">New round</button>' : '<button class="primary" data-act="pcheck">Check order</button>'}<a href="#/${l.id}/quiz"${st.checked ? ' class="primary"' : ''}>Take the quiz →</a><a href="#/flash/${l.id}">Flashcards</a></div></section>`,
+    `${esc(l.title)}: two quick exercises drawn from this lesson's glossary and steps.`);
 };
 P.result = arg => {
   const [lid, sc] = (arg || '').split('/'), l = byId(lid), [s, n] = (sc || '').split('-').map(Number);
@@ -201,7 +262,17 @@ P.result = arg => {
     <div class="btns"><a href="#/${l.id}/1">Take the lesson</a><a class="primary" href="#/${l.id}/quiz">Try the quiz →</a></div></div>`);
 };
 
-window.showPage = (name, arg) => { (P[name] || P.paths)(arg && decodeURIComponent(arg)); };
+// Pages that read every lesson's steps, glossary or quiz wait for all lesson files; the rest draw from the index.
+const NEED_ALL = new Set(['review', 'exam', 'flash', 'map', 'notes']);
+window.showPage = async (name, arg) => {
+  arg &&= decodeURIComponent(arg);
+  const h = location.hash;
+  try {
+    if (name === 'text' || name === 'practice') await load((byId(arg) || L[0]).id);
+    else if (NEED_ALL.has(name) && L.some(l => !l.steps)) { page('Loading…', '<p class="cnote">Fetching the lessons this page needs.</p>'); await loadAll(); }
+  } catch { return page('This page didn\'t load', '<div class="card-box"><p>Check your connection, then reload. Lessons you have opened before keep working offline.</p></div>'); }
+  if (location.hash === h) (P[name] || P.home)(arg);
+};
 
 /* ---------- Page interactions ---------- */
 document.addEventListener('click', e => {
@@ -216,6 +287,17 @@ document.addEventListener('click', e => {
   }
   if (!a || a.tagName === 'SELECT' || a.tagName === 'INPUT') return;
   const act = a.dataset.act;
+  if (act === 'hf') { ui.hf = a.dataset.v; P.home(); }
+  if (/^p(t|d|up|down|check|again)$/.test(act)) {
+    const st = ui.practice, k = +a.dataset.k;
+    if (act === 'pt') st.sel = st.sel === k ? null : k;
+    if (act === 'pd' && st.sel !== null) { if (st.sel === k) { st.got.add(k); st.bad = null; } else { st.miss++; st.bad = k; } st.sel = null; }
+    if (act === 'pup' || act === 'pdown') { const j = k + (act === 'pup' ? -1 : 1); [st.order[k], st.order[j]] = [st.order[j], st.order[k]]; }
+    if (act === 'pcheck') st.checked = true;
+    if (act === 'pagain') ui.practice = null;
+    P.practice(st.id);
+    if (act === 'pup' || act === 'pdown') $('page').querySelector(`[data-act="${act}"][data-k="${Math.max(0, Math.min(st.order.length - 1, k + (act === 'pup' ? -1 : 1)))}"]`)?.focus();
+  }
   if (act === 'rnext') { ui.review.i++; P.review(); }
   if (act === 'practise') { ui.review = { ids: shuffle(Object.keys(S.get('atlas-srs', {}))), i: 0, picks: [] }; P.review(); }
   if (act === 'exstart') {
@@ -234,13 +316,13 @@ document.addEventListener('click', e => {
     download('ai-agents-notes.md', `# My notes: AI Agents\n\n${md}`, 'text/markdown');
   }
   if (act === 'export') {
-    const data = { app: 'ai-agents', version: 1, exported: new Date().toISOString(), data: Object.fromEntries(['atlas-done', 'atlas-quiz', 'atlas-srs', 'atlas-notes'].map(k => [k, S.get(k, null)])) };
+    const data = { app: 'ai-agents', version: 1, exported: new Date().toISOString(), data: Object.fromEntries(['atlas-done', 'atlas-quiz', 'atlas-srs', 'atlas-notes', 'atlas-days', 'atlas-last'].map(k => [k, S.get(k, null)])) };
     download(`ai-agents-progress-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(data, null, 1), 'application/json');
   }
   if (act === 'offline') {
     const msg = $('page').querySelector('[data-off]');
     if (!navigator.serviceWorker?.controller) { msg.textContent = 'Offline support starts after the page has loaded once from the live site. Reload and try again.'; return; }
-    let n = 0; msg.textContent = 'Saving…';
+    let n = 0; msg.textContent = 'Saving…'; loadAll().catch(() => {}); // lesson files are cached as they load
     Promise.all(window.NOTES.map(p => fetch(`notes/${p.split('/').map(encodeURIComponent).join('/')}.md`).then(() => { msg.textContent = `Saved ${++n} / ${window.NOTES.length} notes…`; }).catch(() => {})))
       .then(() => { msg.textContent = `Saved ${n} notes for offline reading.`; });
   }
@@ -256,6 +338,7 @@ document.addEventListener('change', e => {
       if (j.app !== 'ai-agents' || !j.data) throw new Error('not a progress file');
       // merge rather than overwrite: union of done lessons and notes, best of quiz scores
       const d = new Set([...S.get('atlas-done', []), ...(j.data['atlas-done'] || [])]); S.set('atlas-done', [...d]);
+      S.set('atlas-days', [...new Set([...S.get('atlas-days', []), ...(j.data['atlas-days'] || [])])]);
       const q = S.get('atlas-quiz', {}); for (const [k, v] of Object.entries(j.data['atlas-quiz'] || {})) q[k] = Math.max(q[k] ?? -1, v); S.set('atlas-quiz', q);
       S.set('atlas-srs', { ...(j.data['atlas-srs'] || {}), ...S.get('atlas-srs', {}) });
       S.set('atlas-notes', { ...(j.data['atlas-notes'] || {}), ...S.get('atlas-notes', {}) });
@@ -306,13 +389,15 @@ window.afterRender = (lesson, i) => {
   const slot = document.createElement('div');
   anchor.before(slot);
   window.mountCalcs?.(slot, lesson.id, step.short);
+  S.set('atlas-last', [lesson.id, i + 1]);
+  const days = S.get('atlas-days', []); if (!days.includes(dayKey())) S.set('atlas-days', [...days, dayKey()].slice(-400));
   linkLessons(panel.querySelectorAll('.body, .key p, .deep > div'), lesson.code);
   const N = S.get('atlas-notes', {}), key = `${lesson.id}/${i + 1}`;
   const note = Object.assign(document.createElement('details'), { className: 'mynote', open: !!N[key] });
-  note.innerHTML = `<summary>✎ My note${N[key] ? ' <small>saved</small>' : ''}</summary><textarea rows="3" placeholder="Write what you want to remember from this step…" aria-label="My note for this step">${esc(N[key] || '')}</textarea><a href="#/notes" class="cnote">All my notes →</a>`;
+  note.innerHTML = `<summary>My note${N[key] ? ' <small>saved</small>' : ''}</summary><textarea rows="3" placeholder="Write what you want to remember from this step…" aria-label="My note for this step">${esc(N[key] || '')}</textarea><a href="#/notes" class="cnote">All my notes →</a>`;
   note.querySelector('textarea').oninput = e => { const all = S.get('atlas-notes', {}); all[key] = e.target.value; S.set('atlas-notes', all); };
   anchor.before(note);
-  $('chips').insertAdjacentHTML('beforeend', `<a class="chip text" href="#/text/${lesson.id}" title="All steps on one page, printable">≡ Text view</a>`);
+  $('chips').insertAdjacentHTML('beforeend', `<a class="chip text" href="#/text/${lesson.id}" title="All steps on one page, printable">${icon('file')} Text view</a><a class="chip text" href="#/practice/${lesson.id}" title="Match terms and order the steps">${icon('swap')} Practice</a>`);
 };
 window.quizExtras = (lesson, score, n) => {
   const pick = lesson.learn[Math.floor(Math.random() * lesson.learn.length)], step = lesson.steps[pick[1]];
@@ -320,8 +405,8 @@ window.quizExtras = (lesson, score, n) => {
   const url = `${location.origin}${location.pathname}#/result/${lesson.id}/${score}-${n}`;
   return `<section class="explain"><h3>Explain it back</h3><p>In a sentence or two, in your own words: <b>${esc(pick[0])}</b></p>
     <textarea rows="3" data-explain="${key}" aria-label="Your explanation">${esc(N[key] || '')}</textarea>
-    <details><summary>Compare with the lesson</summary><div class="key"><span class="key-icon">✦</span><div><strong>${esc(step.title)}</strong><p>${step.key || strip(step.text).slice(0, 300)}</p></div></div></details></section>
-    <p class="share-row"><button class="cbtn" data-share="${esc(url)}">🔗 Copy a link to this result</button> <a class="cbtn" href="#/flash/${lesson.id}">Flashcards</a>${score < n ? ' <a class="cbtn" href="#/review">Review misses</a>' : ''}</p>`;
+    <details><summary>Compare with the lesson</summary><div class="key"><span class="key-icon">${icon('bulb')}</span><div><strong>${esc(step.title)}</strong><p>${step.key || strip(step.text).slice(0, 300)}</p></div></div></details></section>
+    <p class="share-row"><button class="cbtn" data-share="${esc(url)}">${icon('link')} Copy a link to this result</button> <a class="cbtn" href="#/practice/${lesson.id}">Practice</a> <a class="cbtn" href="#/flash/${lesson.id}">Flashcards</a>${score < n ? ' <a class="cbtn" href="#/review">Review misses</a>' : ''}</p>`;
 };
 document.addEventListener('input', e => {
   const k = e.target.dataset?.explain;
@@ -329,14 +414,14 @@ document.addEventListener('input', e => {
 });
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-share]');
-  if (b) navigator.clipboard?.writeText(b.dataset.share).then(() => { b.textContent = '✓ Link copied'; }, () => prompt('Copy this link:', b.dataset.share));
+  if (b) navigator.clipboard?.writeText(b.dataset.share).then(() => { b.textContent = 'Link copied'; }, () => prompt('Copy this link:', b.dataset.share));
 });
 window.drawerExtras = () => {
   const n = due().length;
-  return `<details open class="study"><summary><span class="folder" aria-hidden="true"></span>Study<small></small></summary><ul>
-    <li><a href="#/paths">🧭 Learning paths</a></li><li><a href="#/review">↻ Review${n ? ` <small class="due">${n} due</small>` : ''}</a></li>
-    <li><a href="#/flash">🂠 Flashcards</a></li><li><a href="#/exam">✎ Final exam</a></li><li><a href="#/map">◎ Concept map</a></li>
-    <li><a href="#/notes">✐ My notes</a></li><li><a href="#/progress">⇅ Progress and backup</a></li><li><a href="#" data-help>⌨ Shortcuts <kbd>?</kbd></a></li></ul></details>`;
+  return `<details open class="study"><summary>Study</summary><ul>
+    <li><a href="#/home">${icon('home')} Home</a></li><li><a href="#/paths">${icon('compass')} Learning paths</a></li><li><a href="#/review">${icon('repeat')} Review${n ? ` <small class="due">${n} due</small>` : ''}</a></li>
+    <li><a href="#/flash">${icon('layers')} Flashcards</a></li><li><a href="#/exam">${icon('exam')} Final exam</a></li><li><a href="#/map">${icon('graph')} Concept map</a></li>
+    <li><a href="#/notes">${icon('pencil')} My notes</a></li><li><a href="#/progress">${icon('updown')} Progress and backup</a></li><li><a href="#" data-help>${icon('keyboard')} Shortcuts <kbd>?</kbd></a></li></ul></details>`;
 };
 document.addEventListener('click', e => { if (e.target.closest('[data-help]')) { e.preventDefault(); help(); } });
 window.linkLessons = linkLessons;

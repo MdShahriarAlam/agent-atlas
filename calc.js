@@ -188,15 +188,72 @@ W.whatif = { title: 'What if these defenses were in place?', mount(el) {
   el.innerHTML = `<div class="cin chk">${Object.entries(D).map(([k, v]) => `<label><input type="checkbox" data-d="${k}"> ${v}</label>`).join('')}</div><div data-out></div>`;
   const draw = () => {
     const on = new Set([...el.querySelectorAll('[data-d]:checked')].map(i => i.dataset.d));
-    const rows = I.map(([n, what, stop]) => { const by = stop.filter(s => on.has(s)); return `<tr class="${by.length ? 'win' : 'lose'}"><td>${n}</td><td>${what}</td><td>${by.length ? '✓ stopped by ' + by.map(s => D[s].toLowerCase()).join(', ') : '✗ happens'}</td></tr>`; });
+    const rows = I.map(([n, what, stop]) => { const by = stop.filter(s => on.has(s)); return `<tr class="${by.length ? 'win' : 'lose'}"><td>${n}</td><td>${what}</td><td>${by.length ? 'Stopped by ' + by.map(s => D[s].toLowerCase()).join(', ') : 'Happens'}</td></tr>`; });
     const n = I.filter(([, , s]) => s.some(x => on.has(x))).length;
     el.querySelector('[data-out]').innerHTML = `<table class="cout">${rows.join('')}</table><p class="cnote">${n} of ${I.length} incidents stopped. None of these rely on the model choosing well.</p>`;
   };
   el.oninput = draw; draw();
 } };
 
+// Normal tail via erfc (Abramowitz–Stegun 7.1.26, error < 1.5e-7): enough for the two test widgets below.
+const erfc = x => { const t = 1 / (1 + 0.3275911 * x); return ((((1.061405429 * t - 1.453152027) * t + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x); };
+Object.assign(W, {
+  vote: { title: 'Does majority vote find the right answer?', inputs: [['p0', 'share of samples that are correct', 0.05, 0.9, 0.01, 0.4], ['p1', 'share giving the most popular wrong answer', 0, 0.9, 0.01, 0.2], ['n', 'votes N', 1, 99, 2, 9]],
+    out: ({ p0, p1, n }) => { p1 = Math.min(p1, 1 - p0); const rest = (1 - p0 - p1) / 3, cum = [p0, p0 + p1, p0 + p1 + rest, p0 + p1 + 2 * rest];
+      let h = 12345; const rnd = () => { h = (h + 0x6D2B79F5) | 0; let t = Math.imul(h ^ (h >>> 15), 1 | h); t ^= t + Math.imul(t ^ (t >>> 7), 61 | t); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+      let win = 0; const T = 4000;
+      for (let t = 0; t < T; t++) { const c = [0, 0, 0, 0, 0]; for (let i = 0; i < n; i++) { const u = rnd(); c[u < cum[0] ? 0 : u < cum[1] ? 1 : u < cum[2] ? 2 : u < cum[3] ? 3 : 4]++; }
+        const m = Math.max(...c), tied = c.filter(x => x === m).length; if (c[0] === m) win += 1 / tied; }
+      return tbl([row('one sample', pc(p0), bar(p0)), row(`plurality of ${n}`, pc(win / T), bar(win / T, 'res'))]) +
+        verdict(p0 > Math.max(p1, rest), 'The correct answer is the most common one, so more votes converge on it. The closer the top wrong answer, the slower.', 'A wrong answer is at least as common as the right one: more votes make the result worse, not better.') +
+        `<p class="cnote">Simulated over ${T.toLocaleString('en-US')} rounds; the remaining ${pc(Math.max(0, 1 - p0 - p1), 0)} of samples scatter over three other wrong answers.</p>`; } },
+  spend: { title: 'More samples, or a better verifier?', inputs: [['p', 'generator success p', 0.01, 0.99, 0.01, 0.3], ['q', 'accepts correct (q)', 0.5, 1, 0.01, 0.85], ['r', 'accepts wrong (r)', 0, 0.5, 0.01, 0.15], ['k', 'attempt cap k', 1, 100, 1, 4]],
+    out: ({ p, q, r, k }) => { const a = p * q + (1 - p) * r, cov = 1 - (1 - p) ** k, Pk = a ? p * q / a * (1 - (1 - a) ** k) + (1 - a) ** (k - 1) * p * (1 - q) : p, lim = a ? p * q / a : p, att = a ? (1 - (1 - a) ** k) / a : k;
+      return tbl([row('pass@k (oracle)', pc(cov), bar(cov, 'res')), row('selected accuracy', pc(Pk), bar(Pk, 'hs')), row('ceiling (precision)', pc(lim), bar(lim)), row('selector debt', pc(cov - Pk)), row('expected attempts', fx(att, 2))]) +
+        verdict(lim - Pk > 0.03, `Still ${pc(lim - Pk)} below the ceiling: a larger cap helps, and early stopping keeps the cost near ${fx(a ? 1 / a : k, 1)} attempts.`, 'Already at the ceiling: more samples buy nothing. Lower r (the false-positive rate) to move it.'); } },
+  treecost: { title: 'Whole attempts or step-by-step search?', inputs: [['L', 'steps in the task', 1, 30, 1, 8], ['p', 'policy right per step', 0.3, 0.99, 0.01, 0.75], ['c', 'step checker accuracy', 0.5, 1, 0.01, 1]],
+    out: ({ L, p, c }) => { const whole = p ** L, bon = L / whole, acc = p * c / (p * c + (1 - p) * (1 - c)), per = 1 / (p * c + (1 - p) * (1 - c)), tree = L * per, ok = acc ** L;
+      return tbl([row('one whole attempt succeeds', pc(whole), bar(whole, 'hot')), row('best-of-N: step calls per success', int(bon)), row('checked search: step calls', int(tree)), row('checked search: final answer right', pc(ok), bar(ok, 'res'))]) +
+        `<p class="cnote">Retrying each step until the checker accepts it costs about ${fx(bon / tree, 1)}× fewer calls here. A noisy checker accepts wrong steps, and those errors compound over ${L} steps.</p>`; } },
+  makespan: { title: 'How much can parallel workers save?', inputs: [['W', 'total work (s)', 10, 2000, 5, 120], ['S', 'critical path (s)', 5, 2000, 5, 90], ['P', 'workers', 1, 32, 1, 4], ['c', 'coordination (s)', 0, 300, 1, 25]],
+    out: ({ W, S, P, c }) => { S = Math.min(S, W); const lo = Math.max(W / P, S) + c, hi = W / P + S + c;
+      return tbl([row('serial', fx(W, 0) + ' s'), row('best possible makespan', fx(lo, 0) + ' s', bar(lo / W, 'res')), row('greedy scheduler, at worst', fx(hi, 0) + ' s', bar(hi / W, 'hs')), row('best speed-up', fx(W / lo, 2) + '×')]) +
+        verdict(S / W <= 0.5 && lo < W, 'The task graph is wide: workers shorten the run.', lo >= W ? 'Slower than one agent: coordination costs more than parallelism saves.' : `The critical path is ${pc(S / W, 0)} of the work, so extra workers mostly add cost.`); } },
+  paired: { title: 'Is the gap real? A paired test', inputs: [['b', 'tasks only A solves', 0, 300, 1, 30], ['c', 'tasks only B solves', 0, 300, 1, 15], ['n', 'tasks n', 10, 5000, 10, 500]],
+    out: ({ b, c, n }) => { const chi = b + c ? (b - c) ** 2 / (b + c) : 0, pv = erfc(Math.sqrt(chi / 2));
+      return tbl([row('gap', pc((b - c) / n)), row('McNemar χ²', fx(chi, 2)), row('p-value', fx(pv, 3), bar(1 - pv, pv < 0.05 ? 'res' : 'hot'))]) +
+        verdict(pv < 0.05, 'Unlikely to be noise at the 5% level.', 'Could easily be noise: only the tasks where the agents disagree carry information.'); } },
+  ztest: { title: 'Two success rates: is the difference real?', inputs: [['x1', 'successes, group 1', 0, 2000, 1, 132], ['n1', 'runs, group 1', 1, 2000, 1, 265], ['x2', 'successes, group 2', 0, 2000, 1, 69], ['n2', 'runs, group 2', 1, 2000, 1, 219]],
+    out: ({ x1, n1, x2, n2 }) => { x1 = Math.min(x1, n1); x2 = Math.min(x2, n2); const p1 = x1 / n1, p2 = x2 / n2, ph = (x1 + x2) / (n1 + n2), se = Math.sqrt(ph * (1 - ph) * (1 / n1 + 1 / n2)), z = se ? (p1 - p2) / se : 0, pv = erfc(Math.abs(z) / Math.SQRT2);
+      return tbl([row('rates', `${pc(p1)} vs ${pc(p2)}`), row('standard error', fx(se, 3)), row('z', fx(z, 2)), row('two-sided p', pv < 0.001 ? '< 0.001' : fx(pv, 3))]) +
+        `<p class="cnote">The test assumes independent runs. Repeated rollouts of the same task are correlated, so the real evidence is weaker than z suggests.</p>`; } },
+  cachecost: { title: 'What does prompt caching save?', inputs: [['P', 'fixed prefix P (tokens)', 500, 50000, 500, 6000], ['d', 'new tokens per call Δ', 100, 20000, 100, 5000], ['T', 'calls T', 1, 200, 1, 40], ['price', 'input $ per 1M tokens', 0.1, 30, 0.1, 5], ['ratio', 'cached price ÷ regular', 0.02, 1, 0.01, 0.1]],
+    out: ({ P, d, T, price, ratio }) => { let full = 0, cached = 0; for (let t = 1; t <= T; t++) { const old = t === 1 ? 0 : P + (t - 2) * d, fresh = t === 1 ? P : d; full += old + fresh; cached += old * ratio + fresh; }
+      return tbl([row('input tokens read', int(full)), row('cost without caching', '$' + fx(full * price / 1e6, 2), bar(1, 'hot')), row('cost with an append-only cache', '$' + fx(cached * price / 1e6, 2), bar(cached / full, 'res')), row('saving', pc(1 - cached / full))]) +
+        `<p class="cnote">Assumes every call extends the previous prompt exactly. One edit near the start invalidates everything after it, and writes may carry a small premium.</p>`; } },
+  cuacost: { title: 'Prefill tokens of a computer-use run', inputs: [['N', 'steps N', 5, 1000, 5, 300], ['S', 'fixed prefix S', 500, 20000, 500, 5000], ['I', 'tokens per screenshot I', 200, 5000, 100, 1200], ['k', 'screenshots kept k', 1, 50, 1, 10], ['h', 'text per past step h', 20, 2000, 10, 150]],
+    out: ({ N, S, I, k, h }) => { const win = N * S + N * Math.min(k, N) * I + h * N * N / 2, all = N * S + I * N * (N + 1) / 2 + h * N * N / 2;
+      return tbl([row(`window of ${k} screenshots`, fx(win / 1e6, 2) + 'M', bar(win / all, 'res')), row('keep every screenshot', fx(all / 1e6, 2) + 'M', bar(1, 'hot')), row('saved by the window', pc(1 - win / all))]); } },
+  sidefx: { title: 'Will search trigger a real side effect?', inputs: [['q', 'share of expansions that change state', 0.01, 0.5, 0.01, 0.1], ['n', 'expansions', 1, 200, 1, 20]],
+    out: ({ q, n }) => { const any = 1 - (1 - q) ** n;
+      return tbl([row('at least one state change', pc(any), bar(any, 'hot')), row('expected state changes', fx(n * q, 1))]) +
+        `<p class="cnote">Each one may be an order placed or a message sent that Back cannot undo. Search over read-only actions, and run the one state-changing action once, after the search.</p>`; } },
+  teamk: { title: 'Two attempts that fail together', inputs: [['p', 'single-agent success p', 0.05, 0.95, 0.01, 0.53], ['rho', 'correlation of failures ρ', 0, 1, 0.01, 0.6]],
+    out: ({ p, rho }) => { const ind = 1 - (1 - p) ** 2, corr = ind - rho * p * (1 - p);
+      return tbl([row('one agent', pc(p), bar(p)), row('two, independent', pc(ind), bar(ind, 'res')), row('two, correlated', pc(corr), bar(corr, 'hs'))]) +
+        `<p class="cnote">At ρ = 1 the second attempt adds nothing. A team that communicates must beat the independent number to justify itself.</p>`; } },
+});
+
 window.CALCS = W;
 window.CALC_STEPS = {
+  l01: { Cost: 'ragcost', Evidence: 'passk', Compound: 'compound' },
+  t07: { Cost: 'cuacost', Irreversible: 'sidefx', Imagine: 'compound' },
+  t05: { Breadth: 'passk', 'team@k': 'teamk' },
+  t02: { 'Base rate': 'alert' },
+  l05: { Horizon: 'compound' },
+  t03: { Prices: 'cachecost' },
+  t01: { Growth: 'ragcost', Cache: 'cachecost', Compound: 'compound' },
+  l03: { Growth: 'ragcost', 'KV size': 'kv', Cache: 'cachecost' },
   l08: { Mask: 'mask', Compounding: 'onpath', 'Hand off': 'degenerate' },
   l09: { 'The game': 'numbersearch', Bandit: 'bandit', GRPO: 'grpo', Degenerate: 'degenerate' },
   l11: { 'TD + GAE': 'gae', Explodes: 'seqratio', Clip: 'ppo', 'Dead groups': 'degenerate' },
@@ -204,17 +261,17 @@ window.CALC_STEPS = {
   l13: { Threats: 'whatif', Alerts: 'alert' },
   l17: { Horizon: 'horizon' },
   l18: { 'Team@k': 'passk' },
-  l20: { 'pass@k': 'passk', Cap: 'verifier' },
-  l21: { Frontier: 'frontier', PUCT: 'puct' },
-  l22: { 'Rung 4': 'passk', Scale: 'rare' },
+  l20: { 'pass@k': 'passk', Cap: 'verifier', Vote: 'vote', Budget: 'spend' },
+  l21: { Frontier: 'frontier', PUCT: 'puct', Partial: 'treecost', 'Side effects': 'sidefx', Horizon: 'compound', Schedule: 'makespan' },
+  l22: { 'Rung 4': 'passk', Scale: 'rare', Reliability: 'passk' },
   t08: { BM25: 'bm25', 'O(T²)': 'ragcost' },
-  t09: { Calibrate: 'kappa', 'pass@k': 'passk', 'Error bars': 'ci', 'Sample size': 'samplesize' },
+  t09: { Calibrate: 'kappa', 'pass@k': 'passk', 'Error bars': 'ci', 'Sample size': 'samplesize', 'pass^k': 'passk', Paired: 'paired' },
   t10: { LoRA: 'lora', DAgger: 'onpath' },
   t11: { Baseline: 'bandit', 'Dead groups': 'degenerate', GRPO: 'grpo', 'Clip cases': 'ppo', Sequences: 'seqratio' },
   t12: { Sparse: 'degenerate' },
-  t13: { 'Crash cost': 'checkpoint', Retries: 'retries', Rare: 'rare', Alerts: 'alert' },
+  t13: { 'Crash cost': 'checkpoint', Retries: 'retries', Rare: 'rare', Alerts: 'alert', 'z-test': 'ztest' },
   t14: { Precision: 'alert', Redesign: 'whatif' },
-  t16: { 'pass@k': 'passk', Ceiling: 'verifier', PUCT: 'puct' },
+  t16: { 'pass@k': 'passk', Ceiling: 'verifier', PUCT: 'puct', Vote: 'vote', Tree: 'treecost', 'Side effects': 'sidefx', Imagine: 'compound', Split: 'makespan', 'Next 10×': 'spend' },
   t15: { Horizon: 'horizon', Compound: 'compound', 'Judge flip': 'judge', 'Watch?': 'watch', Gate: 'alert', Cost: 'cost', Autonomy: 'wilson' },
 };
 
@@ -224,7 +281,7 @@ window.mountCalcs = (root, lessonId, short) => {
   if (!w) return;
   const box = document.createElement('section');
   box.className = 'calc'; box.setAttribute('aria-label', 'Try it: ' + w.title);
-  box.innerHTML = `<h3 class="calc-h"><span aria-hidden="true">⚙</span> Try it: ${w.title}</h3><div class="calc-body"></div>`;
+  box.innerHTML = `<h3 class="calc-h">${icon('sliders')}Try it: ${w.title}</h3><div class="calc-body"></div>`;
   root.append(box);
   const body = box.querySelector('.calc-body');
   if (w.mount) return w.mount(body);
@@ -241,6 +298,9 @@ window.mountCalcs = (root, lessonId, short) => {
     if (t.dataset.n) { const r = body.querySelector(`[data-k="${k}"]`); if (t.value !== '') r.value = t.value; }
     else if (t.type === 'range') body.querySelector(`[data-n="${k}"]`).value = t.value;
     calc();
+    // mirror the headline results into the strip above the diagram
+    const rows = [...body.querySelectorAll('.cres .cout tr')].map(tr => [tr.children[0]?.textContent, tr.children[1]?.textContent]).filter(r => r[0] && r[1]);
+    if (rows.length) window.liveMetrics?.(rows.slice(0, 4));
   });
   calc();
 };

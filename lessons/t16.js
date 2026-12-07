@@ -69,7 +69,7 @@
       info: 'The fixed model. Generates whole attempts, revisions, children of a partial state, or subtasks.' },
     cands: { x: 1, y: -5.5, kind: 'docs', label: 'Candidates', sub: 'k attempts',
       info: 'Breadth: independent attempts from the start state, each in a fresh environment. Their reach is pass@k.' },
-    verifier: { x: 5.5, y: -5.5, kind: 'hex', label: 'Verifier', sub: 'q accepts right · r accepts wrong', color: '#f2c14e',
+    verifier: { x: 5.5, y: -5.5, kind: 'hex', label: 'Verifier', sub: 'accepts q of right, r of wrong', color: '#f2c14e',
       info: 'Tests, a judge, a reward model or agreement between samples. Its precision on the generator\'s own outputs sets the ceiling.' },
     tree: { x: 5.5, y: -1, kind: 'hex', label: 'Tree search', sub: 'frontier · PUCT', color: '#9cc3e6',
       info: 'Expands the most promising partial state. Needs a scorer for unfinished work and a cheap way to go back.' },
@@ -109,7 +109,7 @@
     {
       short: 'Correlated', tag: 'problem', title: 'Correlation and sharpening shrink coverage',
       state: { cands: 'warn' },
-      callouts: { cands: 'majority-of-3: 74.5% expected, 69.0% measured' },
+      callouts: { cands: '74.5% expected, 69.0% measured' },
       flows: [['policy', 'cands', 'req', 'same blind spot in every sample', "If the model has a blind spot, every sample shares it, so effective k is smaller than k."]],
       text: `<p>L18: at p = 0.67 per agent, majority-of-3 over independent answers predicts 3p² − 2p³ ≈ 74.5%; Du et al. measured 69.0%.</p><p>RL on a 0/1 reward maximises pass@1. Yue et al. found it can <b>lower</b> pass@k at large k: the policy concentrates on its favourite solutions and stops sampling rare correct ones.</p><p>Levers, cheapest first: more samples, temperature (Codex: ~0.2 best for pass@1, ~0.8 for pass@100), several answers per pass, diverse prompts, diversity-aware training (MaxRL, Differential Smoothing). For agents: diverse environments.</p>`,
       key: `Falling entropy, rising pass@1 and flat pass@k means the model is sharpening, not learning new strategies.`,
@@ -128,7 +128,7 @@
     {
       short: 'Ceiling', tag: 'technique', title: 'The imperfect-verifier ceiling',
       state: { verifier: 'warn' },
-      callouts: { verifier: 'p .25, q .95, r .10 → limit 76%' },
+      callouts: { verifier: 'limit 76%' },
       flows: [['verifier', 'task', 'res', 'first accepted answer', "As k grows, selected accuracy rises to the verifier's precision and stops there."]],
       metrics: { Ceiling: 'pq / (pq + (1 − p)r)' },
       text: `<span class="formula">P<sub>∞</sub> = pq / (pq + (1 − p)r)</span><p>p = 0.25, q = 0.95, r = 0.10: the limit is <b>76.0%</b> while oracle coverage goes to 100%. At p = 0.05 the same verifier caps at 33%. With q = r, the limit is p: sampling buys nothing.</p><p><b>Precision beats recall:</b> dropping q from 0.95 to 0.80 costs 3.3 points of limit; doubling r from 0.10 to 0.20 costs 14.7.</p>`,
@@ -138,7 +138,7 @@
     {
       short: 'Vote', tag: 'technique', title: 'Majority vote needs the right mode',
       state: {},
-      callouts: { cands: '0.40 / 0.20 / 0.20 / 0.20 → 0.84 at N = 31' },
+      callouts: { cands: '0.40 → 0.84 at N = 31' },
       flows: [['cands', 'verifier', 'req', 'count identical final answers', "Self-consistency estimates the marginal p(answer | x) and returns its mode: minimum Bayes risk with a 0–1 loss."]],
       text: `<p>Plurality vote converges to the right answer only if the correct answer is <b>strictly the most likely one</b>. It needs the plurality, not a majority: scattered errors help.</p><table><tr><th>Answer distribution</th><th>N = 1</th><th>9</th><th>31</th></tr><tr><td>0.40, 0.20, 0.20, 0.20</td><td>0.40</td><td>0.60</td><td>0.84</td></tr><tr><td>0.40, 0.35, 0.15, 0.10</td><td>0.40</td><td>0.53</td><td>0.62</td></tr><tr><td>0.40, 0.45, 0.15</td><td>0.40</td><td>0.42</td><td>0.38</td></tr></table><p>For code, <b>execution consensus</b> groups programs by output on shared inputs: two candidates return 42, one returns 30, so the 42 group wins.</p>`,
       key: `Voting helps least on exactly the tasks where a model has one popular misconception.`,
@@ -164,7 +164,7 @@
     {
       short: 'Tree', tag: 'technique', title: 'Tree search over partial states',
       show: ['tree'],
-      callouts: { tree: '~80 step calls → ~11 with a perfect checker' },
+      callouts: { tree: '80 step calls → 11' },
       flows: [['policy', 'tree', 'req', 'expand the best partial state', "Best-first search keeps the frontier in a priority queue keyed on a value estimate."]],
       metrics: { Cost: '2bE calls (b children, E expansions)' },
       text: `<p>Breadth pays for a whole failed attempt before learning it failed. Score unfinished work and a bad branch can be dropped after one step.</p><p>8 steps at 0.75 each: a whole attempt succeeds 0.75⁸ ≈ 10%, so best-of-N needs ~10 attempts (<b>80 step calls</b>). With a perfect step checker, retrying each step needs 8 / 0.75 ≈ <b>11</b>.</p><p>Tree of Thoughts on Game of 24 (GPT-4): CoT 4.0%, CoT self-consistency 9.0%, ToT breadth 5: <b>74%</b>. Koh et al.'s best-first web search: VisualWebArena 18.9 → 26.4%.</p>`,
@@ -194,7 +194,7 @@
       short: 'Imagine', tag: 'technique', title: 'World models: predict instead of act',
       show: ['world'],
       state: {},
-      callouts: { world: 'reactive 26% · 1 step 37% · 2–3 steps 32%' },
+      callouts: { world: '26% → 37% → 32%' },
       flows: [['env', 'world', 'req', 'state + candidate action', "A world model predicts the next state, so search can branch without touching the real environment."], ['world', 'tree', 'res', 'imagined page, scored', "Execute only the best action, observe the real result, and replan."]],
       text: `<p>WebDreamer on Online-Mind2Web (GPT-4o): reactive 26%, one-step lookahead <b>37%</b>, two or three imagined steps 32%. An H-step imagined plan is fully right with probability a<sup>H</sup>; under simple assumptions a second step pays only when a &gt; 0.76.</p><table><tr><th>Representation</th><th>Main risk</th></tr><tr><td>Natural language (RAP, WebDreamer)</td><td>plausible but wrong futures</td></tr><tr><td>Learned dynamics (CWM)</td><td>prediction error, shift</td></tr><tr><td>Code simulator (WorldCoder)</td><td>a wrong rule becomes a fast simulator</td></tr></table>`,
       key: `The best horizon is a property of the world model's accuracy: default to one step with replanning (MPC).`,
@@ -203,7 +203,7 @@
     {
       short: 'Split', tag: 'technique', title: 'Decomposition: the critical path is the speed limit',
       show: ['subs'],
-      callouts: { subs: '4 + 3 + 2 min → ≥ 4 min + coordination' },
+      callouts: { subs: '9 min serial → ≥ 4 min' },
       flows: [['tree', 'subs', 'req', 'dispatch ready subtasks', "A manager keeps a task DAG and hands ready subtasks to parallel workers, each in its own VM or worktree."]],
       metrics: { Latency: '≥ max(work/P, span) + coordination' },
       text: `<span class="formula">max(W/P, S) + T<sub>coord</sub> ≤ makespan ≤ W/P + S + T<sub>coord</sub></span><table><tr><th>System</th><th>Single</th><th>Decomposed</th></tr><tr><td>RAO, TextCraft-Synth (wide)</td><td>180 s</td><td>73 s</td></tr><tr><td>RAO, DeepDive (a chain)</td><td>13 s</td><td>233 s</td></tr><tr><td>MACU, Odysseys</td><td>8.5%, 162 min</td><td>34.0%, 110 min</td></tr><tr><td>MACU, Online-Mind2Web</td><td>52.2%, 18.5 min</td><td>55.6%, 33.6 min</td></tr></table><p>RLM: OOLONG-Pairs F1 0.1 direct → 76.0 at recursion depth 3, but CodeQA fell 66% → 44% at depth 3.</p>`,

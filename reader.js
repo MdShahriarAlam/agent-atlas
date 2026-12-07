@@ -1,6 +1,6 @@
 // In-site reader for the course notes copied into notes/. A small markdown renderer
 // for what these Obsidian notes use: headings, paragraphs, lists, tables, code, callouts,
-// $$ math $$ (shown as monospace), ![[images]] and [[wikilinks]].
+// $$ math $$ and $inline math$ (typeset with KaTeX, loaded on first use), ![[images]] and [[wikilinks]].
 // shortcut: not a full CommonMark parser; if notes start using nested lists or HTML, swap in a library.
 
 const slug = s => s.toLowerCase().replace(/<[^>]+>/g, '').replace(/[^\w\s-]/g, '').trim().replace(/\s+/g, '-');
@@ -11,8 +11,10 @@ function findNote(name) {
 }
 
 function inline(s) {
-  const codes = [];
+  const codes = [], maths = [];
   s = s.replace(/`([^`]+)`/g, (_, c) => `\u0000${codes.push(c) - 1}\u0000`); // protect inline code
+  // inline math needs non-space next to both $ signs, so prices like "$5.00 vs $0.50" stay text
+  s = s.replace(/\$(?=\S)([^$\n]+?)(?<=\S)\$(?!\d)/g, (_, t) => `\u0001${maths.push(t) - 1}\u0001`);
   s = escR(s)
     .replace(/!\[\[([^\]|]+)(?:\|[^\]]*)?\]\]/g, (_, f) => `<img src="notes/images/${encodeURI(f.trim())}" alt="${f}">`)
     .replace(/\[\[([^\]|#]+)(?:#([^\]|]+))?(?:\|([^\]]+))?\]\]/g, (_, n, h, label) => {
@@ -22,10 +24,34 @@ function inline(s) {
     .replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>')
     .replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>')
     .replace(/(^|[^*\w])\*([^*\n]+)\*(?!\w)/g, '$1<em>$2</em>')
-    // inline math needs non-space next to both $ signs, so prices like "$5.00 vs $0.50" stay text
-    .replace(/\$(?=\S)([^$\n]+?)(?<=\S)\$(?!\d)/g, '<span class="m">$1</span>');
-  return s.replace(/\u0000(\d+)\u0000/g, (_, i) => `<code>${escR(codes[i])}</code>`);
+    .replace(/\\([_*#~])/g, '$1'); // Obsidian escapes, as in P\_k or A\*
+  return s.replace(/\u0001(\d+)\u0001/g, (_, i) => `<span class="m" data-tex>${escR(maths[i])}</span>`).replace(/\u0000(\d+)\u0000/g, (_, i) => `<code>${escR(codes[i])}</code>`);
 }
+
+// Syntax colouring for fenced code: comments, strings, numbers, keywords and called names.
+// shortcut: one regex pass, not a parser; good for the Python, shell, JSON and JS in these notes. Swap in a library for more languages.
+const KW = 'def class return if elif else for while in not and or import from as with try except finally raise lambda yield pass break continue is assert global nonlocal async await None True False ' +
+  'const let var function new typeof this null undefined true false switch case default throw catch export do then fi done echo';
+// "//" starts a comment only in C-style languages (in Python it is integer division); "#" everywhere else
+const hlRx = cstyle => new RegExp([
+  cstyle ? '(?<c>//[^\\n]*)' : '(?<c>#[^\\n]*)',
+  '(?<s>"""[\\s\\S]*?"""|\'\'\'[\\s\\S]*?\'\'\'|[fFrRbB]?"(?:\\\\.|[^"\\\\\\n])*"|[fFrRbB]?\'(?:\\\\.|[^\'\\\\\\n])*\')',
+  '(?<n>\\b\\d[\\d_]*(?:\\.\\d+)?(?:e[+-]?\\d+)?\\b)',
+  `(?<k>\\b(?:${KW.split(' ').join('|')})\\b)`,
+  '(?<f>\\b[A-Za-z_]\\w*(?=\\())',
+].join('|'), 'g');
+const HL = [hlRx(false), hlRx(true)];
+function highlight(code, lang) {
+  if (lang === 'text' || lang === 'txt' || lang === 'output') return escR(code);
+  let out = '', last = 0;
+  for (const m of code.matchAll(HL[+/^(js|javascript|ts|typescript|jsonc|c|cpp|java|go|rust)$/.test(lang)])) {
+    const kind = Object.keys(m.groups).find(k => m.groups[k] !== undefined);
+    out += escR(code.slice(last, m.index)) + `<span class="t${kind}">${escR(m[0])}</span>`;
+    last = m.index + m[0].length;
+  }
+  return out + escR(code.slice(last));
+}
+console.assert(highlight('def f(x):  # hi\n    return "a" + 2', 'python') === '<span class="tk">def</span> <span class="tf">f</span>(x):  <span class="tc"># hi</span>\n    <span class="tk">return</span> <span class="ts">&quot;a&quot;</span> + <span class="tn">2</span>', 'reader: highlight self-check failed');
 
 function renderMarkdown(md) {
   const lines = md.replace(/^---\n[\s\S]*?\n---\n/, '').replace(/\r/g, '').split('\n');
@@ -36,14 +62,14 @@ function renderMarkdown(md) {
     const ln = lines[i];
     let m;
     if (/^```/.test(ln)) {
-      flush(); const body = [];
+      flush(); const body = [], lang = ln.slice(3).trim().toLowerCase();
       for (i++; i < lines.length && !/^```/.test(lines[i]); i++) body.push(lines[i]);
-      html += `<pre><code>${escR(body.join('\n'))}</code></pre>`; i++; continue;
+      html += `<pre><code>${highlight(body.join('\n'), lang)}</code></pre>`; i++; continue;
     }
     if (/^\s*\$\$/.test(ln)) {
       flush(); const body = [];
       for (i++; i < lines.length && !/^\s*\$\$/.test(lines[i]); i++) body.push(lines[i]);
-      html += `<pre class="math">${escR(body.join('\n').trim())}</pre>`; i++; continue;
+      html += `<div class="math" data-tex>${escR(body.join('\n').trim())}</div>`; i++; continue;
     }
     if ((m = ln.match(/^(#{1,6})\s+(.*)/))) {
       flush(); const lvl = Math.min(m[1].length + 1, 6), text = m[2];
@@ -85,6 +111,20 @@ function renderMarkdown(md) {
   console.assert(h.includes('<h2 id="n-title">Title</h2>') && h.includes('<b>bold</b>') && h.includes('<code>x*y*z</code>') && h.includes('<td>2</td>') && h.includes('<li>two</li>') && !h.includes('a: 1'), 'reader: markdown self-check failed', h);
 })();
 
+// Math: KaTeX comes from a CDN the first time a note with formulas opens. If it can't load (offline),
+// the formulas stay as their LaTeX source in monospace.
+let katexReady;
+function typeset(root) {
+  const els = root.querySelectorAll('[data-tex]');
+  if (!els.length) return;
+  const cdn = 'https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min';
+  katexReady ||= new Promise((ok, fail) => {
+    document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: cdn + '.css' }));
+    document.head.append(Object.assign(document.createElement('script'), { src: cdn + '.js', onload: ok, onerror: () => { katexReady = null; fail(); } }));
+  });
+  katexReady.then(() => { for (const el of els) window.katex.render(el.textContent, el, { displayMode: el.tagName === 'DIV', throwOnError: false }); }, () => {});
+}
+
 const noteCache = {};
 async function openNote(path, heading) {
   const box = document.getElementById('reader'), body = document.getElementById('reader-body');
@@ -100,6 +140,7 @@ async function openNote(path, heading) {
       });
       body.innerHTML = renderMarkdown(noteCache[path]);
       box.dataset.path = path;
+      typeset(body);
     } catch (err) {
       body.innerHTML = `<p class="loading">Couldn't load this note (${escR(String(err.message))}).</p>`;
       return;
