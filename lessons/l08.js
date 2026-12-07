@@ -8,10 +8,7 @@
   minutes: 40,
   summary: 'How recorded agent runs become weights: chat templates, loss masks, the end-of-turn token, choosing teachers, filters and tasks, one format for many datasets, packing, compounding error and picking a checkpoint for RL.',
   notePath: 'Lectures/L08 - SFT for Agents',
-  noteSections: ['1. Weight updates as a capability', '2. Trajectories as token sequences', '2. Trajectories as token sequences',
-    '2. Trajectories as token sequences', '2. Trajectories as token sequences', '3. Choosing the trajectories', '3. Choosing the trajectories',
-    '3. Choosing the trajectories', '3. Choosing the trajectories', '4. One format for many datasets', '5. Running the training',
-    '5. Running the training', '6. Knowing it worked', '6. Knowing it worked', '7. Handing off to RL', '7. Handing off to RL'],
+  noteSections: ["1. Weight updates as a capability", "1. Weight updates as a capability", "2. Trajectories as token sequences", "2. Trajectories as token sequences", "2. Trajectories as token sequences", "2. Trajectories as token sequences", "3. Choosing the trajectories", "3. Choosing the trajectories", "3. Choosing the trajectories", "3. Choosing the trajectories", "4. One format for many datasets", "5. Running the training", "5. Running the training", "6. Knowing it worked", "6. Knowing it worked", "7. Handing off to RL", "7. Handing off to RL"],
   // from the note's Key terms table
   glossary: {
     'Agent Data Protocol (ADP)': 'A typed intermediate format for agent trajectories so N datasets and M harnesses need N + M converters, not N × M.',
@@ -31,14 +28,14 @@
   },
   metrics: [['Resolve rate', '✓'], ['Mask = 1', '▣'], ['Tokens', '≡'], ['On-path', '↻']],
   learn: [
-    ['When a behaviour belongs in weights', 0],
-    ['Chat templates and the assistant-only loss mask', 1],
-    ['Why the end-of-turn token must be trained', 3],
-    ['Distillation, filters and teacher choice', 5],
-    ['Why new tasks beat more runs', 8],
-    ['One format for many datasets (ADP)', 9],
-    ['Packing, MoE routing and template drift', 10],
-    ['Compounding error, honest evaluation and the RL handoff', 12],
+    ["When a behaviour belongs in weights", 1],
+    ["Chat templates and the assistant-only loss mask", 2],
+    ["Why the end-of-turn token must be trained", 4],
+    ["Distillation, filters and teacher choice", 6],
+    ["Why new tasks beat more runs", 9],
+    ["One format for many datasets (ADP)", 10],
+    ["Packing, MoE routing and template drift", 11],
+    ["Compounding error, honest evaluation and the RL handoff", 13],
   ],
   // From the note's Self-check.
   quiz: [
@@ -91,6 +88,13 @@
   links: [['teacher', 'run'], ['data', 'run'], ['run', 'template'], ['template', 'mask'], ['mask', 'trainer'], ['trainer', 'model'], ['model', 'harness'], ['harness', 'rl']],
   steps: [
     {
+      short: 'Start', tag: 'step', title: 'In plain words: teaching a model by showing it good runs',
+      show: ['run', 'model'],
+      flows: [['run', 'model', 'hs', 'copy what worked', "A recorded run that solved its task becomes a lesson: at each point, predict what the good agent did next."]],
+      text: `<p>So far every lesson changed the software <i>around</i> a model. This one changes the model itself. The model's knowledge lives in its <b>weights</b>: billions of numbers that training adjusts.</p><p><b>Supervised fine-tuning</b> (SFT) is the simplest way to adjust them for agent work. Collect recordings of agents solving tasks, then train the model to produce the same actions given the same history.</p><figure class="fig" data-fig="flow" data-d="Record runs;a strong agent solves tasks>Keep the good ones;the tests passed>Turn them into text>Train;predict each action the agent took"><figcaption>The whole pipeline in one line. Every box hides a way to get it wrong.</figcaption></figure><p>It is imitation: the model learns to copy. That is its strength, because copying is easy to train, and its weakness, because it copies bad habits as faithfully as good ones.</p>`,
+      key: `SFT teaches a model to behave like the runs it is shown. Choosing and preparing those runs is most of the work.`,
+    },
+    {
       short: 'Weights?', tag: 'problem', title: 'Where should an improvement live?',
       show: ['run', 'model'],
       callouts: { model: 'once trained: 0 prompt tokens' },
@@ -114,7 +118,7 @@
       callouts: { mask: 'labels = −100 where m = 0' },
       flows: [['template', 'mask', 'req', 'render → offsets → tokens', "Render the string and record where each assistant span starts and ends, map those characters to tokens, then set 1 inside assistant spans and 0 elsewhere."]],
       metrics: { 'Mask = 1': '13.1% of tokens' },
-      text: `<span class="formula">L(θ) = −Σ<sub>t : m<sub>t</sub>=1</sub> log p<sub>θ</sub>(x<sub>t</sub> | x<sub>&lt;t</sub>)</span><p>System prompt, issue text and tool observations are <b>context, not targets</b>. Training on observations would teach the model to hallucinate test results.</p><p>Worked example: 800-token system prompt, 400-token issue, 12 assistant turns of 151 trainable tokens, 12 tool turns of 900 tokens → 1,812 / 13,848 ≈ <b>13.1%</b> of tokens carry the loss.</p>`,
+      text: `<span class="formula">L(θ) = −Σ<sub>t : m<sub>t</sub>=1</sub> log p<sub>θ</sub>(x<sub>t</sub> | x<sub>&lt;t</sub>)</span><p>System prompt, issue text and tool observations are <b>context, not targets</b>. Training on observations would teach the model to hallucinate test results.</p><p>Worked example: 800-token system prompt, 400-token issue, 12 assistant turns of 151 trainable tokens, 12 tool turns of 900 tokens → 1,812 / 13,848 ≈ <b>13.1%</b> of tokens carry the loss.</p><figure class="fig" data-fig="stack" data-d="The agent's own tokens, trained on:1812|Prompt, issue and tool results, read only:12036" data-unit="" data-hi="0"><figcaption>One 13,848-token run. Only 13.1% of it is something the model should learn to write.</figcaption></figure>`,
       key: `Common pitfall: LLaMA-Factory's mask_history: true trains only the final turn, throwing away most of a multi-turn trajectory's supervision.`,
       deep: `<p>In Hugging Face trainers masked positions get label −100, which cross-entropy's ignore_index skips. The logit at t−1 is scored against token t, so the mask bit belongs to the <em>target</em>. The mean is over non-ignored targets only.</p><table><tr><th>Framework</th><th>Setting</th></tr><tr><td>TRL</td><td>assistant_only_loss=True (needs {% generation %} markers)</td></tr><tr><td>Axolotl</td><td>roles_to_train: ["assistant"], train_on_eos: turn</td></tr><tr><td>LLaMA-Factory</td><td>train_on_prompt: false</td></tr></table>`,
     },
@@ -132,7 +136,7 @@
       callouts: { mask: 'think: keep? train?' },
       flows: [['mask', 'model', 'req', 'rebalanced token weights', "BalanceSFT reweights long reasoning against the short tool call that must be correct, and resamples hard examples."]],
       metrics: { 'Resolve rate': 'BFCL multi-turn 38.25 → 47.00' },
-      text: `<p>A <code>&lt;think&gt;</code> block has two independent switches: <b>keep in context</b> (explains the next action) and <b>train on it</b> (becomes the model's own style). Nemotron keeps budget-truncated reasoning in context but masks the artificial cut-off, so the model never learns to stop thinking mid-sentence.</p><table><tr><th>MAI-Thinking-1</th><th>Samples</th><th>Tokens</th></tr><tr><td>STEM and coding</td><td>56%</td><td>89%</td></tr><tr><td>Agentic</td><td>11%</td><td>9%</td></tr><tr><td>Helpfulness, safety</td><td>33%</td><td><b>2%</b></td></tr></table>`,
+      text: `<p>A <code>&lt;think&gt;</code> block has two independent switches: <b>keep in context</b> (explains the next action) and <b>train on it</b> (becomes the model's own style). Nemotron keeps budget-truncated reasoning in context but masks the artificial cut-off, so the model never learns to stop thinking mid-sentence.</p><table><tr><th>MAI-Thinking-1</th><th>Samples</th><th>Tokens</th></tr><tr><td>STEM and coding</td><td>56%</td><td>89%</td></tr><tr><td>Agentic</td><td>11%</td><td>9%</td></tr><tr><td>Helpfulness, safety</td><td>33%</td><td><b>2%</b></td></tr></table><figure class="fig" data-fig="bars" data-d="STEM and coding:56|Helpfulness and safety:33|Agentic:11" data-unit="%" data-hi="-1"><figcaption>The mixture counted in examples.</figcaption></figure><figure class="fig" data-fig="bars" data-d="STEM and coding:89|Agentic:9|Helpfulness and safety:2" data-unit="%" data-hi="-1"><figcaption>The same mixture counted in tokens, which is what the loss sees.</figcaption></figure>`,
       key: `The loss is per token, but mixtures are designed per example. Whatever you balance by counting trajectories, check what it became in tokens.`,
       deep: `<p>Average length ∝ token share / sample share: STEM 1.59, agentic 0.82, helpfulness 0.061, so a STEM sample is ~26× longer. To give helpfulness 10% of tokens at fixed ratios you'd need ~73% of samples. Reweighting per-token loss is usually cheaper than upsampling.</p>`,
     },
@@ -142,7 +146,7 @@
       callouts: { teacher: '491 passing runs' },
       flows: [['teacher', 'run', 'req', 'GPT-4o + Claude in OpenHands', "Stronger models ran the SWE-Gym tasks inside OpenHands; the repository tests kept 491 passing runs."], ['run', 'model', 'res', 'fine-tune on 491 runs', "Qwen2.5-Coder models were fine-tuned on those 491 runs alone."]],
       metrics: { 'Resolve rate': 'Verified 32B: 7.0% → 20.6%' },
-      text: `<table><tr><th></th><th>Keep everything</th><th>Keep runs that passed</th></tr><tr><td>Stronger model ran it</td><td>plain distillation</td><td><b>SWE-Gym, Nemotron, OpenThoughts</b></td></tr><tr><td>Model ran it itself</td><td>self-distillation</td><td>expert iteration</td></tr></table><p>SWE-bench Verified: 7B 1.8 → 10.6%, 14B 4.0 → 16.4%, 32B 7.0 → 20.6%. Empty-patch rate (14B Lite) fell from 49.7% to 18.1%.</p>`,
+      text: `<table><tr><th></th><th>Keep everything</th><th>Keep runs that passed</th></tr><tr><td>Stronger model ran it</td><td>plain distillation</td><td><b>SWE-Gym, Nemotron, OpenThoughts</b></td></tr><tr><td>Model ran it itself</td><td>self-distillation</td><td>expert iteration</td></tr></table><p>SWE-bench Verified: 7B 1.8 → 10.6%, 14B 4.0 → 16.4%, 32B 7.0 → 20.6%. Empty-patch rate (14B Lite) fell from 49.7% to 18.1%.</p><figure class="fig" data-fig="bars" data-d="32B after:20.6|32B before:7|14B after:16.4|14B before:4|7B after:10.6|7B before:1.8" data-unit="%" data-hi="-1"><figcaption>SWE-bench Verified before and after training on runs that passed.</figcaption></figure>`,
       key: `Most of the early gain is the student learning to operate the harness at all. Larger students absorb more demonstrations before saturating.`,
     },
     {
@@ -158,7 +162,7 @@
       state: { teacher: 'warn' },
       callouts: { teacher: 'GPT-5.3-Codex → avg 11.94' },
       flows: [['teacher', 'run', 'req', 'try two teachers', "Leaderboard rank does not predict teaching quality."]],
-      text: `<table><tr><th>Teacher</th><th>SWE-V</th><th>TB 2.0</th><th>Avg</th></tr><tr><td>GLM 4.7 (quantized)</td><td>28.00</td><td>8.61</td><td>18.16</td></tr><tr><td>Kimi K2.5</td><td>33.33</td><td>8.24</td><td><b>18.59</b></td></tr><tr><td>GLM 5</td><td>33.00</td><td>7.50</td><td>18.27</td></tr><tr><td>GPT-5.3-Codex</td><td>21.67</td><td>3.75</td><td>11.94</td></tr></table><p>Possible reasons: terse traces, reliance on capabilities the student lacks, or conventions far from the student's distribution.</p>`,
+      text: `<figure class="fig" data-fig="bars" data-d="Kimi K2.5:18.59|GLM 5:18.27|GLM 4.7, quantized:18.16|GPT-5.3-Codex:11.94" data-unit="" data-hi="3"><figcaption>Average score of the student each teacher produced. The strongest model was the worst teacher.</figcaption></figure><table><tr><th>Teacher</th><th>SWE-V</th><th>TB 2.0</th><th>Avg</th></tr><tr><td>GLM 4.7 (quantized)</td><td>28.00</td><td>8.61</td><td>18.16</td></tr><tr><td>Kimi K2.5</td><td>33.33</td><td>8.24</td><td><b>18.59</b></td></tr><tr><td>GLM 5</td><td>33.00</td><td>7.50</td><td>18.27</td></tr><tr><td>GPT-5.3-Codex</td><td>21.67</td><td>3.75</td><td>11.94</td></tr></table><p>Possible reasons: terse traces, reliance on capabilities the student lacks, or conventions far from the student's distribution.</p>`,
       key: `Spend a small slice of budget on two candidate teachers, train two small students, and keep the better one.`,
     },
     {
@@ -167,7 +171,7 @@
       callouts: { run: 'source spread: 2.00 → 18.78' },
       flows: [['teacher', 'run', 'req', 'synthetic augmentation', "Adding new tasks keeps improving all three benchmarks."], ['teacher', 'run', 'hs', 'upsample rollouts', "Adding more runs of the same tasks flattens or even drops."]],
       metrics: { 'Resolve rate': 'SWE-V ~0.34 → 0.56 (new tasks)' },
-      text: `<p>OpenThoughts-Agent ranked 95 task sources: SWESmith averaged 18.78, AgentTuning-OS 2.00, "the largest spread of any pipeline stage". Gains are spiky (SWESmith best on SWE-bench, weak on Terminal-Bench), so mix the best four to eight.</p><p>From the same 10K rows: upsampling rollouts took OT-TBLite 0.386 → 0.359 and Terminal-Bench 0.24 → 0.22. New tasks took SWE-bench ~0.34 → 0.56 and Terminal-Bench 0.18 → 0.26.</p>`,
+      text: `<p>OpenThoughts-Agent ranked 95 task sources: SWESmith averaged 18.78, AgentTuning-OS 2.00, "the largest spread of any pipeline stage". Gains are spiky (SWESmith best on SWE-bench, weak on Terminal-Bench), so mix the best four to eight.</p><p>From the same 10K rows: upsampling rollouts took OT-TBLite 0.386 → 0.359 and Terminal-Bench 0.24 → 0.22. New tasks took SWE-bench ~0.34 → 0.56 and Terminal-Bench 0.18 → 0.26.</p><figure class="fig" data-fig="bars" data-d="Add new tasks:56|Start:34" data-unit="%" data-hi="0"><figcaption>SWE-bench score from the same 10,000 training rows.</figcaption></figure><figure class="fig" data-fig="bars" data-d="Start:24|Add more runs of the same tasks:22" data-unit="%" data-hi="1"><figcaption>Terminal-Bench. More copies of the same tasks made it slightly worse.</figcaption></figure>`,
       key: `Task diversity, not sample count, is the axis that scales. Spend effort on task sources before tuning anything else.`,
     },
     {
@@ -176,7 +180,7 @@
       callouts: { data: 'APIAction · CodeAction · WebObservation' },
       flows: [['data', 'run', 'req', 'convert once to ADP', "Each dataset is read once and rewritten as typed actions and observations; each harness gets one renderer. N + M converters instead of N × M."]],
       metrics: { 'Resolve rate': 'GAIA 0.6 → 9.1 (mixture)' },
-      text: `<p>Even the same web observation is stored as raw HTML in one dataset and an accessibility tree in another. ADP's <code>WebObservation</code> keeps both.</p><table><tr><th>Benchmark</th><th>Single source</th><th>ADP mixture</th></tr><tr><td>SWE-Bench</td><td>11.0</td><td>16.6</td></tr><tr><td>WebArena</td><td>16.0</td><td>20.1</td></tr><tr><td>AgentBench</td><td>21.5</td><td>25.7</td></tr><tr><td>GAIA</td><td>0.6</td><td>9.1</td></tr></table>`,
+      text: `<figure class="fig" data-fig="bars" data-d="GAIA, mixture:9.1|GAIA, one source:0.6|SWE-Bench, mixture:16.6|SWE-Bench, one source:11" data-unit="%" data-hi="-1"><figcaption>Training on a mixture of datasets in one format beats the matching single dataset.</figcaption></figure><p>Even the same web observation is stored as raw HTML in one dataset and an accessibility tree in another. ADP's <code>WebObservation</code> keeps both.</p><table><tr><th>Benchmark</th><th>Single source</th><th>ADP mixture</th></tr><tr><td>SWE-Bench</td><td>11.0</td><td>16.6</td></tr><tr><td>WebArena</td><td>16.0</td><td>20.1</td></tr><tr><td>AgentBench</td><td>21.5</td><td>25.7</td></tr><tr><td>GAIA</td><td>0.6</td><td>9.1</td></tr></table>`,
       key: `The mixture beats the matching single-domain set even on that domain's own benchmark: reading observations, recovering and ending cleanly transfer.`,
     },
     {
@@ -185,7 +189,7 @@
       callouts: { trainer: 'packs: {29,19,8} {17,15,11,7}' },
       flows: [['mask', 'trainer', 'req', 'whole conversations, best-fit', "Each conversation goes to the pack it fits most tightly, and is never split: a truncated trajectory teaches acting without the observation or the ending."], ['trainer', 'model', 'req', 'lr 1.5e-5 → 1e-6', "Small learning rates avoid overwriting general knowledge; the final phase often anneals on the highest-quality data."]],
       metrics: { Tokens: 'packed 128K–515K per sequence' },
-      text: `<table><tr><th>Run</th><th>Seq length</th><th>LR</th></tr><tr><td>Nemotron 3 Ultra</td><td>294,912 → 515,000</td><td>1.5e-5 → 1e-6</td></tr><tr><td>MAI self-distillation</td><td>128K</td><td>1.7e-5 → 5.2e-6</td></tr><tr><td>K2 Horizon</td><td>512K, 3 phases</td><td>anneal on HQ subset</td></tr></table><p>Packing 7 runs into 56K packs: 94.6% fill, versus ~27% if each run were padded. Add attention masking so conversations in one pack can't see each other.</p>`,
+      text: `<table><tr><th>Run</th><th>Seq length</th><th>LR</th></tr><tr><td>Nemotron 3 Ultra</td><td>294,912 → 515,000</td><td>1.5e-5 → 1e-6</td></tr><tr><td>MAI self-distillation</td><td>128K</td><td>1.7e-5 → 5.2e-6</td></tr><tr><td>K2 Horizon</td><td>512K, 3 phases</td><td>anneal on HQ subset</td></tr></table><p>Packing 7 runs into 56K packs: 94.6% fill, versus ~27% if each run were padded. Add attention masking so conversations in one pack can't see each other.</p><figure class="fig" data-fig="bars" data-d="Packed together:94.6|Each run padded alone, about:27" data-unit="%" data-hi="0"><figcaption>Share of each training batch that is real text and not padding.</figcaption></figure>`,
       key: `MoE routing collapses on narrow agent data: a few experts take most tokens. MAI weighted the load-balancing loss ~1,000× more during SFT and raised dropout to 0.15.`,
     },
     {
@@ -203,7 +207,7 @@
       callouts: { harness: 'edit B → tests fail → "now what?"' },
       flows: [['model', 'harness', 'req', 'edit B, not recorded edit A', "Training always continues the recorded run (teacher forcing). Deployed, a plausible but different edit puts the model in a state no training run visited."]],
       metrics: { 'On-path': '0.99³⁰ ≈ 74%' },
-      text: `<table><tr><th>ε</th><th>T = 20</th><th>T = 30</th><th>T = 50</th><th>T = 100</th></tr><tr><td>1%</td><td>0.818</td><td>0.740</td><td>0.605</td><td>0.366</td></tr><tr><td>2%</td><td>0.668</td><td>0.545</td><td>0.364</td><td>0.133</td></tr></table><p>The fine-tuned SWE-Gym models averaged ~30 turns: even at 99% per-step agreement about a quarter of episodes leave the demonstrated distribution.</p>`,
+      text: `<figure class="fig" data-fig="line" data-d="1% off per step:99,81.8,74,60.5,36.6|2% off per step:98,66.8,54.5,36.4,13.3" data-x="step 1,step 30,step 100" data-unit="%" data-max="100"><figcaption>Chance a run is still on the kind of path the model was trained on.</figcaption></figure><table><tr><th>ε</th><th>T = 20</th><th>T = 30</th><th>T = 50</th><th>T = 100</th></tr><tr><td>1%</td><td>0.818</td><td>0.740</td><td>0.605</td><td>0.366</td></tr><tr><td>2%</td><td>0.668</td><td>0.545</td><td>0.364</td><td>0.133</td></tr></table><p>The fine-tuned SWE-Gym models averaged ~30 turns: even at 99% per-step agreement about a quarter of episodes leave the demonstrated distribution.</p>`,
       key: `Behaviour cloning's cost can grow like T²ε. DAgger (label the states the learner visits), recovery demonstrations and RL all attack the same gap.`,
     },
     {
@@ -219,7 +223,7 @@
       callouts: { rl: 'ColdSFT 15.1 → 21.7' },
       flows: [['harness', 'rl', 'req', 'start RL from ColdSFT', "The winning recipe starts RL from a checkpoint that scores lower on its own than the best SFT model."], ['rl', 'model', 'hs', 'sharpen what succeeds', "RL needs varied rollouts to find better ones; a slightly less converged checkpoint leaves more room to explore."]],
       metrics: { 'Resolve rate': 'avg 21.7 (ColdSFT + RL)' },
-      text: `<table><tr><th>Recipe (8B)</th><th>Avg</th></tr><tr><td>ColdSFT + RL</td><td><b>21.7</b></td></tr><tr><td>Best SFT (10K)</td><td>15.9</td></tr><tr><td>ColdSFT alone</td><td>15.1</td></tr><tr><td>RL, no SFT</td><td>3.6</td></tr><tr><td>Qwen3-8B base</td><td>2.7</td></tr></table><p>Group RL gets no gradient from an all-fail group. With G = 8, p = 0.027 gives (1 − p)⁸ ≈ 0.80: four in five tasks teach nothing. At p = 0.15 it's ~0.27.</p>`,
+      text: `<figure class="fig" data-fig="bars" data-d="SFT, then RL:21.7|Best SFT alone:15.9|Early SFT alone:15.1|RL with no SFT:3.6|Untrained base:2.7" data-unit="" data-hi="0"><figcaption>An 8B model under five recipes. RL needs SFT first to have anything to improve.</figcaption></figure><table><tr><th>Recipe (8B)</th><th>Avg</th></tr><tr><td>ColdSFT + RL</td><td><b>21.7</b></td></tr><tr><td>Best SFT (10K)</td><td>15.9</td></tr><tr><td>ColdSFT alone</td><td>15.1</td></tr><tr><td>RL, no SFT</td><td>3.6</td></tr><tr><td>Qwen3-8B base</td><td>2.7</td></tr></table><p>Group RL gets no gradient from an all-fail group. With G = 8, p = 0.027 gives (1 − p)⁸ ≈ 0.80: four in five tasks teach nothing. At p = 0.15 it's ~0.27.</p>`,
       key: `"RL provides the most gains when the SFT model is selected with RL in mind." Prefer higher pass@8 over a higher single-sample score.`,
     },
     {

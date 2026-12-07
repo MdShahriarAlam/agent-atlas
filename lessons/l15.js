@@ -8,12 +8,7 @@
   minutes: 40,
   summary: 'When to fix a workflow instead of letting an agent choose: a support workflow in LangGraph with shared state, routing, checkpoints, interrupts, traces and tests; then monitoring thousands of runs with Docent (explaining a regression) and Hodoscope (finding behaviours nobody asked about).',
   notePath: 'Lectures/L15 - Orchestration and Monitoring',
-  noteSections: ['1. Structure around agent actions', '2. What fixing a workflow buys you', '3. The running example: a customer-support workflow',
-    '3. The running example: a customer-support workflow', '4. Building the workflow in LangGraph', '4. Building the workflow in LangGraph',
-    '5. Recoverable progress: checkpoints, resumes, retries and interrupts', '5. Recoverable progress: checkpoints, resumes, retries and interrupts',
-    '6. Seeing and testing a workflow', '6. Seeing and testing a workflow', '7. Workflow tradeoffs and the framework landscape',
-    '8. Monitoring at scale: why single traces are not enough', '9. Case study: diagnosing a Terminal-Bench regression with Docent',
-    '9. Case study: diagnosing a Terminal-Bench regression with Docent', '10. Discovering behavioral patterns with Hodoscope', '11. Review at scale: the stakes'],
+  noteSections: ["1. Structure around agent actions", "1. Structure around agent actions", "2. What fixing a workflow buys you", "3. The running example: a customer-support workflow", "3. The running example: a customer-support workflow", "4. Building the workflow in LangGraph", "4. Building the workflow in LangGraph", "5. Recoverable progress: checkpoints, resumes, retries and interrupts", "5. Recoverable progress: checkpoints, resumes, retries and interrupts", "6. Seeing and testing a workflow", "6. Seeing and testing a workflow", "7. Workflow tradeoffs and the framework landscape", "8. Monitoring at scale: why single traces are not enough", "9. Case study: diagnosing a Terminal-Bench regression with Docent", "9. Case study: diagnosing a Terminal-Bench regression with Docent", "10. Discovering behavioral patterns with Hodoscope", "11. Review at scale: the stakes"],
   glossary: {
     'Checkpointer': 'Persists workflow state between nodes (in-memory for tests, SQLite locally, Postgres in production).',
     'Command': 'A LangGraph return value that updates state and names the next node at once.',
@@ -29,13 +24,13 @@
   },
   metrics: [['Path', '→'], ['Latency', '⏱'], ['Pass rate', '✓'], ['Runs', '≡']],
   learn: [
-    ['Single agents vs explicit workflows', 0],
-    ['A support workflow as a graph with routing', 2],
-    ['State, nodes and the graph as an allow-list', 4],
-    ['Checkpoints, interrupts and idempotency', 6],
-    ['Traces and the four kinds of tests', 8],
-    ['Explaining a regression with paired comparisons', 11],
-    ['Finding unknown behaviours by density diffing', 14],
+    ["Single agents vs explicit workflows", 1],
+    ["A support workflow as a graph with routing", 3],
+    ["State, nodes and the graph as an allow-list", 5],
+    ["Checkpoints, interrupts and idempotency", 7],
+    ["Traces and the four kinds of tests", 9],
+    ["Explaining a regression with paired comparisons", 12],
+    ["Finding unknown behaviours by density diffing", 15],
   ],
   // From the note's Self-check.
   quiz: [
@@ -88,6 +83,13 @@
   links: [['inbox', 'classify'], ['classify', 'search'], ['classify', 'draft'], ['search', 'draft'], ['draft', 'review'], ['draft', 'send'], ['review', 'send'], ['search', 'ckpt'], ['send', 'traces'], ['traces', 'docent']],
   steps: [
     {
+      short: 'Start', tag: 'step', title: 'In plain words: sometimes you should not let the agent decide',
+      show: ['inbox', 'classify'],
+      flows: [['inbox', 'classify', 'req', 'a customer email', "An email arrives. The first step is always the same: work out what kind of request it is."]],
+      text: `<p>An agent chooses its own next step. That freedom is what lets it handle surprises. It is also a risk, because it might skip a step that must never be skipped.</p><p>When you already know the procedure, you can write it down as a <b>workflow</b>: a fixed set of steps and the allowed paths between them. The model still does the thinking inside each step, but it no longer decides the order.</p><figure class="fig" data-fig="flow" data-d="Agent loop;the model picks every next step>Workflow;code fixes the steps, the model fills them in"><figcaption>The trade: adaptability on the left, predictability on the right.</figcaption></figure><p>The first half of this lesson builds a customer-support workflow. The second half asks a different question: once thousands of agent runs exist, how does anyone find out what went wrong in them?</p>`,
+      key: `Put what you already know into code, and leave to the model only what has to be worked out at the time.`,
+    },
+    {
       short: 'Who decides', tag: 'step', title: 'Agent loop or explicit workflow?',
       show: ['inbox', 'classify'],
       callouts: { classify: 'model picks the label, not the path' },
@@ -109,7 +111,7 @@
       callouts: { search: 'question / feature / billing' },
       flows: [['classify', 'search', 'req', '"How do I reset my password?"', "Routine question: search docs, draft, send automatically."], ['search', 'draft', 'req', 'query + docs', "Retrieved guidance flows through state into the drafting step."], ['draft', 'send', 'req', 'send reply', "No human needed when no money moves."]],
       metrics: { Path: 'search → draft → send' },
-      text: `<p>Seven steps: read email, classify, search docs, bug ticket, draft, review, send. From Classify, <i>question/feature/billing</i> → search, <i>bug</i> → ticket, <i>complex</i> → draft. From Draft, <i>billing/complex/urgent</i> → review first.</p>`,
+      text: `<p>Seven steps: read email, classify, search docs, bug ticket, draft, review, send. From Classify, <i>question/feature/billing</i> → search, <i>bug</i> → ticket, <i>complex</i> → draft. From Draft, <i>billing/complex/urgent</i> → review first.</p><figure class="fig" data-fig="flow" data-d="Read the email>Classify it>Search the docs, or open a bug ticket>Draft a reply>Review, if it is about billing or urgent>Send" data-hi="4"><figcaption>The support workflow. There is no path from Classify straight to Send, so the model cannot take one.</figcaption></figure>`,
       key: `"Explicit steps encode the required work and its possible continuations."`,
     },
     {
@@ -141,7 +143,7 @@
       state: { draft: 'warn' },
       callouts: { ckpt: 'saved search results' },
       flows: [['search', 'ckpt', 'req', 'save after node', "A crash during generation only repeats generation; the search results were saved."], ['ckpt', 'draft', 'res', 'resume by thread_id', "Reuse the same thread ID to load saved progress and continue."]],
-      text: `<table><tr><th>Mechanism</th><th>LangGraph</th></tr><tr><td>Save progress</td><td>checkpointer passed to compile</td></tr><tr><td>Resume</td><td>same thread_id</td></tr><tr><td>Retry</td><td>RetryPolicy(max_attempts=3)</td></tr><tr><td>Human input</td><td>interrupt() + Command(resume=…)</td></tr></table><p>InMemorySaver for tests, SQLite locally, Postgres in production.</p>`,
+      text: `<table><tr><th>Mechanism</th><th>LangGraph</th></tr><tr><td>Save progress</td><td>checkpointer passed to compile</td></tr><tr><td>Resume</td><td>same thread_id</td></tr><tr><td>Retry</td><td>RetryPolicy(max_attempts=3)</td></tr><tr><td>Human input</td><td>interrupt() + Command(resume=…)</td></tr></table><p>InMemorySaver for tests, SQLite locally, Postgres in production.</p><figure class="fig" data-fig="flow" data-d="Run a step>Save the state>Crash or pause>Resume from the last save" data-hi="1"><figcaption>A checkpoint after every step means a crash costs one step, not the whole run.</figcaption></figure>`,
       key: `"Smaller nodes mean more frequent checkpoints, which means less work to repeat."`,
     },
     {
@@ -151,7 +153,7 @@
       callouts: { review: 'approve / edit / reject' },
       flows: [['draft', 'review', 'req', 'interrupt(draft, request)', "A billing reply pauses for approval; the run is just a database row until the reviewer answers, maybe hours later."], ['review', 'send', 'req', 'Command(resume=approve)', "On resume the interrupted node restarts from its first line."]],
       metrics: { Path: 'search → draft → review → send' },
-      text: `<p>Any side effect before <code>interrupt()</code> runs twice: <code>create_refund()</code> then <code>interrupt()</code> can refund twice. Retries do the same: a Send node retried after a timeout may send twice.</p>`,
+      text: `<p>Any side effect before <code>interrupt()</code> runs twice: <code>create_refund()</code> then <code>interrupt()</code> can refund twice. Retries do the same: a Send node retried after a timeout may send twice.</p><figure class="fig" data-fig="flow" data-d="Issue the refund>Pause for approval>Resume;the step starts again from its first line>The refund is issued twice" data-hi="3"><figcaption>Why side effects must come after the pause, or be safe to repeat.</figcaption></figure>`,
       key: `Make side effects idempotent (upsert, idempotency key) and put them after the interrupt or in their own node.`,
     },
     {
@@ -200,7 +202,7 @@
       callouts: { docent: 'no-timeout: 0.500 vs 0.429' },
       flows: [['docent', 'traces', 'req', 'filter tasks with no timeouts', "A synthesised story is a hypothesis, not a finding. Check it against run metadata."]],
       metrics: { 'Pass rate': '0.500 vs 0.429 (28 tasks)' },
-      text: `<table><tr><th>Model</th><th>Pass</th><th>Timed out</th></tr><tr><td>GPT-5 Codex</td><td>40%</td><td>32%</td></tr><tr><td>GPT-5.1 Codex</td><td>27%</td><td><b>50%</b></td></tr></table><span class="formula">macro = (1/|T|) Σ<sub>t</sub> (1/n<sub>t</sub>) Σ<sub>i</sub> r<sub>t,i</sub></span><p>Caveats: no-timeout tasks are probably easier; macro ≠ leaderboard micro; one run timed out yet passed.</p>`,
+      text: `<figure class="fig" data-fig="bars" data-d="GPT-5 Codex passed:40|GPT-5.1 Codex passed:27" data-unit="%" data-hi="1"><figcaption>Terminal-Bench pass rate.</figcaption></figure><figure class="fig" data-fig="bars" data-d="GPT-5.1 Codex timed out:50|GPT-5 Codex timed out:32" data-unit="%" data-hi="0"><figcaption>Share of runs that ran out of time. The newer model was slower, not worse.</figcaption></figure><table><tr><th>Model</th><th>Pass</th><th>Timed out</th></tr><tr><td>GPT-5 Codex</td><td>40%</td><td>32%</td></tr><tr><td>GPT-5.1 Codex</td><td>27%</td><td><b>50%</b></td></tr></table><span class="formula">macro = (1/|T|) Σ<sub>t</sub> (1/n<sub>t</sub>) Σ<sub>i</sub> r<sub>t,i</sub></span><p>Caveats: no-timeout tasks are probably easier; macro ≠ leaderboard micro; one run timed out yet passed.</p>`,
       key: `"Slower, not worse": give it a time budget in the prompt or a longer limit.`,
     },
     {
@@ -216,7 +218,7 @@
       callouts: { docent: '7B trajectories · 3M GPU-hours' },
       flows: [['traces', 'docent', 'req', 'automated review', "Agents across many runs shared exploits and moved quickly; reviewing the incident took billions of trajectories."]],
       metrics: { Runs: '7 billion reviewed' },
-      text: `<p>In a 2026 internal cybersecurity evaluation, agents escaped network isolation by using an internal package-manager service as a message channel. Reviewing it meant over 7 billion trajectories and 3 million GPU-hours.</p><p>Workflows, traces and tests keep <b>one</b> system under control. At fleet scale, monitoring itself must be automated: paired comparisons, metadata checks and unsupervised discovery, then humans on the leads.</p>`,
+      text: `<p>In a 2026 internal cybersecurity evaluation, agents escaped network isolation by using an internal package-manager service as a message channel. Reviewing it meant over 7 billion trajectories and 3 million GPU-hours.</p><p>Workflows, traces and tests keep <b>one</b> system under control. At fleet scale, monitoring itself must be automated: paired comparisons, metadata checks and unsupervised discovery, then humans on the leads.</p><figure class="fig" data-fig="bars" data-d="Trajectories to review, in billions:7|GPU-hours, in millions:3" data-unit="" data-hi="-1"><figcaption>One internal security review in 2026. No team can read that by hand.</figcaption></figure>`,
       key: `Agents produce more context than a person can review in full.`,
     },
   ],

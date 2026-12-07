@@ -8,10 +8,7 @@
   minutes: 40,
   summary: 'Building and deploying a coding agent with the OpenHands SDK: from code completion to deployed agents, the Agent/Conversation split, typed tools, persistence, condensers, Docker workspaces and confirmation; one generalist agent with skills and MCP; interfaces; and automations that refine their own skills.',
   notePath: 'Lectures/L14 - OpenHands',
-  noteSections: ['1. Opening demo: the Agent Canvas', '2. History: from code completion to deployed agents', '2.5 Early coding agents (April–May 2024)',
-    '2.7 Deployment (2026)', '3.1 Model and tools', '3.2 Conversation', '3.3 Custom tools', '3.4 Conversation persistence', '3.5 Context management',
-    '3.6 Remote execution', '3.7 Action confirmation', '4.2 A single-agent baseline', '4.4 Skills', '4.6 Generalist problem solving: OpenHands-Versa',
-    '5.5 Human effort and oversight: "Code with Me or for Me?"', '6.2 Anatomy of an automation run', '6.5 Learning from past runs: SkillRefiner'],
+  noteSections: ["1. Opening demo: the Agent Canvas", "1. Opening demo: the Agent Canvas", "2. History: from code completion to deployed agents", "2.5 Early coding agents (April–May 2024)", "2.7 Deployment (2026)", "3.1 Model and tools", "3.2 Conversation", "3.3 Custom tools", "3.4 Conversation persistence", "3.5 Context management", "3.6 Remote execution", "3.7 Action confirmation", "4.2 A single-agent baseline", "4.4 Skills", "4.6 Generalist problem solving: OpenHands-Versa", "5.5 Human effort and oversight: \"Code with Me or for Me?\"", "6.2 Anatomy of an automation run", "6.5 Learning from past runs: SkillRefiner"],
   glossary: {
     'ACI': 'Agent–computer interface: commands designed for how LMs read and act (SWE-agent).',
     'AlwaysConfirm': 'A confirmation policy that pauses before every tool call for human approval; ConfirmRisky pauses only above a risk threshold.',
@@ -26,13 +23,13 @@
   },
   metrics: [['Resolve rate', '✓'], ['Events', '≡'], ['Runs', '↻'], ['Human time', '⏱']],
   learn: [
-    ['From code completion to deployed agents', 1],
-    ['Agent, Conversation, Workspace: the SDK\'s core split', 4],
-    ['Typed tools, persistence and condensers', 6],
-    ['Docker workspaces and action confirmation', 9],
-    ['One generalist with skills and MCP vs role pipelines', 11],
-    ['Interfaces and the "Code with Me or for Me?" study', 14],
-    ['Automations and self-refining skills', 15],
+    ["From code completion to deployed agents", 2],
+    ["Agent, Conversation, Workspace: the SDK's core split", 5],
+    ["Typed tools, persistence and condensers", 7],
+    ["Docker workspaces and action confirmation", 10],
+    ["One generalist with skills and MCP vs role pipelines", 12],
+    ["Interfaces and the \"Code with Me or for Me?\" study", 15],
+    ["Automations and self-refining skills", 16],
   ],
   // From the note's Self-check.
   quiz: [
@@ -85,6 +82,13 @@
   links: [['canvas', 'agent'], ['human', 'canvas'], ['agent', 'conv'], ['conv', 'ws'], ['condenser', 'conv'], ['skills', 'agent'], ['mcp', 'agent'], ['auto', 'ws']],
   steps: [
     {
+      short: 'Start', tag: 'step', title: 'In plain words: what it takes to put a coding agent to work',
+      show: ['canvas', 'agent'],
+      flows: [['canvas', 'agent', 'req', 'a task', "A person types a request, or a schedule fires one."]],
+      text: `<p>Earlier lessons explained the ideas behind agents. This one looks at a real, open-source system built from them: <b>OpenHands</b>, a coding agent and the toolkit (SDK) used to build it.</p><p>A working agent is easy to demo and hard to deploy. Once people rely on it, new needs appear:</p><figure class="fig" data-fig="flow" data-d="It runs for hours;so its progress must be saved>It runs code;so it needs a safe place to run>It acts for you;so risky steps need approval>It runs unattended;so its results must be checkable"><figcaption>Each need on the left became a feature of the SDK on the right.</figcaption></figure><p>Read the lesson as a tour of those features: how the agent, its conversation and its workspace are kept separate, how long histories are shortened, how runs are sandboxed, and how the same agent serves a chat window and a nightly job.</p>`,
+      key: `A benchmark score comes from the model plus the system around it. This lesson is about the system.`,
+    },
+    {
       short: 'Canvas', tag: 'step', title: 'One interface, chats and cron jobs',
       show: ['canvas', 'agent'],
       callouts: { canvas: 'Open PRs Report · 0 9 * * 1-5' },
@@ -128,14 +132,14 @@
       callouts: { conv: 'append-only events' },
       flows: [['agent', 'conv', 'req', 'send_message + run()', "The agent asks the LLM for an action, the tool executes in the workspace, the observation is appended, repeat."], ['conv', 'ws', 'req', 'actions', "The workspace is the machine; the conversation is the work log; the run is the loop."]],
       metrics: { Events: 'growing log' },
-      text: `<table><tr><th>Concept</th><th>Holds</th><th>Analogy</th></tr><tr><td>Workspace</td><td>files and execution</td><td>the engineer's machine</td></tr><tr><td>Conversation</td><td>task, actions, observations</td><td>the work log</td></tr><tr><td>Run</td><td>the action–observation loop</td><td>working until done</td></tr></table>`,
+      text: `<table><tr><th>Concept</th><th>Holds</th><th>Analogy</th></tr><tr><td>Workspace</td><td>files and execution</td><td>the engineer's machine</td></tr><tr><td>Conversation</td><td>task, actions, observations</td><td>the work log</td></tr><tr><td>Run</td><td>the action–observation loop</td><td>working until done</td></tr></table><figure class="fig" data-fig="flow" data-d="Agent;the model and its tools, reusable>Conversation;the log of one task>Workspace;the files and the machine it runs on" data-hi="1"><figcaption>Three things OpenHands keeps apart. Because the agent holds no state, runs can be saved, resumed and moved.</figcaption></figure>`,
       key: `Stateless Agent + stateful Conversation is what makes persistence, streaming, condensing and remote runs possible.`,
     },
     {
       short: 'Tools', tag: 'technique', title: 'Typed custom tools',
       callouts: { agent: 'GrepAction → GrepObservation' },
       flows: [['agent', 'ws', 'req', 'validated Action', "Typed input fields let the SDK validate a call before running it; descriptions become what the model sees."], ['ws', 'agent', 'res', 'structured Observation', "The SDK turns it into text or images for the next call, and the UI can render it as a list."]],
-      text: `<ol><li><b>Action</b>: typed input schema the LLM fills.</li><li><b>Executor</b>: the implementation.</li><li><b>Observation</b>: model-readable, structured result.</li></ol>`,
+      text: `<ol><li><b>Action</b>: typed input schema the LLM fills.</li><li><b>Executor</b>: the implementation.</li><li><b>Observation</b>: model-readable, structured result.</li></ol><figure class="fig" data-fig="flow" data-d="Action;typed input the model fills in>Executor;the code that does the work>Observation;a structured result the model reads" data-hi="-1"><figcaption>The three parts of a custom tool.</figcaption></figure>`,
       key: `Pitfall: a custom tool that duplicates the shell (grep exists). Pay for tools that are more compact, safer or better validated.`,
     },
     {
@@ -153,7 +157,7 @@
       callouts: { condenser: 'C_t = [e₁, e₂, sum(…), recent]' },
       flows: [['condenser', 'conv', 'req', 'summarise the middle', "Past max_size events, older events become an LLM-written summary; the first two (system prompt, task) and recent events stay verbatim."]],
       metrics: { Events: 'view capped at 10 (demo)' },
-      text: `<span class="formula">C<sub>t</sub> = [e<sub>1</sub>…e<sub>k</sub>, sum(e<sub>k+1</sub>…e<sub>t−r</sub>), e<sub>t−r+1</sub>…e<sub>t</sub>]</span><p>The full event log is kept; only the LLM's view is condensed. The condenser's own LLM copy has <code>usage_id="condenser"</code> so its cost is tracked separately.</p>`,
+      text: `<span class="formula">C<sub>t</sub> = [e<sub>1</sub>…e<sub>k</sub>, sum(e<sub>k+1</sub>…e<sub>t−r</sub>), e<sub>t−r+1</sub>…e<sub>t</sub>]</span><p>The full event log is kept; only the LLM's view is condensed. The condenser's own LLM copy has <code>usage_id="condenser"</code> so its cost is tracked separately.</p><figure class="fig" data-fig="flow" data-d="First events;kept exact>Middle;replaced by a summary>Recent events;kept exact" data-hi="1"><figcaption>What the model sees after condensing. The full log is still on disk.</figcaption></figure>`,
       key: `A summary can drop a detail. The mitigation is that important state lives on disk: files and test results can be re-read.`,
     },
     {
@@ -177,7 +181,7 @@
       callouts: { agent: 'reproduce → locate → edit → test' },
       flows: [['agent', 'ws', 'req', 'all five roles in one context', "What the agent learned while reproducing the bug is still in context when it edits."]],
       metrics: { 'Resolve rate': 'role pipeline: fact survives 0.9⁴ ≈ 66%' },
-      text: `<table><tr><th>CodeR role</th><th>Job</th></tr><tr><td>Manager</td><td>plan</td></tr><tr><td>Reproducer</td><td>reproduce</td></tr><tr><td>Fault localizer</td><td>locate</td></tr><tr><td>Editor</td><td>change</td></tr><tr><td>Verifier</td><td>verify</td></tr></table><p>Every role is another prompt to tune and interface to sync, and fixed roles break when a task doesn't fit. With four handoffs each keeping a fact 90% of the time, a reproducer's finding reaches the verifier only 66% of the time.</p>`,
+      text: `<table><tr><th>CodeR role</th><th>Job</th></tr><tr><td>Manager</td><td>plan</td></tr><tr><td>Reproducer</td><td>reproduce</td></tr><tr><td>Fault localizer</td><td>locate</td></tr><tr><td>Editor</td><td>change</td></tr><tr><td>Verifier</td><td>verify</td></tr></table><p>Every role is another prompt to tune and interface to sync, and fixed roles break when a task doesn't fit. With four handoffs each keeping a fact 90% of the time, a reproducer's finding reaches the verifier only 66% of the time.</p><figure class="fig" data-fig="line" data-d="chance a finding survives:90,81,72.9,65.6" data-x="1 handoff,2,4 handoffs" data-unit="%" data-max="100"><figcaption>If each handoff between roles keeps a fact 90% of the time, a five-role pipeline loses a third of them.</figcaption></figure>`,
       key: `Add agents for a clear purpose: parallel work, independent review, or cost control.`,
     },
     {
@@ -193,7 +197,7 @@
       callouts: { agent: '+ browsing, search, files' },
       flows: [['agent', 'canvas', 'res', 'GAIA 51.16%', "OpenHands-Versa adds visual browsing, web search and file access to the coding agent."]],
       metrics: { 'Resolve rate': 'GAIA 37.21 → 51.16%' },
-      text: `<table><tr><th>Benchmark</th><th>Versa</th><th>OpenHands</th><th>Published SOTA</th></tr><tr><td>GAIA</td><td><b>51.16%</b></td><td>37.21%</td><td>49.83%</td></tr><tr><td>The Agent Company</td><td><b>33.14%</b></td><td>26.29%</td><td>24%</td></tr><tr><td>SWE-Bench Multimodal</td><td><b>34.43%</b></td><td>31.72%</td><td>25.34%</td></tr></table>`,
+      text: `<figure class="fig" data-fig="bars" data-d="One generalist agent:51.16|OpenHands before:37.21|Best published specialist:49.83" data-unit="%" data-hi="0"><figcaption>GAIA. A single agent with a few general tools.</figcaption></figure><table><tr><th>Benchmark</th><th>Versa</th><th>OpenHands</th><th>Published SOTA</th></tr><tr><td>GAIA</td><td><b>51.16%</b></td><td>37.21%</td><td>49.83%</td></tr><tr><td>The Agent Company</td><td><b>33.14%</b></td><td>26.29%</td><td>24%</td></tr><tr><td>SWE-Bench Multimodal</td><td><b>34.43%</b></td><td>31.72%</td><td>25.34%</td></tr></table>`,
       key: `Multi-agent is a tool for parallelism, independence and cost, not a default architecture. Its cost: task boundaries, shared context, coordination.`,
     },
     {
@@ -210,7 +214,7 @@
       callouts: { auto: 'PR Reviewer: 1,299 runs · 19 s' },
       flows: [['auto', 'ws', 'req', 'trigger + context', "An issue, PR or schedule starts a run with the repository, instructions and scoped permissions."], ['ws', 'canvas', 'res', 'patch / report / comment', "The artifact is something reviewable, checked by a person or a policy."]],
       metrics: { Runs: '19 active automations' },
-      text: `<ol><li><b>Trigger</b>: issue, PR, schedule.</li><li><b>Context</b>: repo, instructions, permissions.</li><li><b>Run</b>: isolated workspace.</li><li><b>Artifact</b>: patch, report, comment.</li><li><b>Check</b>: person or policy.</li></ol><p>Real dashboard: Issue Triage 1,515 runs at 100%, a stale-CI cleanup failing every recent run (visible at a glance), a dependabot fixer on a cheaper flash model.</p>`,
+      text: `<figure class="fig" data-fig="flow" data-d="Trigger;an issue, a PR, a schedule>Context;repo, instructions, permissions>Run;in an isolated workspace>Artifact;a patch, a report, a comment>Check;by a person or a rule" data-hi="-1"><figcaption>An automation. Every stage limits what can go wrong.</figcaption></figure><ol><li><b>Trigger</b>: issue, PR, schedule.</li><li><b>Context</b>: repo, instructions, permissions.</li><li><b>Run</b>: isolated workspace.</li><li><b>Artifact</b>: patch, report, comment.</li><li><b>Check</b>: person or policy.</li></ol><p>Real dashboard: Issue Triage 1,515 runs at 100%, a stale-CI cleanup failing every recent run (visible at a glance), a dependabot fixer on a cheaper flash model.</p>`,
       key: `Each stage bounds risk. Chained with durable artifacts as handoffs, automations become a software factory.`,
     },
     {
@@ -218,7 +222,7 @@
       callouts: { skills: 'S₀ → S₁ (evidence-gated)' },
       flows: [['auto', 'skills', 'hs', 'traces → clustered → proposals', "SkillRefiner clusters success and failure traces, proposes edits from each, gates failure-derived edits on evidence, and merges."]],
       metrics: { 'Resolve rate': 'SpreadsheetBench 77.5 → 84.0' },
-      text: `<table><tr><th>Task (model)</th><th>Initial</th><th>GEPA</th><th>T2S</th><th>SkillRefiner</th></tr><tr><td>SpreadsheetBench (GPT-5.4-mini)</td><td>77.5</td><td>78.5</td><td>79.0</td><td><b>84.0</b></td></tr><tr><td>DAPO-Math (MiniMax-M2.7)</td><td>53.5</td><td>53.5</td><td>61.0</td><td><b>64.0</b></td></tr><tr><td>PR Review F1 (GPT-5.4-mini)</td><td>0.16</td><td>–</td><td>0.13</td><td><b>0.18</b></td></tr></table>`,
+      text: `<table><tr><th>Task (model)</th><th>Initial</th><th>GEPA</th><th>T2S</th><th>SkillRefiner</th></tr><tr><td>SpreadsheetBench (GPT-5.4-mini)</td><td>77.5</td><td>78.5</td><td>79.0</td><td><b>84.0</b></td></tr><tr><td>DAPO-Math (MiniMax-M2.7)</td><td>53.5</td><td>53.5</td><td>61.0</td><td><b>64.0</b></td></tr><tr><td>PR Review F1 (GPT-5.4-mini)</td><td>0.16</td><td>–</td><td>0.13</td><td><b>0.18</b></td></tr></table><figure class="fig" data-fig="bars" data-d="After SkillRefiner:84|Initial skill:77.5" data-unit="%" data-hi="0"><figcaption>SpreadsheetBench with GPT-5.4-mini. The skill was improved from the agent's own runs, with no retraining.</figcaption></figure>`,
       key: `Automations generate runs, runs refine skills, better skills improve the next runs, all without retraining the model.`,
     },
   ],

@@ -8,12 +8,7 @@
   minutes: 40,
   summary: 'Agents that plan, search many times, read, reflect and write cited syntheses: how they are evaluated (BrowseComp, rubrics, citation checks), trained (knowledge-graph questions, SFT, mid-training, RLVR, evolving rubrics) and given better retrieval (AgentIR).',
   notePath: 'Lectures/L10 - Deep Research Agents',
-  noteSections: ['1. What is a deep research agent?', '1. What is a deep research agent?', '2. Benchmarks: from classical QA to deep research',
-    '2.1 Search complexity: BrowseComp and BrowseComp-Plus', '2.2 Domain expertise: FinSearchComp, MedBrowseComp and scholarly search',
-    '2.3 Answer quality: rubrics for long-form answers', '2.4 Evidence support: checking the citations', '3.1 How a deep research agent runs',
-    '3.3 Data creation: questions from knowledge graphs', '3.5 Agentic mid-training', '3.6 RL with verifiable rewards (RLVR)',
-    '3.9 Open-ended reports need richer rewards: DR Tulu and RLER', '4.2 Dense (embedding) retrieval', '4.3 The retriever only sees the query',
-    '4.5 AgentIR results', '5. Summary'],
+  noteSections: ["1. What is a deep research agent?", "1. What is a deep research agent?", "1. What is a deep research agent?", "2. Benchmarks: from classical QA to deep research", "2.1 Search complexity: BrowseComp and BrowseComp-Plus", "2.2 Domain expertise: FinSearchComp, MedBrowseComp and scholarly search", "2.3 Answer quality: rubrics for long-form answers", "2.4 Evidence support: checking the citations", "3.1 How a deep research agent runs", "3.3 Data creation: questions from knowledge graphs", "3.5 Agentic mid-training", "3.6 RL with verifiable rewards (RLVR)", "3.9 Open-ended reports need richer rewards: DR Tulu and RLER", "4.2 Dense (embedding) retrieval", "4.3 The retriever only sees the query", "4.5 AgentIR results", "5. Summary"],
   glossary: {
     'AgentIR': 'Reasoning-aware retrieval: embed the agent\'s current reasoning with its query, trained on DR-Synth labels.',
     'BrowseComp': '1,266 questions built from a hidden answer plus several clues: hard to find, easy to verify.',
@@ -28,13 +23,13 @@
   },
   metrics: [['Accuracy', '✓'], ['Searches', '⌕'], ['Context', '≡'], ['Citations', '❝']],
   learn: [
-    ['One search vs a research trajectory', 0],
-    ['Four ways classical QA falls short', 2],
-    ['BrowseComp, frozen corpora and domain benchmarks', 3],
-    ['Rubrics and citation checks', 5],
-    ['The inference loop and three-stage training recipe', 7],
-    ['RLVR and evolving rubrics (DR Tulu)', 10],
-    ['Reasoning-aware retrieval (AgentIR)', 12],
+    ["One search vs a research trajectory", 1],
+    ["Four ways classical QA falls short", 3],
+    ["BrowseComp, frozen corpora and domain benchmarks", 4],
+    ["Rubrics and citation checks", 6],
+    ["The inference loop and three-stage training recipe", 8],
+    ["RLVR and evolving rubrics (DR Tulu)", 11],
+    ["Reasoning-aware retrieval (AgentIR)", 13],
   ],
   // From the note's Self-check.
   quiz: [
@@ -87,6 +82,13 @@
   links: [['user', 'agent'], ['agent', 'search'], ['search', 'corpus'], ['agent', 'report'], ['report', 'judge'], ['kg', 'trainer'], ['trainer', 'agent'], ['search', 'retriever']],
   steps: [
     {
+      short: 'Start', tag: 'step', title: 'In plain words: questions no single page can answer',
+      show: ['user', 'agent', 'search'],
+      flows: [['user', 'agent', 'req', 'a hard question', "You ask something that needs facts from many places."], ['agent', 'search', 'req', 'search, read, search again', "The agent searches, reads what comes back, notices what is missing and searches again."]],
+      text: `<p>A search engine answers "what is the capital of France?". It cannot answer "which approaches to this disease have been tried, what did each trial find, and where do they disagree?". No one page holds that.</p><p>A <b>deep research agent</b> does what a careful researcher does:</p><figure class="fig" data-fig="flow" data-loop="until nothing important is missing" data-d="Plan;what do I need to find out>Search>Read and compare sources>Notice a gap>Write a report with citations"></figure><p>Two things make this hard to build. It is hard to <b>judge</b>: a long report cannot be marked right or wrong by matching a string. And it is hard to <b>trust</b>: a report can sound authoritative while citing sources that do not say what it claims.</p>`,
+      key: `Deep research is many searches plus a synthesis, and a citation only counts if the source really supports the claim.`,
+    },
+    {
       short: 'One search', tag: 'step', title: 'Simple questions need one search',
       show: ['user', 'agent', 'search'],
       callouts: { search: 'CMU LTI profile → GHC 5507' },
@@ -101,7 +103,7 @@
       callouts: { agent: 'reflect: different comparisons!' },
       flows: [['user', 'agent', 'req', 'agents vs human experts?', "Plan: separate benchmark wins from direct comparisons with human experts."], ['agent', 'search', 'req', 'search, reflect, search again', "Result A scores against other AI systems; result B compares with human-written answers. A higher benchmark score doesn't answer a question about experts."], ['agent', 'report', 'req', 'qualified, cited answer', "\"Promising on tested tasks; broader parity remains unproven.\""]],
       metrics: { Searches: 'many' },
-      text: `<p>OpenScholar (45M open-access papers): OpenScholar-8B beat GPT-4o by 5% in correctness on ScholarQABench, and GPT-4o hallucinated citations 78–90% of the time.</p><p>Good output is correct, covers the evidence, qualifies its claims, and backs each claim with a citation that actually supports it.</p>`,
+      text: `<p>OpenScholar (45M open-access papers): OpenScholar-8B beat GPT-4o by 5% in correctness on ScholarQABench, and GPT-4o hallucinated citations 78–90% of the time.</p><p>Good output is correct, covers the evidence, qualifies its claims, and backs each claim with a citation that actually supports it.</p><figure class="fig" data-fig="bars" data-d="GPT-4o citations that were made up, at least:78" data-unit="%" data-hi="0" data-max="100"><figcaption>ScholarQABench. Fluent answers with invented references are the failure this lesson is built around.</figcaption></figure>`,
       key: `The rest of the lecture measures and trains exactly these qualities.`,
     },
     {
@@ -116,7 +118,7 @@
       callouts: { corpus: 'answer: Plastic Man' },
       flows: [['agent', 'search', 'req', 'combine 4 clues', "Breaks the fourth wall, ascetic backstory, humour, a 1960s–80s show with under 50 episodes. Each clue alone matches thousands."], ['search', 'corpus', 'req', 'intersect candidates', "Built backwards: start from the answer, hide its name, verify that models and five Google searches fail."]],
       metrics: { Accuracy: 'Deep Research 51.5% · humans 25.3%' },
-      text: `<table><tr><th>System</th><th>Accuracy</th></tr><tr><td>GPT-4o</td><td>0.6</td></tr><tr><td>GPT-4o + browsing</td><td>1.9</td></tr><tr><td>o1 (medium)</td><td>9.9</td></tr><tr><td>OpenAI Deep Research</td><td><b>51.5</b></td></tr><tr><td>Human trainers</td><td>25.3</td></tr></table><p>Tongyi: accuracy ~0% at 8K context, ~21% at 32K, ~39% at 64K, ~43% at 128K. More context, more searches.</p>`,
+      text: `<figure class="fig" data-fig="bars" data-d="OpenAI Deep Research:51.5|Human trainers:25.3|o1, no browsing agent:9.9|GPT-4o with browsing:1.9|GPT-4o:0.6" data-unit="%" data-hi="0"><figcaption>Accuracy on BrowseComp. Giving a model a browser barely helps; persistent multi-step searching does.</figcaption></figure><table><tr><th>System</th><th>Accuracy</th></tr><tr><td>GPT-4o</td><td>0.6</td></tr><tr><td>GPT-4o + browsing</td><td>1.9</td></tr><tr><td>o1 (medium)</td><td>9.9</td></tr><tr><td>OpenAI Deep Research</td><td><b>51.5</b></td></tr><tr><td>Human trainers</td><td>25.3</td></tr></table><p>Tongyi: accuracy ~0% at 8K context, ~21% at 32K, ~39% at 64K, ~43% at 128K. More context, more searches.</p><figure class="fig" data-fig="line" data-d="accuracy:0,21,39,43" data-x="8K context,32K,128K" data-unit="%" data-max="60"><figcaption>Tongyi on BrowseComp as the context window grows. Room to keep more searches in view turns into accuracy.</figcaption></figure>`,
       key: `Adding browsing to a non-agentic model barely helps; the gain is persistent multi-step search behaviour.`,
     },
     {
@@ -133,7 +135,7 @@
       state: {},
       callouts: { judge: '(2·1 + 1·0) / 3 = 0.67' },
       flows: [['report', 'judge', 'req', 'score each item', "\"Wins 70% of expert comparisons. Holds across all fields.\" meets the comparison item (weight 2), not the qualification item (weight 1)."]],
-      text: `<span class="formula">S = Σ<sub>i</sub> w<sub>i</sub> b<sub>i</sub> / Σ<sub>i</sub> w<sub>i</sub></span><p>Similarity metrics misrank: ROUGE 58%, BERTScore 57%, BLEURT 62% agreement with experts (chance 50%). Rubric items: LM–expert agreement 79% vs expert–expert 80%.</p><p>ResearchQA mined 21K questions and 160K items from surveys, but an audit found <b>15%</b> of parametric items vacuous, erroneous or unclear.</p>`,
+      text: `<span class="formula">S = Σ<sub>i</sub> w<sub>i</sub> b<sub>i</sub> / Σ<sub>i</sub> w<sub>i</sub></span><p>Similarity metrics misrank: ROUGE 58%, BERTScore 57%, BLEURT 62% agreement with experts (chance 50%). Rubric items: LM–expert agreement 79% vs expert–expert 80%.</p><p>ResearchQA mined 21K questions and 160K items from surveys, but an audit found <b>15%</b> of parametric items vacuous, erroneous or unclear.</p><figure class="fig" data-fig="bars" data-d="Two experts with each other:80|Rubric items judged by a model:79|BLEURT:62|ROUGE:58|BERTScore:57" data-unit="%" data-hi="1"><figcaption>Agreement with expert judgement. Chance is 50%.</figcaption></figure>`,
       key: `Generated rubrics can encode the wrong target. Ground items in sources and audit a sample.`,
     },
     {
@@ -165,7 +167,7 @@
       callouts: { trainer: 'AgentFounder base' },
       flows: [['trainer', 'agent', 'hs', 'same SFT, better base', "Hold the SFT data fixed and change only the base model."]],
       metrics: { Accuracy: 'BrowseComp-en 28.6 → 39.9' },
-      text: `<table><tr><th>Benchmark</th><th>Qwen3 + SFT</th><th>AgentFounder + SFT</th></tr><tr><td>BrowseComp-en</td><td>28.6</td><td><b>39.9</b></td></tr><tr><td>BrowseComp-zh</td><td>35.6</td><td>43.3</td></tr><tr><td>GAIA</td><td>71.8</td><td>72.8</td></tr></table>`,
+      text: `<figure class="fig" data-fig="bars" data-d="With agentic mid-training:39.9|Without:28.6" data-unit="%" data-hi="0"><figcaption>BrowseComp, English.</figcaption></figure><table><tr><th>Benchmark</th><th>Qwen3 + SFT</th><th>AgentFounder + SFT</th></tr><tr><td>BrowseComp-en</td><td>28.6</td><td><b>39.9</b></td></tr><tr><td>BrowseComp-zh</td><td>35.6</td><td>43.3</td></tr><tr><td>GAIA</td><td>71.8</td><td>72.8</td></tr></table>`,
       key: `SFT otherwise has to teach a general model both agent behaviour and the task at once. Big gains on search-heavy sets, small on GAIA.`,
     },
     {
@@ -181,7 +183,7 @@
       callouts: { judge: '+ IL-6 did not increase · − wrong claim' },
       flows: [['report', 'judge', 'req', 'several rollouts', "Exact match can't score a synthesis. DR Tulu scores reports with rubrics."], ['judge', 'trainer', 'res', 'contrast rollouts → new rubrics', "A generator writes positive rubrics for newly found correct content and negative ones for errors the policy made."]],
       metrics: { Accuracy: 'DR Tulu-8B ~65% at < $0.01/query' },
-      text: `<table><tr><th>Reward</th><th>Score after ~2,500 steps</th></tr><tr><td>No RL</td><td>~50%</td></tr><tr><td>Random rewards</td><td>~51%</td></tr><tr><td>Static rubrics</td><td>~59.5%</td></tr><tr><td>Evolving rubrics</td><td><b>~61%</b></td></tr></table><p>SFT as warm start: no SFT, RL climbs 27% → 38%; full SFT starts ~50% and reaches ~62%.</p>`,
+      text: `<figure class="fig" data-fig="bars" data-d="Evolving rubrics:61|Static rubrics:59.5|Random rewards:51|No RL:50" data-unit="%" data-hi="0"><figcaption>Score after about 2,500 training steps under four reward designs.</figcaption></figure><table><tr><th>Reward</th><th>Score after ~2,500 steps</th></tr><tr><td>No RL</td><td>~50%</td></tr><tr><td>Random rewards</td><td>~51%</td></tr><tr><td>Static rubrics</td><td>~59.5%</td></tr><tr><td>Evolving rubrics</td><td><b>~61%</b></td></tr></table><p>SFT as warm start: no SFT, RL climbs 27% → 38%; full SFT starts ~50% and reaches ~62%.</p>`,
       key: `Rubrics become on-policy: they track what the model actually writes and stay discriminative.`,
     },
     {
@@ -206,7 +208,7 @@
       callouts: { retriever: 'Tongyi-DR 48.7 → 66.3' },
       flows: [['retriever', 'agent', 'res', 'better evidence, fewer calls', "With BM25 agents reach ~33–36% using 31–42 searches; AgentIR reaches the mid-60s with fewer calls."]],
       metrics: { Accuracy: 'BrowseComp-Plus 66.3%' },
-      text: `<table><tr><th>Input (with DR-Synth)</th><th>Tongyi-DR</th></tr><tr><td>Query only</td><td>59.4</td></tr><tr><td>Prior queries</td><td>63.1</td></tr><tr><td>Queries + reasoning + docs</td><td>60.0</td></tr><tr><td><b>Current reasoning</b></td><td><b>66.3</b></td></tr></table>`,
+      text: `<figure class="fig" data-fig="bars" data-d="The agent's current reasoning:66.3|Its earlier queries:63.1|Queries, reasoning and documents:60|The query alone:59.4" data-unit="%" data-hi="0"><figcaption>Accuracy by what the retriever is shown alongside the search query. More is not better.</figcaption></figure><table><tr><th>Input (with DR-Synth)</th><th>Tongyi-DR</th></tr><tr><td>Query only</td><td>59.4</td></tr><tr><td>Prior queries</td><td>63.1</td></tr><tr><td>Queries + reasoning + docs</td><td>60.0</td></tr><tr><td><b>Current reasoning</b></td><td><b>66.3</b></td></tr></table>`,
       key: `Adding previously retrieved documents hurts: long, noisy inputs dilute the embedding.`,
     },
     {

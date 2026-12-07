@@ -6,6 +6,7 @@ Each lesson is an animated isometric diagram with a step-by-step explanation: me
 
 ## Study features
 
+- **Figures in the text**: 339 charts and diagrams across the lessons (bar, line, stacked and flow figures), drawn from the numbers each step quotes. Every lesson opens with a plain-language step that assumes no background.
 - **Home dashboard** (`#/home`): continue where you left off, overall progress, study streak, reviews due, learning paths and every lesson as a filterable card.
 - **Practice** for every lesson (`#/practice/l08`): match glossary terms to their meanings, then put the lesson's steps back in order.
 - **Live calculators and simulations** inside 85 lesson steps: pass@k vs pass^k, verifier caps, alert precision, reliable time horizons, GRPO advantages, PPO clipping, KV-cache memory, BM25, error bars, cost per deliverable, Wilson bounds, majority-vote simulation, verifier ceilings, prompt-cache savings, parallel makespan, paired and z tests and more; plus a Number Search rollout sampler, a token-mask explorer, a DFS/BFS/best-first frontier and a what-if panel for safety defenses.
@@ -67,7 +68,7 @@ The page loads only the index, so the first paint stays the same size however ma
 
 ## Status
 
-Done (37 lessons, 566 steps, 296 quiz questions):
+Done (37 lessons, 598 steps, 296 quiz questions):
 
 - L01 What Are Agents? · T01 The Agent Loop & Harness Design
 - L02 Tool Use · T02 Tools at Scale & Under Attack

@@ -8,11 +8,7 @@
   minutes: 45,
   summary: 'The machinery behind agentic RL: separate inference and training engines, KV and prefix caching, checkpointing and prefix sharing, weight sync and routing replay, sequence extension and token-in-token-out, async rollouts, harness-agnostic proxies, services and the metrics to watch.',
   notePath: 'Lectures/L12 - RL Systems',
-  noteSections: ['1. What an LLM RL framework must support', '1. What an LLM RL framework must support', '1. What an LLM RL framework must support',
-    '2. Inference-side optimizations', '2. Inference-side optimizations', '2. Inference-side optimizations',
-    '3. Trainer-side optimizations and parallelism', '3. Trainer-side optimizations and parallelism', '4. Train–inference interactions',
-    '4. Train–inference interactions', '5. Agentic RL: the sharp bits', '5. Agentic RL: the sharp bits', '5. Agentic RL: the sharp bits',
-    '6. System design choices', '6. System design choices', '6. System design choices', '7. Metrics to track and debug'],
+  noteSections: ["1. What an LLM RL framework must support", "1. What an LLM RL framework must support", "1. What an LLM RL framework must support", "1. What an LLM RL framework must support", "2. Inference-side optimizations", "2. Inference-side optimizations", "2. Inference-side optimizations", "3. Trainer-side optimizations and parallelism", "3. Trainer-side optimizations and parallelism", "4. Train–inference interactions", "4. Train–inference interactions", "5. Agentic RL: the sharp bits", "5. Agentic RL: the sharp bits", "5. Agentic RL: the sharp bits", "6. System design choices", "6. System design choices", "6. System design choices", "7. Metrics to track and debug"],
   glossary: {
     'Activation checkpointing': 'Keep only each layer\'s input during forward and recompute internals during backward; ≈ +33% compute for much less memory.',
     'Continuous batching': 'Scheduling at the granularity of one decode step, so finished sequences leave and new ones join immediately.',
@@ -30,14 +26,14 @@
   },
   metrics: [['Step stage', '▶'], ['Memory', '▤'], ['Speedup', '⚡'], ['Sync', '⇄']],
   learn: [
-    ['From the policy-gradient formula to system operations', 0],
-    ['Why inference and training are separate engines', 1],
-    ['KV caches, prefix caching, batching and speculation', 3],
-    ['Checkpointing, prefix sharing and parallelism', 6],
-    ['Delta weight sync and routing replay', 8],
-    ['Sequence extension and token-in-token-out', 10],
-    ['Async RL, proxies and service architectures', 12],
-    ['The metrics that reveal trouble', 16],
+    ["From the policy-gradient formula to system operations", 1],
+    ["Why inference and training are separate engines", 2],
+    ["KV caches, prefix caching, batching and speculation", 4],
+    ["Checkpointing, prefix sharing and parallelism", 7],
+    ["Delta weight sync and routing replay", 9],
+    ["Sequence extension and token-in-token-out", 11],
+    ["Async RL, proxies and service architectures", 13],
+    ["The metrics that reveal trouble", 17],
   ],
   // From the note's Self-check.
   quiz: [
@@ -88,6 +84,13 @@
   links: [['env', 'harness'], ['harness', 'proxy'], ['proxy', 'infer'], ['infer', 'store'], ['store', 'trainer'], ['trainer', 'sync'], ['sync', 'infer'], ['orch', 'infer'], ['orch', 'trainer']],
   steps: [
     {
+      short: 'Start', tag: 'step', title: 'In plain words: the machinery behind agent training',
+      show: ['env', 'harness', 'infer', 'trainer'],
+      flows: [['infer', 'harness', 'res', 'the model writes actions', "One system runs the model to produce attempts. It is built for speed at writing text."], ['harness', 'trainer', 'hs', 'attempts and scores', "Another system reads the scored attempts and updates the model. It is built for crunching whole sequences."]],
+      text: `<p>L09 and L11 explained <i>what</i> reinforcement learning computes. This lesson is about the computers that do it. For agents, most of the time and money goes on <b>generating attempts</b>, not on updating the model.</p><figure class="fig" data-fig="flow" data-loop="with the updated model" data-d="Inference engine;writes attempts, token by token>Environment;runs the actions and scores them>Store;keeps every attempt>Trainer;updates the weights>Sync;sends new weights back"></figure><p>Two words you need. <b>Inference</b> is running a model to produce text. <b>Training</b> is adjusting its weights. They stress hardware in opposite ways, so they run in separate programs, and keeping those two programs in exact agreement is where most of the hard bugs come from.</p>`,
+      key: `Agent RL is a systems problem as much as a maths problem: two engines, kept in step, with slow environments in between.`,
+    },
+    {
       short: 'Formula', tag: 'step', title: 'Every symbol is an operation',
       show: ['env', 'harness', 'infer', 'trainer'],
       callouts: { trainer: 'θ += Σ (R − b) ∇ log π' },
@@ -100,7 +103,7 @@
       short: 'Two engines', tag: 'technique', title: 'Two workloads, two engines',
       callouts: { infer: 'decode: bandwidth-bound' },
       flows: [['infer', 'trainer', 'res', 'rollouts →', "Rollout data flows from inference to the trainer."], ['trainer', 'infer', 'hs', '← weights', "Updated weights flow back. Everything else in the lecture is about making these two flows fast and exact."]],
-      text: `<table><tr><th></th><th>Inference</th><th>Trainer</th></tr><tr><td>Examples</td><td>vLLM, SGLang</td><td>Megatron, FSDP2</td></tr><tr><td>Shape</td><td>sequential decode</td><td>parallel whole sequences</td></tr><tr><td>Gradients</td><td>none</td><td>full autograd</td></tr><tr><td>Tricks</td><td>KV/prefix cache, continuous batching, speculation</td><td>checkpointing, prefix sharing, packing</td></tr></table>`,
+      text: `<table><tr><th></th><th>Inference</th><th>Trainer</th></tr><tr><td>Examples</td><td>vLLM, SGLang</td><td>Megatron, FSDP2</td></tr><tr><td>Shape</td><td>sequential decode</td><td>parallel whole sequences</td></tr><tr><td>Gradients</td><td>none</td><td>full autograd</td></tr><tr><td>Tricks</td><td>KV/prefix cache, continuous batching, speculation</td><td>checkpointing, prefix sharing, packing</td></tr></table><figure class="fig" data-fig="flow" data-d="Inference;one token at a time, no gradients, limited by memory>Training;whole sequences at once, full gradients, limited by compute" data-hi="-1"><figcaption>The same model under two very different workloads.</figcaption></figure>`,
       key: `Decode reads all the weights for each new token but does little arithmetic; training is compute-bound. Optimising both in one codebase is hard.`,
     },
     {
@@ -118,7 +121,7 @@
       callouts: { infer: '128 KB / token' },
       flows: [['harness', 'infer', 'req', '64 traces × 32K tokens', "Each 32K-token trace needs about 4 GB of KV cache; 64 of them need 256 GB, more than three 80 GB GPUs."]],
       metrics: { Memory: '≈ 4 GB per 32K trace' },
-      text: `<span class="formula">KV bytes / token = 2 × L × H<sub>kv</sub> × d<sub>head</sub> × bytes<br>= 2 × 32 × 8 × 128 × 2 = 131,072 (Llama-3-8B, bf16)</span><p>Generating t7 computes q, k, v for the new token only and attends over the cached k, v of t1…t6. Without the cache each token would recompute the whole prefix.</p>`,
+      text: `<span class="formula">KV bytes / token = 2 × L × H<sub>kv</sub> × d<sub>head</sub> × bytes<br>= 2 × 32 × 8 × 128 × 2 = 131,072 (Llama-3-8B, bf16)</span><p>Generating t7 computes q, k, v for the new token only and attends over the cached k, v of t1…t6. Without the cache each token would recompute the whole prefix.</p><figure class="fig" data-fig="bars" data-d="64 parallel attempts of 32K tokens:256|One 32K-token attempt:4" data-unit=" GB" data-hi="0"><figcaption>GPU memory in GB taken by the KV cache for Llama-3-8B, at 128 KB per token.</figcaption></figure>`,
       key: `Agent trajectories are long and GRPO runs many in parallel, so KV memory, not compute, often limits rollout throughput.`,
     },
     {
@@ -141,7 +144,7 @@
       callouts: { trainer: 'P once, r1…r4 as branches' },
       flows: [['store', 'trainer', 'req', 'tree mask + own position IDs', "Process the shared prompt once; each branch attends to P and itself, with positions as in its standalone sequence, and gradients accumulate into P."]],
       metrics: { Speedup: 'ZoRRo up to 6× · DTA up to 8.31×', Memory: 'one input per layer' },
-      text: `<p><b>Activation checkpointing</b> keeps each layer's input and recomputes internals during backward: ≈ +33% compute (3 → 4 units). Selective recompute of attention costs far less.</p><p><b>Snowflake ZoRRo</b>: 80–95% of tokens in long-prompt GRPO batches are duplicate prompt tokens; deduplicating gives up to 6× faster actor updates. <b>AReaL-DTA</b>: τ²-bench rollouts compress 9.43× as a prefix tree, up to 8.31× throughput.</p>`,
+      text: `<figure class="fig" data-fig="stack" data-d="Duplicate prompt tokens, up to:95|Unique tokens, as little as:5" data-unit="%" data-hi="0"><figcaption>A long-prompt GRPO batch. Sharing the duplicated prefix makes updates up to 6 times faster.</figcaption></figure><p><b>Activation checkpointing</b> keeps each layer's input and recomputes internals during backward: ≈ +33% compute (3 → 4 units). Selective recompute of attention costs far less.</p><p><b>Snowflake ZoRRo</b>: 80–95% of tokens in long-prompt GRPO batches are duplicate prompt tokens; deduplicating gives up to 6× faster actor updates. <b>AReaL-DTA</b>: τ²-bench rollouts compress 9.43× as a prefix tree, up to 8.31× throughput.</p>`,
       key: `Batch sample packing is the simpler cousin: concatenate short sequences with a mask that blocks cross-attention.`,
     },
     {
@@ -156,7 +159,7 @@
       callouts: { sync: 'send only changed bf16 values' },
       flows: [['trainer', 'sync', 'req', '~1% of parameters', "RL learning rates are tiny, so most updates are smaller than the gap between neighbouring bf16 values and round away."], ['sync', 'infer', 'hs', 'delta, then reshard', "PULSE syncs only the changed entries, cutting traffic about 100×."]],
       metrics: { Sync: 'full 1T bf16 ≈ 2 TB → ~1%' },
-      text: `<p>A full sync of a 1-trillion-parameter model in bf16 is ≈ 2 TB, which can rival the step time itself. Delta sync matters most for trillion-parameter models and cross-region inference.</p>`,
+      text: `<p>A full sync of a 1-trillion-parameter model in bf16 is ≈ 2 TB, which can rival the step time itself. Delta sync matters most for trillion-parameter models and cross-region inference.</p><figure class="fig" data-fig="stack" data-d="Weights that changed:1|Weights that did not:99" data-unit="%" data-hi="0"><figcaption>After one update. Sending only the changed part avoids moving about 2 TB for a trillion-parameter model.</figcaption></figure>`,
       key: `Either way, parameters must be resharded from the trainer's layout into the engine's.`,
     },
     {
@@ -172,7 +175,7 @@
       state: {},
       callouts: { harness: 'B: T S A₃ O₃ (S = summary)' },
       flows: [['harness', 'store', 'req', 'A: one datapoint', "Harness A appends: the whole episode is one datapoint with mask 1 on actions and 0 on observations, one forward and backward pass."], ['harness', 'store', 'hs', 'B: two datapoints, both with Task', "Harness B compacts every two observations: each segment repeats the task and summary as zero-loss context that still costs compute."]],
-      text: `<p>A harness has the <b>sequence extension property</b> when each turn's context contains the previous turn's full context, token for token, as a prefix.</p><p>Rule: <b>preserve exact prefixes and concatenate for as long as practical.</b> B may still be the better agent for long tasks; the real choice is how often to compact.</p>`,
+      text: `<p>A harness has the <b>sequence extension property</b> when each turn's context contains the previous turn's full context, token for token, as a prefix.</p><p>Rule: <b>preserve exact prefixes and concatenate for as long as practical.</b> B may still be the better agent for long tasks; the real choice is how often to compact.</p><figure class="fig" data-fig="flow" data-d="Turn 1 context>Turn 2 context;starts with turn 1, token for token>Turn 3 context;starts with turn 2" data-hi="1"><figcaption>Sequence extension. As long as it holds, cached work stays valid and training matches what was sampled.</figcaption></figure>`,
       key: `Extension also keeps vertical prefix caching valid at inference.`,
     },
     {
@@ -180,7 +183,7 @@
       callouts: { proxy: '"He"+"llo" ≠ "Hello"' },
       show: ['proxy'],
       flows: [['harness', 'proxy', 'req', 'text', "Harnesses speak text."], ['proxy', 'store', 'res', 'exact token IDs + log-probs', "The proxy records the exact sampled tokens. Re-tokenizing the string would turn He + llo into Hello: a different action with a different probability."]],
-      text: `<p>Even a faithful harness can lose extension inside the <b>chat template</b>: Qwen 3 and 3.5's defaults strip thinking from past assistant turns, so turn 2's rendering no longer starts with turn 1's. RL frameworks ship their own renderers (Tinker's <code>strip_thinking_from_history</code>).</p><p>Token-In, Token-Out: build each turn's prompt by appending tokens, not re-rendering text.</p>`,
+      text: `<p>Even a faithful harness can lose extension inside the <b>chat template</b>: Qwen 3 and 3.5's defaults strip thinking from past assistant turns, so turn 2's rendering no longer starts with turn 1's. RL frameworks ship their own renderers (Tinker's <code>strip_thinking_from_history</code>).</p><p>Token-In, Token-Out: build each turn's prompt by appending tokens, not re-rendering text.</p><figure class="fig" data-fig="flow" data-d="Tokens the model wrote>Kept as token IDs>Appended to the next prompt" data-hi="1"><figcaption>Token in, token out. Text is never converted back and forth, so nothing can change on the way.</figcaption></figure>`,
       key: `Tokenization is one-to-one; de-tokenization is many-to-one. Never round-trip through strings.`,
     },
     {

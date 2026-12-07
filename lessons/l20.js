@@ -8,12 +8,7 @@
   minutes: 40,
   summary: 'Spending test-time compute on agents: repeated sampling and pass@k, ways to raise coverage, the selection gap, verifiers, voting and execution consensus, why imperfect verification caps gains, refinement and its limits, PDR, trajectory summaries with tournament voting, and harness search.',
   notePath: 'Lectures/L20 - Search over Trajectories',
-  noteSections: ['1. Repeated sampling: the simplest search', '2. Coverage and pass@k', '3. Improving coverage',
-    '4. The selection gap: a correct answer may be present but not chosen', '5. Verification signals and reward models',
-    '6. Self-consistency and execution consensus', '6. Self-consistency and execution consensus', '7. Imperfect verification caps the gains',
-    '8. Iterative refinement', '8. Iterative refinement', '9. Combining exploration and refinement: PDR and RSA',
-    '10. Putting it together for agents: summaries and Recursive Tournament Voting', '10. Putting it together for agents: summaries and Recursive Tournament Voting',
-    '11. Harness optimization: searching over the code around the model', '12. Where would you spend more compute?'],
+  noteSections: ["1. Repeated sampling: the simplest search", "1. Repeated sampling: the simplest search", "2. Coverage and pass@k", "3. Improving coverage", "4. The selection gap: a correct answer may be present but not chosen", "5. Verification signals and reward models", "6. Self-consistency and execution consensus", "6. Self-consistency and execution consensus", "7. Imperfect verification caps the gains", "8. Iterative refinement", "8. Iterative refinement", "9. Combining exploration and refinement: PDR and RSA", "10. Putting it together for agents: summaries and Recursive Tournament Voting", "10. Putting it together for agents: summaries and Recursive Tournament Voting", "11. Harness optimization: searching over the code around the model", "12. Where would you spend more compute?"],
   glossary: {
     'Best-of-N': 'Score each candidate with a reward model and return the highest.',
     'Coverage': 'Whether any sampled candidate is correct: the ceiling for every selector.',
@@ -29,14 +24,14 @@
   },
   metrics: [['pass@k', '◎'], ['Selected', '✓'], ['Attempts', '↻'], ['Rounds', '⟳']],
   learn: [
-    ['Repeated sampling and pass@k', 0],
-    ['Five levers for coverage', 2],
-    ['The selection gap', 3],
-    ['Verifiers, voting and execution consensus', 4],
-    ['Why imperfect verifiers cap accuracy at their precision', 7],
-    ['Refinement, its limits, and PDR', 8],
-    ['Summaries + tournament voting for agents', 11],
-    ['Searching over the harness itself', 13],
+    ["Repeated sampling and pass@k", 1],
+    ["Five levers for coverage", 3],
+    ["The selection gap", 4],
+    ["Verifiers, voting and execution consensus", 5],
+    ["Why imperfect verifiers cap accuracy at their precision", 8],
+    ["Refinement, its limits, and PDR", 9],
+    ["Summaries + tournament voting for agents", 12],
+    ["Searching over the harness itself", 14],
   ],
   // From the note's Self-check.
   quiz: [
@@ -87,6 +82,13 @@
   links: [['task', 'agent'], ['agent', 'a0'], ['agent', 'b0'], ['a0', 'verifier'], ['b0', 'verifier'], ['b0', 'summary'], ['summary', 'judge'], ['harness', 'agent']],
   steps: [
     {
+      short: 'Start', tag: 'step', title: 'In plain words: if one try might fail, try several',
+      show: ['task', 'agent', 'a0', 'b0'],
+      flows: [['agent', 'a0', 'req', 'attempt A', "The same agent attempts the same task."], ['agent', 'b0', 'req', 'attempt B', "And again. Because the model picks words with some randomness, the two attempts differ."]],
+      text: `<p>An agent does not give the same answer every time. Its model chooses each word with a little randomness, and one different early choice leads to a different file opened, a different fix tried.</p><p>That randomness can be used. Run the agent several times and you get several different attempts, and the chance that <i>at least one</i> is right is much higher than for a single run.</p><figure class="fig" data-fig="flow" data-d="Run the agent several times>Get different attempts>Choose one to return"><figcaption>The first two boxes are easy. The third is the whole problem.</figcaption></figure><p>This is called spending <b>test-time compute</b>: paying for more runs at the moment of use, with no retraining. The lesson has two halves: how to make sure a correct attempt exists, and how to pick it out.</p>`,
+      key: `More attempts only help if you can tell which one is right.`,
+    },
+    {
       short: 'Sample', tag: 'step', title: 'Repeated sampling: the simplest search',
       show: ['task', 'agent', 'a0', 'b0'],
       callouts: { agent: 'softmax(z / T)' },
@@ -100,14 +102,14 @@
       callouts: { agent: 'p = 25%' },
       flows: [['a0', 'agent', 'res', 'any of k correct?', "pass@k is the probability that at least one of k independent attempts succeeds."]],
       metrics: { 'pass@k': '25 → 76 → 94% (k = 1, 5, 10)', Attempts: 'k' },
-      text: `<span class="formula">pass@k = 1 − (1 − p)<sup>k</sup></span><table><tr><th>k</th><th>p = 25%</th></tr><tr><td>1</td><td>25.0%</td></tr><tr><td>2</td><td>43.8%</td></tr><tr><td>5</td><td>76.3%</td></tr><tr><td>10</td><td>94.4%</td></tr><tr><td>20</td><td>99.7%</td></tr></table>`,
+      text: `<span class="formula">pass@k = 1 − (1 − p)<sup>k</sup></span><table><tr><th>k</th><th>p = 25%</th></tr><tr><td>1</td><td>25.0%</td></tr><tr><td>2</td><td>43.8%</td></tr><tr><td>5</td><td>76.3%</td></tr><tr><td>10</td><td>94.4%</td></tr><tr><td>20</td><td>99.7%</td></tr></table><figure class="fig" data-fig="line" data-d="chance at least one attempt is right:25,43.8,57.8,68.4,76.3,82.2,86.7,90,92.5,94.4" data-x="1 attempt,5,10" data-unit="%" data-max="100"><figcaption>For an agent that succeeds 25% of the time.</figcaption></figure>`,
       key: `Pitfall: tasks aren't independent coin flips. Some have p = 0, so benchmark pass@k rises more slowly and plateaus below 100%.`,
     },
     {
       short: 'Coverage', tag: 'technique', title: 'Make the k samples different',
       callouts: { agent: '"generate 5 jokes + probabilities"' },
       flows: [['agent', 'b0', 'req', 'diverse prompts / modes', "Correlated failures waste the budget, so every lever tries to make samples differ."]],
-      text: `<ol><li><b>More samples</b>: coverage rises roughly log-linearly (Large Language Monkeys).</li><li><b>Higher temperature</b>: Codex best at ~0.2 for pass@1, ~0.8 for pass@100.</li><li><b>Several responses in one pass</b> (Verbalized Sampling): 1.6–2.1× diversity.</li><li><b>Diverse prompts</b> (mode-conditioning): split the budget across solution modes.</li><li><b>Train for diversity</b>: Rewarding the Unlikely, Differential Smoothing (+6.7% AIME24), MaxRL (up to 20× better test-time scaling).</li></ol>`,
+      text: `<figure class="fig" data-fig="flow" data-d="More samples>Higher temperature>Several answers in one reply>Different prompts>Train for variety" data-hi="-1"><figcaption>Five ways to make attempts differ, cheapest first.</figcaption></figure><ol><li><b>More samples</b>: coverage rises roughly log-linearly (Large Language Monkeys).</li><li><b>Higher temperature</b>: Codex best at ~0.2 for pass@1, ~0.8 for pass@100.</li><li><b>Several responses in one pass</b> (Verbalized Sampling): 1.6–2.1× diversity.</li><li><b>Diverse prompts</b> (mode-conditioning): split the budget across solution modes.</li><li><b>Train for diversity</b>: Rewarding the Unlikely, Differential Smoothing (+6.7% AIME24), MaxRL (up to 20× better test-time scaling).</li></ol>`,
       key: `Coverage is the ceiling: no selector can return a correct answer that was never generated.`,
     },
     {
@@ -149,7 +151,7 @@
       callouts: { verifier: 'q = 0.95 · r = 0.10' },
       flows: [['verifier', 'task', 'res', 'limit = precision = 76%', "Stop at the first accepted attempt. With p = 25%, accuracy rises from 25% but flattens at 76%, while oracle coverage reaches 100%."]],
       metrics: { 'pass@k': '99.7% (k = 20)', Selected: '76.0% (k = 20)' },
-      text: `<span class="formula">P<sub>∞</sub> = pq / (pq + (1 − p) r) = 0.2375 / 0.3125 = 0.76</span><table><tr><th>k</th><th>Oracle</th><th>Verifier-selected</th></tr><tr><td>1</td><td>25.0%</td><td>25.0%</td></tr><tr><td>5</td><td>76.3%</td><td>64.6%</td></tr><tr><td>10</td><td>94.4%</td><td>74.3%</td></tr><tr><td>∞</td><td>100%</td><td>76.0%</td></tr></table><p>It's Bayes' rule: prior odds 1/3 × likelihood ratio q/r = 9.5 → posterior 0.76. With q = r, the limit is just p.</p>`,
+      text: `<span class="formula">P<sub>∞</sub> = pq / (pq + (1 − p) r) = 0.2375 / 0.3125 = 0.76</span><table><tr><th>k</th><th>Oracle</th><th>Verifier-selected</th></tr><tr><td>1</td><td>25.0%</td><td>25.0%</td></tr><tr><td>5</td><td>76.3%</td><td>64.6%</td></tr><tr><td>10</td><td>94.4%</td><td>74.3%</td></tr><tr><td>∞</td><td>100%</td><td>76.0%</td></tr></table><p>It's Bayes' rule: prior odds 1/3 × likelihood ratio q/r = 9.5 → posterior 0.76. With q = r, the limit is just p.</p><figure class="fig" data-fig="line" data-d="a perfect picker:25,76.3,94.4,99.7|a real verifier:25,64.6,74.3,76" data-x="1 attempt,5,20" data-unit="%" data-max="100"><figcaption>A verifier that accepts 95% of right answers and 10% of wrong ones. Past about 10 attempts, extra tries stop helping.</figcaption></figure>`,
       key: `Past some k, only a better verifier (higher q/r) or a better generator (higher p) raises the plateau.`,
     },
     {
@@ -166,7 +168,7 @@
       state: { a0: 'warn' },
       callouts: { a0: 'correct → incorrect 39.8%' },
       flows: [['agent', 'a0', 'req', '"review your answer"', "Without oracle labels, asking the model to review pushes it to change answers that were fine."]],
-      text: `<table><tr><th>After self-correction</th><th>GSM8K</th><th>CommonSenseQA</th></tr><tr><td>No change</td><td>74.7%</td><td>42.8%</td></tr><tr><td>Correct ⇒ Incorrect</td><td>8.8%</td><td><b>39.8%</b></td></tr><tr><td>Incorrect ⇒ Correct</td><td>7.6%</td><td>5.8%</td></tr></table>`,
+      text: `<figure class="fig" data-fig="bars" data-d="Right answer changed to wrong:39.8|Wrong answer changed to right:5.8" data-unit="%" data-hi="0"><figcaption>CommonSenseQA, after a model was asked to review its own answers.</figcaption></figure><table><tr><th>After self-correction</th><th>GSM8K</th><th>CommonSenseQA</th></tr><tr><td>No change</td><td>74.7%</td><td>42.8%</td></tr><tr><td>Correct ⇒ Incorrect</td><td>8.8%</td><td><b>39.8%</b></td></tr><tr><td>Incorrect ⇒ Correct</td><td>7.6%</td><td>5.8%</td></tr></table>`,
       key: `Many early self-correction gains stopped refining once the answer was right, secretly using the oracle. Refinement is only as good as its feedback.`,
     },
     {
@@ -174,7 +176,7 @@
       state: {},
       callouts: { b0: 'bounded workspace' },
       flows: [['a0', 'b0', 'hs', 'share across attempts', "Each next-round attempt conditions on a bounded summary of all drafts: what was tried, what agrees, what conflicts."]],
-      text: `<ol><li><b>Parallel</b>: several diverse drafts.</li><li><b>Distil</b>: compress them into a fixed-size textual workspace.</li><li><b>Refine</b>: each next attempt conditions on it.</li></ol><p>Context per call is controlled by the parallelism, not by total tokens generated. <b>RSA</b> keeps a population and aggregates small subsets into improved solutions, borrowing from evolutionary search.</p>`,
+      text: `<ol><li><b>Parallel</b>: several diverse drafts.</li><li><b>Distil</b>: compress them into a fixed-size textual workspace.</li><li><b>Refine</b>: each next attempt conditions on it.</li></ol><p>Context per call is controlled by the parallelism, not by total tokens generated. <b>RSA</b> keeps a population and aggregates small subsets into improved solutions, borrowing from evolutionary search.</p><figure class="fig" data-fig="flow" data-d="Parallel;several different drafts>Distil;squeeze them into short notes>Refine;write again using the notes" data-hi="-1" data-loop="another round"></figure>`,
       key: `Similarity to other candidates becomes a feedback signal without a verifier: self-consistency turned into a refinement input.`,
     },
     {
@@ -190,7 +192,7 @@
       callouts: { judge: 'Select-K: +8.2' },
       flows: [['judge', 'agent', 'hs', 'condition on K selected summaries', "Later rollouts condition on summaries chosen by RTV, and RTV makes the final choice too."]],
       metrics: { Selected: 'Claude-4.5: 69.87 → 78.06' },
-      text: `<table><tr><th>Iteration 1 (100 SWE-bench tasks)</th><th>Claude-4.5-Sonnet</th><th>Gemini-3.1-Pro</th></tr><tr><td>Single prior summary</td><td>70.87</td><td>73.75</td></tr><tr><td>K random summaries</td><td>75.06</td><td>76.94</td></tr><tr><td><b>K RTV-selected</b></td><td><b>78.06</b></td><td><b>79.25</b></td></tr></table><p>Iteration 0 is 69.87 and 72.69 for all columns.</p>`,
+      text: `<figure class="fig" data-fig="bars" data-d="Summaries chosen by tournament:78.06|Random summaries:75.06|One earlier summary:70.87|Starting point:69.87" data-unit="%" data-hi="0" data-max="100"><figcaption>Claude-4.5-Sonnet on 100 SWE-bench tasks.</figcaption></figure><table><tr><th>Iteration 1 (100 SWE-bench tasks)</th><th>Claude-4.5-Sonnet</th><th>Gemini-3.1-Pro</th></tr><tr><td>Single prior summary</td><td>70.87</td><td>73.75</td></tr><tr><td>K random summaries</td><td>75.06</td><td>76.94</td></tr><tr><td><b>K RTV-selected</b></td><td><b>78.06</b></td><td><b>79.25</b></td></tr></table><p>Iteration 0 is 69.87 and 72.69 for all columns.</p>`,
       key: `Multiple prior attempts help, and well-chosen ones help most.`,
     },
     {
@@ -198,7 +200,7 @@
       show: ['harness'],
       callouts: { harness: 'everything except call_llm' },
       flows: [['harness', 'agent', 'req', 'proposed harness code', "Meta-Harness: a coding agent reads a filesystem of all past candidates, traces and scores, and proposes new harness code."], ['agent', 'harness', 'res', 'store all logs', "Giving the proposer everything, not just scores, lets it grep why earlier candidates failed."]],
-      text: `<p>Meta-Harness: +7.7 points over a state-of-the-art context-management system on text classification with 4× fewer context tokens.</p><table><tr><th>Method</th><th>SearchQA</th><th>Math</th><th>Chess</th></tr><tr><td>Meta-Harness</td><td>38.3</td><td>0.4</td><td>19.8</td></tr><tr><td>Rejection SFT</td><td>38.3</td><td>15.4</td><td>22.2</td></tr><tr><td><b>WHALE</b></td><td><b>48.3</b></td><td><b>24.8</b></td><td><b>29.8</b></td></tr></table>`,
+      text: `<p>Meta-Harness: +7.7 points over a state-of-the-art context-management system on text classification with 4× fewer context tokens.</p><table><tr><th>Method</th><th>SearchQA</th><th>Math</th><th>Chess</th></tr><tr><td>Meta-Harness</td><td>38.3</td><td>0.4</td><td>19.8</td></tr><tr><td>Rejection SFT</td><td>38.3</td><td>15.4</td><td>22.2</td></tr><tr><td><b>WHALE</b></td><td><b>48.3</b></td><td><b>24.8</b></td><td><b>29.8</b></td></tr></table><figure class="fig" data-fig="bars" data-d="WHALE, weights and harness together:24.8|Training the weights:15.4|Searching the harness only:0.4" data-unit="%" data-hi="0"><figcaption>Math score for a small model. A better harness cannot help until the model itself can do some of the task.</figcaption></figure>`,
       key: `Math under harness search alone is 0.4%: a small model can't do it whatever the scaffold, but the harness adds value once weights improve.`,
     },
     {

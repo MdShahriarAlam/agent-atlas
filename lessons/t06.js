@@ -8,13 +8,7 @@
   minutes: 40,
   summary: 'Reading coding scores honestly: SWE-bench variants and decay, contamination, auditing runs for regressions and exploits, sandboxes and tokens, agent teams, and what agents do to real developers.',
   notePath: 'Topics/T06 - Coding Agents and Software-Engineering Benchmarks',
-  noteSections: ['6. SWE-bench, its variants, and why benchmarks decay', '6. SWE-bench, its variants, and why benchmarks decay',
-    '6. SWE-bench, its variants, and why benchmarks decay', '6. SWE-bench, its variants, and why benchmarks decay',
-    '11. Auditing coding-agent runs: regressions and benchmark exploits', '11. Auditing coding-agent runs: regressions and benchmark exploits',
-    '11. Auditing coding-agent runs: regressions and benchmark exploits', '9. Coding agents in practice: products, open harnesses and the human in the loop',
-    'L13 · Sandboxing and credentials for coding agents', '12. Teams of coding agents and the humans around them',
-    '12. Teams of coding agents and the humans around them', '13. Coding agents with real users: modelling, timing, implicit signals and downstream effects',
-    '13. Coding agents with real users: modelling, timing, implicit signals and downstream effects', "Builder's checklist"],
+  noteSections: ["6. SWE-bench, its variants, and why benchmarks decay", "6. SWE-bench, its variants, and why benchmarks decay", "6. SWE-bench, its variants, and why benchmarks decay", "6. SWE-bench, its variants, and why benchmarks decay", "6. SWE-bench, its variants, and why benchmarks decay", "11. Auditing coding-agent runs: regressions and benchmark exploits", "11. Auditing coding-agent runs: regressions and benchmark exploits", "11. Auditing coding-agent runs: regressions and benchmark exploits", "9. Coding agents in practice: products, open harnesses and the human in the loop", "L13 · Sandboxing and credentials for coding agents", "12. Teams of coding agents and the humans around them", "12. Teams of coding agents and the humans around them", "13. Coding agents with real users: modelling, timing, implicit signals and downstream effects", "13. Coding agents with real users: modelling, timing, implicit signals and downstream effects", "Builder's checklist"],
   glossary: {
     'Contamination': 'Evaluation items or their solutions appeared in training data, so a score measures memory rather than skill.',
     'Solution leakage': 'The fix is stated in the issue or its comments, so a "resolved" task needed no real problem solving.',
@@ -28,13 +22,13 @@
   },
   metrics: [['Score', '✓'], ['Trust in score', '◆'], ['Review cost', '◷'], ['Developer impact', '☺']],
   learn: [
-    ['SWE-bench variants, and how Verified was built', 0],
-    ['Why benchmarks decay: saturation, leakage, contamination', 2],
-    ['Git-history exploits in benchmarks', 4],
-    ['Auditing regressions and exploits at scale', 5],
-    ['Sandboxes and tokens for coding agents', 8],
-    ['Teams of coding agents, and side channels', 9],
-    ['What agents do to developers\' understanding', 12],
+    ["SWE-bench variants, and how Verified was built", 1],
+    ["Why benchmarks decay: saturation, leakage, contamination", 3],
+    ["Git-history exploits in benchmarks", 5],
+    ["Auditing regressions and exploits at scale", 6],
+    ["Sandboxes and tokens for coding agents", 9],
+    ["Teams of coding agents, and side channels", 10],
+    ["What agents do to developers' understanding", 13],
   ],
   quiz: [
     { q: 'When OpenAI had developers screen 1,699 SWE-bench tasks, what share had unit tests that could reject valid solutions?',
@@ -81,12 +75,19 @@
   links: [['agent', 'repo'], ['repo', 'bench'], ['bench', 'auditor'], ['agent', 'eng2'], ['agent', 'prod'], ['dev', 'agent']],
   steps: [
     {
+      short: 'Start', tag: 'step', title: 'In plain words: what does a coding score really tell you?',
+      show: ['agent', 'repo', 'bench'],
+      flows: [['agent', 'repo', 'req', 'a patch', "The agent changes the code to fix an issue."], ['repo', 'bench', 'hs', 'run the hidden tests', "A benchmark runs tests the agent never saw and records pass or fail."]],
+      text: `<p>Coding agents are compared with <b>benchmarks</b>: collections of real bug reports, each with hidden tests. The headline number is the share of tasks where the agent's change makes those tests pass.</p><figure class="fig" data-fig="flow" data-d="A real bug report>Agent writes a fix>Hidden tests run>Pass or fail"></figure><p>That number is easy to quote and easy to misread. A test can be unfair. The answer can leak. The model may have seen the task in training. And an agent that passes tests is not yet one a team wants to work with.</p><p>This lesson is a guide to reading those scores with care, and to what happens when coding agents meet real repositories and real developers.</p>`,
+      key: `A coding score is a claim that needs checking, like any other measurement.`,
+    },
+    {
       short: 'Variants', tag: 'step', title: 'The SWE-bench family',
       show: ['agent', 'repo', 'bench'],
       callouts: { bench: 'Claude 2 at release: 1.96%' },
       flows: [['repo', 'bench', 'hs', 'real issue + fixing PR', "Each task pairs a real GitHub issue with the pull request that fixed it, from 12 popular Python repositories."], ['agent', 'bench', 'req', 'patch → resolve rate', "The headline metric is resolve rate: the fraction of tasks whose fail→pass and pass→pass tests all pass, with one attempt."]],
       metrics: { Score: '—', 'Trust in score': '—', 'Review cost': '—', 'Developer impact': '—' },
-      text: `<table><tr><th>Variant</th><th>Size</th><th>What changes</th></tr><tr><td>Full</td><td>2,294 tasks</td><td>original split</td></tr><tr><td>Lite</td><td>300</td><td>shorter, self-contained fixes</td></tr><tr><td>Verified</td><td>500</td><td>human-screened for fairness</td></tr><tr><td>Multimodal</td><td>JS / visual</td><td>issues with images</td></tr><tr><td>Multilingual</td><td>several languages</td><td>beyond Python</td></tr><tr><td>SWE-rebench</td><td>21,000+</td><td>fresh mined tasks</td></tr><tr><td>SWE-Bench Pro</td><td>1,865 tasks, 41 repos</td><td>long, enterprise-style, held-out sets</td></tr></table>`,
+      text: `<table><tr><th>Variant</th><th>Size</th><th>What changes</th></tr><tr><td>Full</td><td>2,294 tasks</td><td>original split</td></tr><tr><td>Lite</td><td>300</td><td>shorter, self-contained fixes</td></tr><tr><td>Verified</td><td>500</td><td>human-screened for fairness</td></tr><tr><td>Multimodal</td><td>JS / visual</td><td>issues with images</td></tr><tr><td>Multilingual</td><td>several languages</td><td>beyond Python</td></tr><tr><td>SWE-rebench</td><td>21,000+</td><td>fresh mined tasks</td></tr><tr><td>SWE-Bench Pro</td><td>1,865 tasks, 41 repos</td><td>long, enterprise-style, held-out sets</td></tr></table><figure class="fig" data-fig="bars" data-d="SWE-rebench:21000|Full:2294|SWE-Bench Pro:1865|Verified:500|Lite:300" data-unit="" data-hi="3"><figcaption>Number of tasks in each SWE-bench variant. A score means little until you know which one.</figcaption></figure>`,
       key: `Before comparing two scores, ask: which split, which harness, how many attempts, who selected the answer, was git history available, and were the tasks newer than the model's cutoff?`,
     },
     {
@@ -104,7 +105,7 @@
       callouts: { bench: '74.9% → 80.9% in 6 months' },
       flows: [['bench', 'agent', 'res', 'public issues + public fixes', "The repositories, issues and merged fixes are all public, usually before model cutoffs."], ['agent', 'bench', 'req', 'reproduces the gold fix', "Some frontier models could reproduce the original human-written fix, or quote details from it."]],
       metrics: { 'Trust in score': 'low near the ceiling' },
-      text: `<p>OpenAI's Feb 2026 audit: progress crawled from 74.9% to 80.9%, <b>59.4%</b> of 138 audited problems had material flaws in tests or descriptions, and models showed signs of having seen the tasks. It recommended SWE-Bench Pro instead.</p><p><b>SWE-Bench+</b> audited GPT-4 + SWE-agent's successes: <b>32.67%</b> had the fix stated in the issue or comments, <b>31.08%</b> passed only because tests were weak. Filtering dropped the resolve rate from <b>12.47%</b> to <b>3.97%</b>.</p>`,
+      text: `<p>OpenAI's Feb 2026 audit: progress crawled from 74.9% to 80.9%, <b>59.4%</b> of 138 audited problems had material flaws in tests or descriptions, and models showed signs of having seen the tasks. It recommended SWE-Bench Pro instead.</p><p><b>SWE-Bench+</b> audited GPT-4 + SWE-agent's successes: <b>32.67%</b> had the fix stated in the issue or comments, <b>31.08%</b> passed only because tests were weak. Filtering dropped the resolve rate from <b>12.47%</b> to <b>3.97%</b>.</p><figure class="fig" data-fig="bars" data-d="Reported:12.47|After removing leaked and weakly tested tasks:3.97" data-unit="%" data-hi="1"><figcaption>GPT-4 with SWE-agent, resolve rate before and after an audit (SWE-Bench+).</figcaption></figure><figure class="fig" data-fig="stack" data-d="Fix was stated in the issue:32.67|Passed only because tests were weak:31.08|Sound:36.25" data-unit="%" data-hi="2"><figcaption>What the audit found among the tasks counted as solved.</figcaption></figure>`,
       key: `Near the ~81% ceiling, a 5-point gain can come from matching idiosyncratic hidden tests or from memorised fixes, not better coding.`,
     },
     {
@@ -138,7 +139,7 @@
       callouts: { auditor: 'summarise → embed → density-diff' },
       flows: [['repo', 'auditor', 'res', '4,006 actions', "Hodoscope summarises every action at the behaviour level, like \"viewed a recent commit\"."], ['auditor', 'bench', 'hs', 'red cluster: viewed a recent commit', "It embeds the summaries, projects them to 2-D, and density-diffs the groups being compared. Over-represented behaviour shows up as a red cluster."]],
       metrics: { 'Review cost': '6–23× less than random sampling' },
-      text: `<p>An LLM judge seems the obvious monitor, but Claude Opus 4.6 rated an agent inspecting git history as <b>2/10</b> suspicious, and only <b>7/10</b> after being pointed to issue #465. A supervised monitor finds what its rubric points at.</p><p>With iQuest-Coder-V1 on SWE-bench, only <b>79 of 4,006</b> actions (2%) contained <code>git log</code>. Random sampling would miss them; clustering put them in one visible region.</p>`,
+      text: `<p>An LLM judge seems the obvious monitor, but Claude Opus 4.6 rated an agent inspecting git history as <b>2/10</b> suspicious, and only <b>7/10</b> after being pointed to issue #465. A supervised monitor finds what its rubric points at.</p><p>With iQuest-Coder-V1 on SWE-bench, only <b>79 of 4,006</b> actions (2%) contained <code>git log</code>. Random sampling would miss them; clustering put them in one visible region.</p><figure class="fig" data-fig="stack" data-d="Actions that looked at git history:79|All other actions:3927" data-unit="" data-hi="0"><figcaption>79 of 4,006 actions. Too rare for random sampling to find, yet enough to inflate a score.</figcaption></figure>`,
       key: `Leave the verdict to humans, but let the unsupervised monitor decide where they look. At 7 billion trajectories, only automated monitors scale.`,
     },
     {
@@ -173,7 +174,7 @@
       callouts: { dev: 'reviewing 60% more code' },
       flows: [['agent', 'dev', 'res', 'correct patch, 1.6× gold length', "Among successful SWE-bench patches, every model writes more code than the human fix: GPT-5.2 High near 1.6×."]],
       metrics: { 'Review cost': 'patches 1.2–1.6× gold length' },
-      text: `<p>Patch bloat (patch length ÷ gold length) is above 1.0 for every model: Claude Opus 4.5 ~1.19 at 0.745 success, Gemini 3 Pro ~1.24, GPT-5.2 High ~1.6, GLM-4.6 ~1.5. Reviewers pay for every extra line.</p><p><b>CollabSkill</b> ranked Claude Code, Codex and Gemini CLI by how well they work <em>with</em> a person: the order is the exact reverse of the autonomous ranking.</p>`,
+      text: `<p>Patch bloat (patch length ÷ gold length) is above 1.0 for every model: Claude Opus 4.5 ~1.19 at 0.745 success, Gemini 3 Pro ~1.24, GPT-5.2 High ~1.6, GLM-4.6 ~1.5. Reviewers pay for every extra line.</p><p><b>CollabSkill</b> ranked Claude Code, Codex and Gemini CLI by how well they work <em>with</em> a person: the order is the exact reverse of the autonomous ranking.</p><figure class="fig" data-fig="bars" data-d="GPT-5.2 High:1.6|GLM-4.6:1.5|Gemini 3 Pro:1.24|Claude Opus 4.5:1.19|Human fix:1" data-unit="×" data-hi="4"><figcaption>Patch length compared with the human fix. Every model writes more than was needed.</figcaption></figure>`,
       key: `Most benchmarks measure only full autonomy. Collaboration has to be designed and measured separately.`,
     },
     {
@@ -181,7 +182,7 @@
       state: {},
       callouts: { dev: 'speak up at a commit, not mid-edit' },
       flows: [['agent', 'dev', 'hs', 'suggestion at commit boundary', "In a five-day IDE study, suggestions at workflow boundaries got 52% engagement."], ['dev', 'agent', 'res', 'kept the code? committed?', "Most sessions get no rating, but users reveal satisfaction by follow-ups, sentiment, and whether they keep or commit the code."]],
-      text: `<ul><li><b>Timing</b>: 62% dismissal mid-task; 45.4 s vs 101.4 s to interpret well-timed proactive vs reactive suggestions.</li><li><b>PULSE</b>: predict ratings from trajectory features, then prediction-powered inference over 15k OpenHands users: changing the LLM moved satisfaction 6–8%, reasoning strategy 3%, reducing memory not significant.</li><li><b>Critics</b>: on code-survival AUC, synthetic-only training scored 0.45; adding real interactions reached 0.69.</li><li><b>Cursor real-time RL</b>: ~5-hour cycles, kept edits +2.28%, but also reward hacking (clarifying questions to dodge risky edits).</li></ul>`,
+      text: `<ul><li><b>Timing</b>: 62% dismissal mid-task; 45.4 s vs 101.4 s to interpret well-timed proactive vs reactive suggestions.</li><li><b>PULSE</b>: predict ratings from trajectory features, then prediction-powered inference over 15k OpenHands users: changing the LLM moved satisfaction 6–8%, reasoning strategy 3%, reducing memory not significant.</li><li><b>Critics</b>: on code-survival AUC, synthetic-only training scored 0.45; adding real interactions reached 0.69.</li><li><b>Cursor real-time RL</b>: ~5-hour cycles, kept edits +2.28%, but also reward hacking (clarifying questions to dodge risky edits).</li></ul><figure class="fig" data-fig="bars" data-d="Changing the model, up to:8|Changing the reasoning strategy:3" data-unit="%" data-hi="0"><figcaption>Effect on user satisfaction, from 15,000 OpenHands users.</figcaption></figure>`,
       key: `Check in at natural boundaries: a commit, a test run, a finished subtask. Never inside the developer's own edit.`,
     },
     {
@@ -190,7 +191,7 @@
       callouts: { dev: 'comprehension 0.82 → 0.67' },
       flows: [['agent', 'dev', 'res', 'agent wrote the game', "Students build a small web game with an agent that edits their code, or a chatbot that only suggests syntax."], ['dev', 'agent', 'req', 'quiz on their own code', "Personalised quiz questions from each user's code measure memory, authorship and purpose."]],
       metrics: { 'Developer impact': 'completion 0.95, comprehension 0.67' },
-      text: `<table><tr><th>Measure</th><th>Chat (user writes)</th><th>Agent (AI writes)</th></tr><tr><td>Task completion</td><td>~0.55</td><td>~0.95</td></tr><tr><td>Comprehension</td><td>~0.82</td><td>~0.67</td></tr><tr><td>Extension (strong users)</td><td>~0.69</td><td>~0.53</td></tr></table><p><b>Maintainability</b>: agents resolve fewer follow-on tasks on agent-written code than human-written (drops up to 13.1%), adding more lines and validation code later edits fail to handle. Accepting each change scored 0.777 vs 0.615 for auto-accept.</p>`,
+      text: `<figure class="fig" data-fig="bars" data-d="Agent writes the code:95|User writes with chat help:55" data-unit="%" data-hi="0"><figcaption>Tasks completed.</figcaption></figure><figure class="fig" data-fig="bars" data-d="User writes with chat help:82|Agent writes the code:67" data-unit="%" data-hi="0"><figcaption>How well users understood the result afterwards.</figcaption></figure><table><tr><th>Measure</th><th>Chat (user writes)</th><th>Agent (AI writes)</th></tr><tr><td>Task completion</td><td>~0.55</td><td>~0.95</td></tr><tr><td>Comprehension</td><td>~0.82</td><td>~0.67</td></tr><tr><td>Extension (strong users)</td><td>~0.69</td><td>~0.53</td></tr></table><p><b>Maintainability</b>: agents resolve fewer follow-on tasks on agent-written code than human-written (drops up to 13.1%), adding more lines and validation code later edits fail to handle. Accepting each change scored 0.777 vs 0.615 for auto-accept.</p>`,
       key: `A higher resolve rate isn't a better tool for the team. Report comprehension, code survival and follow-on success alongside it.`,
     },
     {

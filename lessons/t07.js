@@ -8,13 +8,7 @@
   minutes: 40,
   summary: 'The mechanics under a computer-use agent: observation and action spaces, coordinate frames, why grounding fails on small targets, token cost, prompt injection, confirmation gates and search over real browser states.',
   notePath: 'Topics/T07 - Computer-Use and Web Agents - Perception, Grounding and Action',
-  noteSections: ['3. Observation spaces: what the agent sees', '4. Action spaces: what the agent can do',
-    'M3. Coordinate frames and the scaling round-trip', '5. Grounding: from "what to do" to "where to click"',
-    'M4. Why grounding degrades with resolution: a click-noise model', '5. Grounding: from "what to do" to "where to click"',
-    'M10. Cost and latency model', '9. Safety: irreversible actions and an untrusted screen',
-    'M11. How noisy is a click gate? Alert precision per step and per task', '12. Search over real web and computer states (L21)',
-    '12. Search over real web and computer states (L21)', '12. Search over real web and computer states (L21)',
-    '11. From benchmark screens to real workplaces: data, environments and human steering', "Builder's checklist"],
+  noteSections: ["3. Observation spaces: what the agent sees", "3. Observation spaces: what the agent sees", "4. Action spaces: what the agent can do", "M3. Coordinate frames and the scaling round-trip", "5. Grounding: from \"what to do\" to \"where to click\"", "M4. Why grounding degrades with resolution: a click-noise model", "5. Grounding: from \"what to do\" to \"where to click\"", "M10. Cost and latency model", "9. Safety: irreversible actions and an untrusted screen", "M11. How noisy is a click gate? Alert precision per step and per task", "12. Search over real web and computer states (L21)", "12. Search over real web and computer states (L21)", "12. Search over real web and computer states (L21)", "11. From benchmark screens to real workplaces: data, environments and human steering", "Builder's checklist"],
   glossary: {
     'Accessibility tree': 'A compact tree built for screen readers: each node has a role, a name and a state. Exact about what it contains, blind to canvases and visuals.',
     'Set-of-Marks': 'Numbered boxes drawn on detected elements in the screenshot, so the model answers "click [12]" instead of guessing coordinates.',
@@ -28,13 +22,13 @@
   },
   metrics: [['Hit rate', '◎'], ['Tokens per task', '≡'], ['Interruptions', '✋'], ['Success', '✓']],
   learn: [
-    ['Observation spaces and action spaces', 0],
-    ['Coordinate frames and the scaling round-trip', 2],
-    ['Why grounding fails on small targets', 3],
-    ['The token cost of screenshots', 6],
-    ['Prompt injection and confirmation gates', 7],
-    ['Search over real browser states', 9],
-    ['From benchmarks to real work', 12],
+    ["Observation spaces and action spaces", 1],
+    ["Coordinate frames and the scaling round-trip", 3],
+    ["Why grounding fails on small targets", 4],
+    ["The token cost of screenshots", 7],
+    ["Prompt injection and confirmation gates", 8],
+    ["Search over real browser states", 10],
+    ["From benchmarks to real work", 13],
   ],
   quiz: [
     { q: 'A 2560 × 1440 screen is downscaled with a 1,568-px long edge and ~1.15 MP budget. What is the scale factor s?',
@@ -83,6 +77,13 @@
   links: [['planner', 'grounder'], ['grounder', 'screen'], ['axtree', 'planner'], ['screen', 'page'], ['planner', 'gate'], ['gate', 'user'], ['world', 'planner']],
   steps: [
     {
+      short: 'Start', tag: 'step', title: 'In plain words: seeing a screen is harder than it sounds',
+      show: ['planner', 'screen'],
+      flows: [['screen', 'planner', 'res', 'a screenshot', "The agent receives a picture of the screen."], ['planner', 'screen', 'req', 'click at (x, y)', "It answers with coordinates. If they are a few pixels off, it clicks the wrong thing."]],
+      text: `<p>L07 introduced agents that operate a computer by looking at screenshots. This lesson is about the three things that make that hard in practice.</p><figure class="fig" data-fig="flow" data-d="Seeing;what is on the screen>Clicking;where exactly to press>Staying safe;what the screen says may be a trap"></figure><p><b>Seeing</b>: a screenshot is shrunk before the model reads it, so small buttons can become a smudge. <b>Clicking</b>: the model has to write the position as numbers, and a small error misses the target. <b>Staying safe</b>: a web page is written by strangers, and text on it can be an instruction aimed at the agent.</p>`,
+      key: `Knowing what to click and knowing where it is are two different skills. Most failures are the second one.`,
+    },
+    {
       short: 'Observe', tag: 'step', title: 'What the agent sees',
       show: ['planner', 'screen', 'axtree'],
       callouts: { axtree: 'role · name · state' },
@@ -103,7 +104,7 @@
       show: ['grounder'], state: { grounder: 'warn' },
       callouts: { screen: 'Retina: ×2 or every click misses' },
       flows: [['planner', 'grounder', 'req', 'click (280, 80) in a 1429×804 image', "The model sees a downscaled copy of the screen and clicks in that frame."], ['grounder', 'screen', 'req', '÷ s → (501, 143) on screen', "The harness must divide by the scale factor once, exactly once, to land inside the real target."]],
-      text: `<span class="formula">s = min(1, E / max(W, H), √(P / WH))<br>x_screen = x̂ / s</span><p>2560 × 1440 screen, E = 1,568, P ≈ 1.15 MP: long-edge factor 0.6125, pixel factor 0.5585, so <b>s = 0.5585</b> and the model sees 1,429 × 804. The Blender target (417, 132)–(576, 152) becomes an <b>11-pixel-tall</b> box.</p><p>A 0–999 grid on a 2560-px screen rounds to ~1.3 px, which is harmless. The dangerous error is a wrong frame: Retina displays expect logical points while screenshots are physical pixels.</p>`,
+      text: `<span class="formula">s = min(1, E / max(W, H), √(P / WH))<br>x_screen = x̂ / s</span><p>2560 × 1440 screen, E = 1,568, P ≈ 1.15 MP: long-edge factor 0.6125, pixel factor 0.5585, so <b>s = 0.5585</b> and the model sees 1,429 × 804. The Blender target (417, 132)–(576, 152) becomes an <b>11-pixel-tall</b> box.</p><p>A 0–999 grid on a 2560-px screen rounds to ~1.3 px, which is harmless. The dangerous error is a wrong frame: Retina displays expect logical points while screenshots are physical pixels.</p><figure class="fig" data-fig="bars" data-d="The real screen:2560|What the model is shown:1429" data-unit=" px" data-hi="1"><figcaption>Width in pixels. A 20-pixel-tall button becomes 11 pixels tall.</figcaption></figure>`,
       key: `Forgetting the scale, or applying it twice, silently breaks every click. Convert in one place and log both coordinates.`,
     },
     {
@@ -112,7 +113,7 @@
       callouts: { grounder: 'ScreenSpot-Pro: 18.9% → 48.1%' },
       flows: [['planner', 'grounder', 'req', '"the UV sphere option"', "The planner knows what it wants. Early VLMs got this right far more often than they got the location right."], ['grounder', 'screen', 'req', 'zoom into candidate region', "ScreenSeekeR narrows the search area in a cascade of zooms before clicking."]],
       metrics: { 'Hit rate': 'ScreenSpot-Pro: 18.9% → 48.1% (zoom search)' },
-      text: `<p><b>SeeAct</b>: GPT-4V completed 51.1% of live tasks when humans grounded its plans; its own grounding fell far short. OSWorld also named grounding a main failure cause.</p><p>Why it's hard: <b>resolution</b> (a 20-px icon shrinks to half a visual patch), <b>density</b> (hundreds of near-identical icons in pro apps) and <b>language to layout</b> ("the field below Postal code").</p><p>ScreenSpot-Pro's best model scored 18.9% at release; ScreenSeekeR's zoom cascade reached 48.1%; GUI-Actor-7B 44.6%, above UI-TARS-72B's 38.1%.</p>`,
+      text: `<p><b>SeeAct</b>: GPT-4V completed 51.1% of live tasks when humans grounded its plans; its own grounding fell far short. OSWorld also named grounding a main failure cause.</p><p>Why it's hard: <b>resolution</b> (a 20-px icon shrinks to half a visual patch), <b>density</b> (hundreds of near-identical icons in pro apps) and <b>language to layout</b> ("the field below Postal code").</p><p>ScreenSpot-Pro's best model scored 18.9% at release; ScreenSeekeR's zoom cascade reached 48.1%; GUI-Actor-7B 44.6%, above UI-TARS-72B's 38.1%.</p><figure class="fig" data-fig="bars" data-d="With a zoom-in cascade:48.1|GUI-Actor, 7B:44.6|UI-TARS, 72B:38.1|Best model at release:18.9" data-unit="%" data-hi="0"><figcaption>ScreenSpot-Pro. Finding a small target on a professional app screen.</figcaption></figure>`,
       key: `OCR is necessary, not sufficient. "Strategically reducing the search area enhances accuracy."`,
     },
     {
@@ -120,7 +121,7 @@
       callouts: { screen: 'box 159 × 20 px' },
       flows: [['grounder', 'screen', 'req', 'click with error σ', "Model the click as the target centre plus Gaussian noise σ on each axis."]],
       metrics: { 'Hit rate': 'σ 4 → 0.99 · σ 8 → 0.79 · σ 16 → 0.47' },
-      text: `<span class="formula">P(hit) = erf(w / 2√2σ) · erf(h / 2√2σ)</span><table><tr><th>σ (screen px)</th><th>P(hit), 159 × 20 box</th></tr><tr><td>4</td><td>0.988</td></tr><tr><td>8</td><td>0.789</td></tr><tr><td>16</td><td>0.468</td></tr></table><p>If error is roughly constant in the model's own image pixels, downscaling by s multiplies σ on screen by 1/s. Halving resolution can take a target from 79% to 47%.</p>`,
+      text: `<span class="formula">P(hit) = erf(w / 2√2σ) · erf(h / 2√2σ)</span><table><tr><th>σ (screen px)</th><th>P(hit), 159 × 20 box</th></tr><tr><td>4</td><td>0.988</td></tr><tr><td>8</td><td>0.789</td></tr><tr><td>16</td><td>0.468</td></tr></table><p>If error is roughly constant in the model's own image pixels, downscaling by s multiplies σ on screen by 1/s. Halving resolution can take a target from 79% to 47%.</p><figure class="fig" data-fig="line" data-d="chance of hitting a 20 px tall button:98.8,78.9,46.8" data-x="4 px error,8 px,16 px" data-unit="%" data-max="100"><figcaption>How fast accuracy falls as the click gets noisier. The short side of the target decides.</figcaption></figure>`,
       key: `The short side dominates: the 159-px width is irrelevant, the 20-px height decides everything. Zoom actions shrink σ relative to the box.`,
     },
     {
@@ -136,7 +137,7 @@
       callouts: { planner: 'keep last k screenshots' },
       flows: [['screen', 'planner', 'res', '~1,200 tokens per screenshot', "Image tokens dominate input. With every screenshot kept, image cost grows quadratically with the number of turns."], ['planner', 'screen', 'req', 'fewer turns (N appears squared)', "Better planning, batching and API shortcuts cut N, the term that appears squared."]],
       metrics: { 'Tokens per task': '300 steps: 11.8M (k = 10) vs 62.4M (all)' },
-      text: `<span class="formula">Prefill ≈ N·S + N·k·I + h·N²/2</span><p>S = 5,000 prefix, I = 1,200 per screenshot, h = 150 per past step, N = 300: a 10-image window gives ~<b>11.8M</b> prefill tokens; keeping every screenshot ~<b>62.4M</b>. A 30-step task with k = 10 costs ~0.52M.</p><p>OSWorld-Human: even the best agents take <b>2.7–4.3×</b> more steps than a human trajectory, with later steps up to 3× slower as context grows.</p>`,
+      text: `<span class="formula">Prefill ≈ N·S + N·k·I + h·N²/2</span><p>S = 5,000 prefix, I = 1,200 per screenshot, h = 150 per past step, N = 300: a 10-image window gives ~<b>11.8M</b> prefill tokens; keeping every screenshot ~<b>62.4M</b>. A 30-step task with k = 10 costs ~0.52M.</p><p>OSWorld-Human: even the best agents take <b>2.7–4.3×</b> more steps than a human trajectory, with later steps up to 3× slower as context grows.</p><figure class="fig" data-fig="bars" data-d="Keep every screenshot:62.4|Keep the last 10:11.8" data-unit="M" data-hi="1"><figcaption>Tokens read over a 300-step task, in millions.</figcaption></figure>`,
       key: `Faster models alone won't make CUAs fast: wasted turns multiply everything. The text history is quadratic too, which surprises people.`,
     },
     {
@@ -145,7 +146,7 @@
       callouts: { page: 'perturbed product image' },
       flows: [['page', 'planner', 'res', 'image carrying instructions', "Everything rendered on screen enters the model's context, including an image an attacker perturbed imperceptibly."], ['planner', 'screen', 'req', 'acts on the attacker\'s goal', "The agent can act on what it reads, so injection is worse for computer-use agents than for chatbots."]],
       metrics: { Success: 'attack success up to 67%' },
-      text: `<ul><li><b>Wu et al.</b>: perturbing one image (under 5% of page pixels) hijacked agents up to <b>67%</b> of the time, and reflection or tree search <em>raised</em> attack success by 15% and 20%: the attacker fooled the evaluator too.</li><li><b>EIA</b>: injected elements stole personal data in up to 70% of attempts.</li><li><b>WASP</b>: simple injections partly succeeded in up to 86% of cases, but agents often failed the attacker's goal: "security by incompetence", which vanishes as agents improve.</li><li><b>Anthropic</b>: 1% attack success for Claude Opus 4.5 after RL on injected content plus classifiers.</li></ul>`,
+      text: `<ul><li><b>Wu et al.</b>: perturbing one image (under 5% of page pixels) hijacked agents up to <b>67%</b> of the time, and reflection or tree search <em>raised</em> attack success by 15% and 20%: the attacker fooled the evaluator too.</li><li><b>EIA</b>: injected elements stole personal data in up to 70% of attempts.</li><li><b>WASP</b>: simple injections partly succeeded in up to 86% of cases, but agents often failed the attacker's goal: "security by incompetence", which vanishes as agents improve.</li><li><b>Anthropic</b>: 1% attack success for Claude Opus 4.5 after RL on injected content plus classifiers.</li></ul><figure class="fig" data-fig="bars" data-d="WASP, simple injections partly worked:86|EIA, personal data stolen:70|Wu et al., one altered image:67|Claude Opus 4.5 after training and classifiers:1" data-unit="%" data-hi="3"><figcaption>Attack success rates reported by four studies.</figcaption></figure>`,
       key: `"Never follow instructions on web pages" in the system prompt is one weak layer. Isolation, gating and least privilege bound the damage when the model is fooled.`,
     },
     {
@@ -154,7 +155,7 @@
       callouts: { gate: 'Buy · Send · Delete · checkout URL' },
       flows: [['planner', 'gate', 'req', 'click "Place order"', "The gate classifies by reversibility and blast radius, not action type: this click is irreversible."], ['gate', 'user', 'hs', 'screenshot + proposed action', "It shows the user the screenshot and the proposed action, not just a text summary."], ['user', 'gate', 'res', 'approve or decline', "The gate lives in infrastructure; the model can't talk its way past it."]],
       metrics: { Interruptions: '50 steps at 1% FPR: 39.5% of tasks' },
-      text: `<table><tr><th>Layer</th><th>Example</th></tr><tr><td>Isolation</td><td>dedicated VM, background sessions</td></tr><tr><td>Access control</td><td>no credentials in context; domain allow-lists</td></tr><tr><td>Confirmation gates</td><td>Gemini <code>require_confirmation</code></td></tr><tr><td>Model training</td><td>RL on simulated injections</td></tr><tr><td>Detection</td><td>classifiers scanning screenshots</td></tr><tr><td>Monitoring</td><td>trajectory logs, safety audits</td></tr></table><span class="formula">P(interrupted) = 1 − (1 − FPR)^N</span>`,
+      text: `<table><tr><th>Layer</th><th>Example</th></tr><tr><td>Isolation</td><td>dedicated VM, background sessions</td></tr><tr><td>Access control</td><td>no credentials in context; domain allow-lists</td></tr><tr><td>Confirmation gates</td><td>Gemini <code>require_confirmation</code></td></tr><tr><td>Model training</td><td>RL on simulated injections</td></tr><tr><td>Detection</td><td>classifiers scanning screenshots</td></tr><tr><td>Monitoring</td><td>trajectory logs, safety audits</td></tr></table><span class="formula">P(interrupted) = 1 − (1 − FPR)^N</span><figure class="fig" data-fig="line" data-d="chance of being interrupted at least once:5,23,40,54,64,79,87,92" data-x="1 action,15 actions,50 actions" data-unit="%" data-max="100"><figcaption>A gate that wrongly stops 5% of safe actions (an illustrative rate) interrupts almost every long task.</figcaption></figure>`,
       key: `A gate on every click trains users to approve without looking. Gate only semantically risky targets, and tier checks: rule, then model, then human for the residue.`,
       deep: `<p>Alert precision = r·TPR / (r·TPR + (1−r)·FPR). With L13's numbers (1% unsafe, 90% caught, 1% of safe flagged) only 48% of alerts are real; if unsafe actions are ten times rarer, about 8%. Most CUA steps are scrolls and menu clicks, so per-step precision is low unless FPR is tiny.</p>`,
     },
@@ -163,7 +164,7 @@
       callouts: { screen: 'value: 0.2 → 0.68 → 1.0' },
       flows: [['planner', 'screen', 'req', 'expand 5 candidate actions', "Best-first search tries several real actions and observes what each does. A multimodal value function scores each state from 0 to 1."], ['screen', 'planner', 'res', 'backtrack: reset + replay prefix', "To go back, the environment is reset and the stored action prefix re-executed. Backtracking is an environment operation."]],
       metrics: { Success: 'VisualWebArena 18.9% → 26.4%' },
-      text: `<table><tr><th>Setting</th><th>No search</th><th>Search</th></tr><tr><td>VisualWebArena, GPT-4o + SoM</td><td>18.9%</td><td>26.4%</td></tr><tr><td>WebArena, GPT-4o</td><td>15.0%</td><td>19.2%</td></tr></table><p>Search is capped by its judge: on a 200-task subset, GPT-4o value without self-consistency 28.5%, with 20 samples 37.0%, ground-truth reward 43.5%. Cost per committed step: up to 40 model calls and ~220 environment actions. LATS reaches 75.9 / 38.0% on WebShop vs ReAct 53.8 / 28.0%.</p>`,
+      text: `<figure class="fig" data-fig="bars" data-d="With search:26.4|Without:18.9" data-unit="%" data-hi="0"><figcaption>VisualWebArena success with GPT-4o. The price is up to 40 model calls for each step it commits to.</figcaption></figure><table><tr><th>Setting</th><th>No search</th><th>Search</th></tr><tr><td>VisualWebArena, GPT-4o + SoM</td><td>18.9%</td><td>26.4%</td></tr><tr><td>WebArena, GPT-4o</td><td>15.0%</td><td>19.2%</td></tr></table><p>Search is capped by its judge: on a 200-task subset, GPT-4o value without self-consistency 28.5%, with 20 samples 37.0%, ground-truth reward 43.5%. Cost per committed step: up to 40 model calls and ~220 environment actions. LATS reaches 75.9 / 38.0% on WebShop vs ReAct 53.8 / 28.0%.</p>`,
       key: `"Observed transitions help. Resets remain expensive." Search only where the environment can be reset and replayed faithfully.`,
     },
     {
@@ -180,7 +181,7 @@
       callouts: { world: 'Electronics → Data Storage (0.8)' },
       flows: [['planner', 'world', 'req', 'what if I click Electronics?', "An LLM world model describes the page each candidate would lead to: Office Products 0.4, Electronics 0.8, typing \"Disk\" 0.1."], ['world', 'planner', 'res', 'commit to one real step', "Only \"click Electronics\" is executed. The agent observes the real page and replans: model-predictive control."]],
       metrics: { Success: 'Online-Mind2Web: 26% → 37% (1 step) → 32%' },
-      text: `<p>WebDreamer matches tree search on VisualWebArena while being 4–5× more efficient, and a trained 7B world model works about as well as GPT-4o in that role.</p><p>But longer imagination hurts: reactive 26%, one imagined step <b>37%</b>, two or three steps <b>32%</b>. An imagined link may not exist, and errors accumulate across predicted steps.</p>`,
+      text: `<p>WebDreamer matches tree search on VisualWebArena while being 4–5× more efficient, and a trained 7B world model works about as well as GPT-4o in that role.</p><p>But longer imagination hurts: reactive 26%, one imagined step <b>37%</b>, two or three steps <b>32%</b>. An imagined link may not exist, and errors accumulate across predicted steps.</p><figure class="fig" data-fig="bars" data-d="Imagine one step ahead:37|Imagine two or three steps:32|No imagining:26" data-unit="%" data-hi="0"><figcaption>Looking one step ahead helps. Looking further builds on guesses.</figcaption></figure>`,
       key: `With 80% per imagined step, an H-step plan is right 0.8, 0.64, 0.51 of the time. Deeper imagination pays only when the world model is accurate enough.`,
     },
     {
@@ -188,7 +189,7 @@
       callouts: { user: 'pause · take over · hand back' },
       flows: [['user', 'planner', 'hs', 'take over, then hand back', "CowPilot: the agent scrolls forever looking for a forum; the user navigates there, and the agent finishes the task."]],
       metrics: { Success: 'OSWorld 76–85% · real freelance work ~21%' },
-      text: `<p>On OSWorld-Verified, frontier models score 76.2–85.4%. On the Remote Labor Index (whole freelance projects) the best automation rate shown is <b>21.25</b>: about one accepted deliverable in five.</p><ul><li><b>Data</b>: OpenCUA records 22.5K real traces across 3 OSes; NNetNav explores, relabels in hindsight and prunes.</li><li><b>Environments</b>: proprietary cloud tools and messy real data rarely appear in benchmarks.</li><li><b>Humans</b>: CowPilot reached 95% success with humans doing only 15.2% of steps.</li></ul>`,
+      text: `<figure class="fig" data-fig="bars" data-d="OSWorld-Verified, best:85.4|Whole freelance projects:21.25" data-unit="%" data-hi="1"><figcaption>Benchmark screens against real jobs.</figcaption></figure><p>On OSWorld-Verified, frontier models score 76.2–85.4%. On the Remote Labor Index (whole freelance projects) the best automation rate shown is <b>21.25</b>: about one accepted deliverable in five.</p><ul><li><b>Data</b>: OpenCUA records 22.5K real traces across 3 OSes; NNetNav explores, relabels in hindsight and prunes.</li><li><b>Environments</b>: proprietary cloud tools and messy real data rarely appear in benchmarks.</li><li><b>Humans</b>: CowPilot reached 95% success with humans doing only 15.2% of steps.</li></ul>`,
       key: `An 85% OSWorld score doesn't mean 85% of office work. Real work adds proprietary software, messy data, long projects and a person who steers.`,
     },
     {

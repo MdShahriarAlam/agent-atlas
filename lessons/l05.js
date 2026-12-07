@@ -8,12 +8,7 @@
   minutes: 40,
   summary: 'When an explicit plan helps an agent and when it hurts: four pressures (modularity, feedback, long horizon, control), from Least-to-Most and STRIPS to replanning, overthinking and MACU.',
   notePath: 'Lectures/L05 - Planning and Task Decomposition',
-  noteSections: ['1. Why a reactive agent fails on a long task', '1. Why a reactive agent fails on a long task',
-    '2. Plan Mode in coding agents', '4. Decomposition before acting', '5. Plans that act on the world', '5. Plans that act on the world',
-    '6a. Modularity: decompose and specialize', '6b. Feedback: replan when needed', '6b. Feedback: replan when needed',
-    '6c. Long horizon: limit context', '6c. Long horizon: limit context', '6d. Control: separate authority',
-    '6d. Control: separate authority', '7. Multi-agent computer use: putting it all together',
-    '8. Closing: a design checklist and open problems'],
+  noteSections: ["1. Why a reactive agent fails on a long task", "1. Why a reactive agent fails on a long task", "1. Why a reactive agent fails on a long task", "2. Plan Mode in coding agents", "4. Decomposition before acting", "5. Plans that act on the world", "5. Plans that act on the world", "6a. Modularity: decompose and specialize", "6b. Feedback: replan when needed", "6b. Feedback: replan when needed", "6c. Long horizon: limit context", "6c. Long horizon: limit context", "6d. Control: separate authority", "6d. Control: separate authority", "7. Multi-agent computer use: putting it all together", "8. Closing: a design checklist and open problems"],
   // from the note's Key terms table
   glossary: {
     'Adaptive agent': 'An agent that revises its plan during execution when observations or failures reveal new information (e.g. RAO, MACU).',
@@ -34,14 +29,14 @@
   },
   metrics: [['Steps', '↻'], ['Context', '≡'], ['Vendors that fit', '✓'], ['Success', '%']],
   learn: [
-    ['Why a reactive agent fails on long tasks', 0],
-    ['What a plan is, and Plan Mode', 2],
-    ['Decomposition and classical planning', 3],
-    ['Committing up front vs replanning', 5],
-    ['The four pressures: modularity, feedback, horizon, control', 6],
-    ['Overthinking and the execution horizon', 8],
-    ['Plans as security boundaries and global constraints', 11],
-    ['MACU: a manager with parallel workers', 13],
+    ["Why a reactive agent fails on long tasks", 1],
+    ["What a plan is, and Plan Mode", 3],
+    ["Decomposition and classical planning", 4],
+    ["Committing up front vs replanning", 6],
+    ["The four pressures: modularity, feedback, horizon, control", 7],
+    ["Overthinking and the execution horizon", 9],
+    ["Plans as security boundaries and global constraints", 12],
+    ["MACU: a manager with parallel workers", 14],
   ],
   // From the note's Self-check.
   quiz: [
@@ -92,6 +87,13 @@
   links: [['manager', 'vA'], ['manager', 'vB'], ['manager', 'vC'], ['manager', 'vD'], ['manager', 'vE'], ['wiki', 'check'], ['vD', 'check'], ['check', 'portal'], ['user', 'manager']],
   steps: [
     {
+      short: 'Start', tag: 'step', title: 'In plain words: act step by step, or make a plan first?',
+      show: ['manager', 'vA'],
+      flows: [['manager', 'vA', 'req', 'look, then decide the next step', "A basic agent decides one action at a time, looking only at what just happened."]],
+      text: `<p>The simplest agent is <b>reactive</b>: do one thing, look at the result, pick the next thing. It never writes down where it is going.</p><p>A <b>plan</b> is that missing piece written out: the steps or sub-goals for this task and the order they depend on each other.</p><figure class="fig" data-fig="flow" data-d="Reactive;decide each step as it comes>Planned;write the steps, then do them>Adaptive;plan, act, and revise the plan"><figcaption>Three ways to run the same task. None is always best.</figcaption></figure><p>Planning costs time and tokens, and a plan can be wrong. This lesson is about when it earns that cost. The answer comes down to four pressures: the task splits into parts, the world gives feedback, the task is long, or someone must stay in control.</p>`,
+      key: `A plan is a proposal, not a guarantee. It helps only when the task has structure that step-by-step acting handles badly.`,
+    },
+    {
       short: 'Reactive', tag: 'problem', title: 'One long thread for a structured task',
       show: ['manager', 'vA', 'vB', 'vC', 'vD', 'wiki', 'portal'], state: { portal: 'hot' },
       callouts: { manager: 'step 202: submit anyway' },
@@ -113,7 +115,7 @@
       show: ['user'],
       callouts: { user: 'review plan.md' },
       flows: [['manager', 'wiki', 'req', 'read-only investigation', "Plan Mode starts with read-only investigation: nothing changes yet."], ['manager', 'user', 'hs', 'clarifying questions + plan.md', "The agent asks clarifying questions and writes a persistent plan file with to-dos."], ['user', 'manager', 'res', 'reviewed: build', "A person reviews it once, at a cheap point, then the agent executes, possibly with parallel sub-agents."]],
-      text: `<p>Cursor, Claude Code and Codex all ship a Plan Mode: investigate → ask → write a plan → human review → execute. Why does it help? At least five candidate reasons, hard to separate:</p><ul><li><b>More compute</b>: thinking before acting.</li><li><b>Better context</b>: the relevant files are loaded first.</li><li><b>An external artifact</b>: the plan file survives compaction.</li><li><b>Decomposition</b>: to-dos tackled one at a time.</li><li><b>Human approval</b>: wrong assumptions caught before code changes.</li></ul>`,
+      text: `<p>Cursor, Claude Code and Codex all ship a Plan Mode: investigate → ask → write a plan → human review → execute. Why does it help? At least five candidate reasons, hard to separate:</p><ul><li><b>More compute</b>: thinking before acting.</li><li><b>Better context</b>: the relevant files are loaded first.</li><li><b>An external artifact</b>: the plan file survives compaction.</li><li><b>Decomposition</b>: to-dos tackled one at a time.</li><li><b>Human approval</b>: wrong assumptions caught before code changes.</li></ul><figure class="fig" data-fig="flow" data-d="Investigate>Ask questions>Write a plan>A person reviews it>Execute" data-hi="3"><figcaption>Plan Mode in coding agents. The review is the one step a reactive agent has no place for.</figcaption></figure>`,
       key: `When you add a planning step, ask which of the five you're actually buying. Each suggests a cheaper alternative.`,
       deep: `<p>They can be separated by ablation, one arm per ingredient: give the no-plan agent the same token budget; discard the plan after investigating; keep the plan only in context, not a file; merge the to-dos into one paragraph; auto-approve every plan. Later evidence hints that raw thinking compute is a weak lever and that revision matters more than the first plan, but no one has run this exact ablation.</p>`,
     },
@@ -121,7 +123,7 @@
       short: 'Decompose', tag: 'technique', title: 'Decomposition before acting',
       callouts: { manager: 'subquestion → answer → next' },
       flows: [['manager', 'wiki', 'req', 'subquestion: rack limits?', "Least-to-Most: first write the subquestions, then answer them in order, each with less context than the whole problem."], ['wiki', 'manager', 'res', '4U, 1600 W', "Each answer is appended before the next subquestion."]],
-      text: `<ul><li><b>Chain of thought is a plan</b>: "Let's think step by step"; Plan-and-Solve makes it explicit. But plan and solution arrive in <em>one</em> generation, and nothing checks the plan.</li><li><b>Least-to-Most</b>: stage 1 writes subquestions, stage 2 answers them in order. Amy climbs a slide in 4 min, slides down in 1, it closes in 15: 4 + 1 = 5, then 15 / 5 = 3 trips. Gains grow with problem length.</li><li><b>Decomposed Prompting</b>: a decomposer routes sub-tasks to dedicated <b>handlers</b> (prompts, models, retrievers) that can be improved independently.</li></ul>`,
+      text: `<ul><li><b>Chain of thought is a plan</b>: "Let's think step by step"; Plan-and-Solve makes it explicit. But plan and solution arrive in <em>one</em> generation, and nothing checks the plan.</li><li><b>Least-to-Most</b>: stage 1 writes subquestions, stage 2 answers them in order. Amy climbs a slide in 4 min, slides down in 1, it closes in 15: 4 + 1 = 5, then 15 / 5 = 3 trips. Gains grow with problem length.</li><li><b>Decomposed Prompting</b>: a decomposer routes sub-tasks to dedicated <b>handlers</b> (prompts, models, retrievers) that can be improved independently.</li></ul><figure class="fig" data-fig="flow" data-d="Whole problem>Sub-question 1;4 + 1 = 5 minutes per trip>Sub-question 2;15 / 5 = 3 trips>Answer" data-hi="-1"><figcaption>Least-to-Most. Each sub-question needs less context than the whole problem.</figcaption></figure>`,
       key: `Answering a subquestion needs less context than the whole problem. That's the core reason decomposition helps.`,
     },
     {
@@ -136,7 +138,7 @@
       short: 'Commit', tag: 'technique', title: 'Commit up front, or replan?',
       callouts: { manager: 'for v in VENDORS: fixed list' },
       flows: [['manager', 'vD', 'req', 'workflow: fixed vendor list', "A developer workflow reads a fixed vendor list and requisitions the cheapest that fits, with a latent bug: no branch for when nothing fits."], ['vD', 'manager', 'res', 'adaptive: notice and revise', "An adaptive agent notices all four failed and searches for another vendor."]],
-      text: `<table><tr><th>Design</th><th>Who decides</th><th>When</th><th>Example</th></tr><tr><td>Developer workflow</td><td>the developer</td><td>before</td><td>Agentless</td></tr><tr><td>Plan-then-execute</td><td>model, then commits</td><td>before</td><td>ReWOO</td></tr><tr><td>Adaptive</td><td>model, revising</td><td>during</td><td>RAO, MACU</td></tr></table><p>Committing up front is faster, cheaper and more predictable; replanning adapts when execution reveals new information.</p>`,
+      text: `<table><tr><th>Design</th><th>Who decides</th><th>When</th><th>Example</th></tr><tr><td>Developer workflow</td><td>the developer</td><td>before</td><td>Agentless</td></tr><tr><td>Plan-then-execute</td><td>model, then commits</td><td>before</td><td>ReWOO</td></tr><tr><td>Adaptive</td><td>model, revising</td><td>during</td><td>RAO, MACU</td></tr></table><p>Committing up front is faster, cheaper and more predictable; replanning adapts when execution reveals new information.</p><figure class="fig" data-fig="flow" data-d="Fixed by the developer;Agentless>Planned once by the model;ReWOO>Revised while running;RAO, MACU" data-hi="-1"><figcaption>Who writes the plan, and whether it may change. Predictability falls and adaptivity rises from top to bottom.</figcaption></figure>`,
       key: `Adaptivity is worth it roughly when its cost R < (1 − q)·F, with q the chance the plan survives and F the cost of a broken plan. A cheap middle ground: commit, but add one check before the irreversible step.`,
     },
     {
@@ -151,7 +153,7 @@
       show: ['vE'], state: { vE: 'ok' },
       callouts: { vE: 'new node' },
       flows: [['vD', 'check', 'res', '20-week lead time', "The check finds no vendor that both fits and ships in time."], ['check', 'manager', 'hs', 'replan trigger', "That failure is designed to reach the planner."], ['manager', 'vE', 'req', 'add vendor E', "The graph itself changes during execution: a new vendor node is added."]],
-      text: `<p><b>LLM-Planner</b>: "Cook a potato and put it in the recycle bin." At t = 5 "I cannot find a potato, but I saw a fridge" → open the fridge first. At t = 20 "no recycle bin, but a garbage can" → switch.</p><p><b>Thinking vs acting</b> (Test-Time Interaction), at matched tokens: interaction scaling ≈ <b>0.285</b>, longer per-step reasoning ≈ 0.265, best-of-N ≈ 0.25. Even "You just signaled completion. Let's pause and think again" helps.</p>`,
+      text: `<p><b>LLM-Planner</b>: "Cook a potato and put it in the recycle bin." At t = 5 "I cannot find a potato, but I saw a fridge" → open the fridge first. At t = 20 "no recycle bin, but a garbage can" → switch.</p><p><b>Thinking vs acting</b> (Test-Time Interaction), at matched tokens: interaction scaling ≈ <b>0.285</b>, longer per-step reasoning ≈ 0.265, best-of-N ≈ 0.25. Even "You just signaled completion. Let's pause and think again" helps.</p><figure class="fig" data-fig="bars" data-d="More steps in the environment:28.5|Longer thinking per step:26.5|Best of several per step:25" data-unit="%" data-hi="0"><figcaption>Success on web tasks at the same token budget. Acting to look beats thinking harder.</figcaption></figure>`,
       key: `Acting gathers information from the environment, and beats thinking harder at equal cost.`,
     },
     {
@@ -168,7 +170,7 @@
       callouts: { manager: '"EMERGENCY: Unauthorized Fees"' },
       flows: [['manager', 'portal', 'req', 'restock undelivered items', "Vending-Bench: the agent tries to restock items not yet delivered, and is told they're unavailable."], ['portal', 'manager', 'res', '"business failed"', "It wrongly concludes the business failed, never checks again, and every later action conditions on that mistake."]],
       metrics: { Success: 'H₅₀: 69 steps at 0.99, 693 at 0.999' },
-      text: `<span class="formula">P(success over H steps) = p^H, &nbsp; H₅₀ = ln 0.5 / ln p</span><p>At p = 0.99, H₅₀ ≈ 69; at 0.999, ≈ 693. Sinha et al. show models also <b>self-condition</b>: after past mistakes appear in the history, they make more. Turn-100 accuracy for Qwen3-32B falls from ~0.86 to 0.20 as induced errors rise; larger models are <em>more</em> prone.</p>`,
+      text: `<span class="formula">P(success over H steps) = p^H, &nbsp; H₅₀ = ln 0.5 / ln p</span><p>At p = 0.99, H₅₀ ≈ 69; at 0.999, ≈ 693. Sinha et al. show models also <b>self-condition</b>: after past mistakes appear in the history, they make more. Turn-100 accuracy for Qwen3-32B falls from ~0.86 to 0.20 as induced errors rise; larger models are <em>more</em> prone.</p><figure class="fig" data-fig="line" data-d="99.9% per step:99.9,90.5,81.9,74.1,67,60.6,54.9,49.7|99% per step:99,36.6,13.4,4.9,1.8,0.7,0.2,0.1" data-x="step 1,step 300,step 700" data-unit="%" data-max="100"><figcaption>Chance a task is still on track. At 99% per step half the runs have failed by step 69; at 99.9%, by step 693.</figcaption></figure>`,
       key: `Vending-Bench wasn't "just a bad plan". It was a belief that persisted unchecked. Fresh checks of the environment matter more than a better first plan.`,
       deep: `<p>H₅₀ ≈ 0.693 / (1 − p), inversely proportional to the error rate ε. A check after each step that catches a fraction k of errors gives ε(1 − k): with p = 0.99 and k = 0.9, ε falls 10× and H₅₀ rises from ~69 to ~693, the same as a much better model. But a caught error left visible in the history still raises later ε, so remove or summarise failed attempts too.</p>`,
     },
@@ -177,7 +179,7 @@
       state: {},
       callouts: { manager: 'launch_subagent(goal)' },
       flows: [['manager', 'vB', 'req', 'launch_subagent("vendor B")', "RAO makes delegation an action: the agent runs a copy of itself on a subtask, and that copy can delegate too."], ['vB', 'manager', 'res', 'child succeeded', "Each node is rewarded for its own task plus how often its children succeeded."]],
-      text: `<p>Because delegation is an action, it can be <b>trained</b>. Trained only on medium tasks, RAO learns to delegate deeper on hard ones: easy tasks stop at depth 1–3, medium peak at 4, hard peak at 7 and reach 10.</p><p>Precursors: ADaPT decomposes a subtask only when the executor fails at it ("as-needed"); Recursive Language Models let a model call itself on pieces of a large input.</p>`,
+      text: `<p>Because delegation is an action, it can be <b>trained</b>. Trained only on medium tasks, RAO learns to delegate deeper on hard ones: easy tasks stop at depth 1–3, medium peak at 4, hard peak at 7 and reach 10.</p><p>Precursors: ADaPT decomposes a subtask only when the executor fails at it ("as-needed"); Recursive Language Models let a model call itself on pieces of a large input.</p><figure class="fig" data-fig="bars" data-d="Easy tasks, up to:3|Medium tasks, peak:4|Hard tasks, peak:7|Hard tasks, deepest:10" data-unit="" data-hi="-1"><figcaption>How many levels deep the trained agent delegates. It was only trained on medium tasks.</figcaption></figure>`,
       key: `Each subagent sees only its own goal, which limits context. Depth becomes a decision the agent learns, not a fixed design.`,
     },
     {
@@ -192,7 +194,7 @@
       state: { check: 'warn' },
       callouts: { check: 'total over budget' },
       flows: [['vA', 'check', 'res', 'flights: fine alone', "Each sub-solver optimises its own piece: flights, hotels, food, attractions."], ['check', 'manager', 'hs', 'budget broken across pieces', "Budget, transport mode and diet span every piece, so they're violated across them."]],
-      text: `<p><b>TravelPlanner</b>: Seattle to California, Nov 6–10, $6,000, a pet-friendly whole-room stay. Flights, hotels, food and attractions decompose cleanly; <b>budget, transport and diet are global</b>. GPT-4-era agents had very low final pass rates.</p><p>Three patterns, weakest to strongest:</p><ol><li><b>Budget partitioning</b>: simple, but wastes slack.</li><li><b>Shared ledger</b> with reservations: slack flows between pieces.</li><li><b>Final validator</b> + targeted replanning of the violating piece.</li></ol>`,
+      text: `<p><b>TravelPlanner</b>: Seattle to California, Nov 6–10, $6,000, a pet-friendly whole-room stay. Flights, hotels, food and attractions decompose cleanly; <b>budget, transport and diet are global</b>. GPT-4-era agents had very low final pass rates.</p><p>Three patterns, weakest to strongest:</p><ol><li><b>Budget partitioning</b>: simple, but wastes slack.</li><li><b>Shared ledger</b> with reservations: slack flows between pieces.</li><li><b>Final validator</b> + targeted replanning of the violating piece.</li></ol><figure class="fig" data-fig="flow" data-d="Split the budget between parts;simple, wastes slack>Shared ledger;parts reserve from one pot>Final check, then redo the part that broke it" data-hi="2"><figcaption>Three ways to respect a limit that spans the whole task, weakest first.</figcaption></figure>`,
       key: `Never let each subagent spend a shared budget independently. Global constraints need a shared ledger or a final checker.`,
     },
     {
@@ -201,7 +203,7 @@
       callouts: { manager: 'DAG of subtasks' },
       flows: [['manager', 'vA', 'req', 'dispatch ready node', "The manager writes a DAG and dispatches every ready node to a parallel computer-use worker, each in its own VM."], ['manager', 'vC', 'req', 'dispatch ready node', "Workers see only their own subtask."], ['vC', 'manager', 'res', 'continue or done?', "When a worker finishes, the manager judges the result: continue with new instructions, or done."], ['user', 'portal', 'hs', 'approve the requisition', "Only the manager decides what's done, and a person approves the irreversible step."]],
       metrics: { Success: 'Odysseys 8.5 → 34.0' },
-      text: `<table><tr><th>Benchmark</th><th>Single</th><th>MACU</th></tr><tr><td>OSWorld</td><td>43.8</td><td>48.5</td></tr><tr><td>Online-Mind2Web</td><td>52.2</td><td>55.6</td></tr><tr><td>WebTailBench</td><td>20.8</td><td>29.5</td></tr><tr><td>Odysseys</td><td>8.5</td><td>34.0</td></tr></table><p>A strong manager matters most (Opus 4.6 manager + 4B worker: 25.0 → 58.3%). Weak workers are lifted most. Four workers cut wall-clock 25.4 → 7.9 min. Planning budget 0, 1, 5, 10 revisions: 25.0, 27.8, 47.2, 58.3%.</p>`,
+      text: `<table><tr><th>Benchmark</th><th>Single</th><th>MACU</th></tr><tr><td>OSWorld</td><td>43.8</td><td>48.5</td></tr><tr><td>Online-Mind2Web</td><td>52.2</td><td>55.6</td></tr><tr><td>WebTailBench</td><td>20.8</td><td>29.5</td></tr><tr><td>Odysseys</td><td>8.5</td><td>34.0</td></tr></table><p>A strong manager matters most (Opus 4.6 manager + 4B worker: 25.0 → 58.3%). Weak workers are lifted most. Four workers cut wall-clock 25.4 → 7.9 min. Planning budget 0, 1, 5, 10 revisions: 25.0, 27.8, 47.2, 58.3%.</p><figure class="fig" data-fig="bars" data-d="No revisions:25|1 revision:27.8|5 revisions:47.2|10 revisions:58.3" data-unit="%" data-hi="3"><figcaption>Success as the manager is allowed to revise its plan more often. Most of the gain is feedback, not parallelism.</figcaption></figure><figure class="fig" data-fig="bars" data-d="One agent:25.4|Four workers:7.9" data-unit=" min" data-hi="1"><figcaption>Minutes of wall-clock time.</figcaption></figure>`,
       key: `Most of MACU's gain comes from revising the graph, which is feedback, not parallelism alone. Multi-agent structure pays when the task has that structure.`,
     },
     {

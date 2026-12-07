@@ -8,11 +8,7 @@
   minutes: 35,
   summary: 'The engineering under a deep research agent: iterative queries, BM25 worked by hand, dense retrieval and hard negatives, hybrid fusion and rerankers, attribution vs citation accuracy, claim checks, the quadratic cost of long runs, and the failure-mode table.',
   notePath: 'Topics/T08 - Deep Research Agents - Search, Retrieval and Synthesis',
-  noteSections: ['3. From RAG to agentic search: iterative query formulation and browsing', '3. From RAG to agentic search: iterative query formulation and browsing',
-    'BM25', 'Dense retrieval and its contrastive loss', 'Reciprocal rank fusion', '3. From RAG to agentic search: iterative query formulation and browsing',
-    '5. Citation, attribution and faithfulness', '5. Citation, attribution and faithfulness', '5. Citation, attribution and faithfulness',
-    '6. Evaluating long-form answers: rubrics and LLM judges', '9. Reasoning-aware retrieval: AgentIR and DR-Synth', 'A cost model for a research run',
-    '10. Cost, latency and the budget view', 'Failure modes, symptoms and fixes', 'Builder\'s checklist'],
+  noteSections: ["3. From RAG to agentic search: iterative query formulation and browsing", "3. From RAG to agentic search: iterative query formulation and browsing", "3. From RAG to agentic search: iterative query formulation and browsing", "BM25", "Dense retrieval and its contrastive loss", "Reciprocal rank fusion", "3. From RAG to agentic search: iterative query formulation and browsing", "5. Citation, attribution and faithfulness", "5. Citation, attribution and faithfulness", "5. Citation, attribution and faithfulness", "6. Evaluating long-form answers: rubrics and LLM judges", "9. Reasoning-aware retrieval: AgentIR and DR-Synth", "A cost model for a research run", "10. Cost, latency and the budget view", "Failure modes, symptoms and fixes", "Builder's checklist"],
   glossary: {
     'Attribution': 'A claim is attributable to a source if a reasonable reader of that source would agree it says so.',
     'BM25': 'Lexical scoring: IDF-weighted, saturating term frequency, normalised by document length.',
@@ -27,12 +23,12 @@
   },
   metrics: [['Score', '∑'], ['Citations', '❝'], ['Input tokens', '≡'], ['Searches', '⌕']],
   learn: [
-    ['From one-shot RAG to iterative queries', 0],
-    ['BM25 and dense retrieval, with the maths', 2],
-    ['Hybrid fusion and rerankers', 4],
-    ['Attribution, citation accuracy and claim checks', 6],
-    ['Why long runs cost O(T²) input tokens', 11],
-    ['Failure modes and a design for internal documents', 13],
+    ["From one-shot RAG to iterative queries", 1],
+    ["BM25 and dense retrieval, with the maths", 3],
+    ["Hybrid fusion and rerankers", 5],
+    ["Attribution, citation accuracy and claim checks", 7],
+    ["Why long runs cost O(T²) input tokens", 12],
+    ["Failure modes and a design for internal documents", 14],
   ],
   // From the note's Practice questions.
   quiz: [
@@ -85,6 +81,13 @@
   links: [['user', 'agent'], ['agent', 'bm25'], ['agent', 'dense'], ['bm25', 'fuse'], ['dense', 'fuse'], ['fuse', 'agent'], ['agent', 'web'], ['web', 'ledger'], ['ledger', 'report'], ['report', 'checker']],
   steps: [
     {
+      short: 'Start', tag: 'step', title: 'In plain words: the plumbing under a research agent',
+      show: ['user', 'agent', 'bm25'],
+      flows: [['agent', 'bm25', 'req', 'a search query', "The agent turns part of the question into a search."], ['bm25', 'agent', 'res', 'a ranked list of passages', "A retriever returns the passages it thinks match best. The agent can only reason over what comes back."]],
+      text: `<p>L10 described what a deep research agent does. This lesson opens up the parts it depends on.</p><figure class="fig" data-fig="flow" data-d="Retrieve;find passages that might help>Read;keep what matters, drop the rest>Cite;tie each claim to a source>Check;does the source really say that"><figcaption>Four jobs. A weakness in any one shows up in the final report.</figcaption></figure><p>A <b>retriever</b> is a search system over a set of documents. There are two classic kinds: one matches <b>words</b>, the other matches <b>meaning</b>. Good systems use both.</p><p>The other theme is cost. A research run can involve dozens of searches, and every search result is re-read on every later step.</p>`,
+      key: `An agent cannot cite what it never retrieved, and should not claim what its sources do not say.`,
+    },
+    {
       short: 'RAG → agent', tag: 'step', title: 'From one retrieval to many',
       show: ['user', 'agent', 'bm25'],
       callouts: { agent: 'next query depends on last result' },
@@ -105,7 +108,7 @@
       callouts: { bm25: '"newell" = half the score' },
       flows: [['agent', 'bm25', 'req', 'Turing Award Newell', "N = 1,000 docs, avgdl 120, doc length 100, k₁ = 1.2, b = 0.75."], ['bm25', 'agent', 'res', 'score 11.11', "The rare name contributes 5.59 from one occurrence; \"award\" appears twice but is common."]],
       metrics: { Score: 'BM25 = 11.11' },
-      text: `<span class="formula">BM25 = Σ<sub>t</sub> IDF(t) · f(k₁ + 1) / (f + k₁(1 − b + b·|d|/avgdl))</span><table><tr><th>Term</th><th>n<sub>t</sub></th><th>f</th><th>IDF</th><th>Contribution</th></tr><tr><td>turing</td><td>50</td><td>1</td><td>2.987</td><td>3.205</td></tr><tr><td>award</td><td>200</td><td>2</td><td>1.608</td><td>2.320</td></tr><tr><td>newell</td><td>5</td><td>1</td><td>5.204</td><td><b>5.585</b></td></tr></table>`,
+      text: `<span class="formula">BM25 = Σ<sub>t</sub> IDF(t) · f(k₁ + 1) / (f + k₁(1 − b + b·|d|/avgdl))</span><table><tr><th>Term</th><th>n<sub>t</sub></th><th>f</th><th>IDF</th><th>Contribution</th></tr><tr><td>turing</td><td>50</td><td>1</td><td>2.987</td><td>3.205</td></tr><tr><td>award</td><td>200</td><td>2</td><td>1.608</td><td>2.320</td></tr><tr><td>newell</td><td>5</td><td>1</td><td>5.204</td><td><b>5.585</b></td></tr></table><figure class="fig" data-fig="bars" data-d="newell, in 5 documents:5.585|turing, in 50 documents:3.205|award, in 200 documents:2.32" data-unit="" data-hi="0"><figcaption>How much each query word adds to one document's score. Rare words count for more, even though "award" appears twice.</figcaption></figure>`,
       key: `Term frequency saturates toward k₁ + 1, so repeating a word can't dominate. Cost scales with posting lists, not with N.`,
     },
     {
@@ -121,7 +124,7 @@
       show: ['fuse'],
       callouts: { fuse: 'X = Z = 0.0323 · Y = W = 0.0161' },
       flows: [['bm25', 'fuse', 'req', '[X, Y, Z]', "BM25's ranking."], ['dense', 'fuse', 'req', '[Z, W, X]', "The dense ranking."], ['fuse', 'agent', 'res', 'RRF → rerank top 50', "Sum 1/(60 + rank) per document, then rerank the head with a cross-encoder."]],
-      text: `<table><tr><th>Retriever</th><th>Strength</th><th>Role</th></tr><tr><td>BM25</td><td>exact names, IDs</td><td>first stage</td></tr><tr><td>Dual encoder</td><td>semantics, precomputed</td><td>first stage</td></tr><tr><td>ColBERT</td><td>token-level matching</td><td>first stage or rerank</td></tr><tr><td>Cross-encoder</td><td>most accurate</td><td>rerank top 50–100</td></tr><tr><td>Web search API</td><td>huge, fresh</td><td>open web (uncontrolled)</td></tr></table>`,
+      text: `<table><tr><th>Retriever</th><th>Strength</th><th>Role</th></tr><tr><td>BM25</td><td>exact names, IDs</td><td>first stage</td></tr><tr><td>Dual encoder</td><td>semantics, precomputed</td><td>first stage</td></tr><tr><td>ColBERT</td><td>token-level matching</td><td>first stage or rerank</td></tr><tr><td>Cross-encoder</td><td>most accurate</td><td>rerank top 50–100</td></tr><tr><td>Web search API</td><td>huge, fresh</td><td>open web (uncontrolled)</td></tr></table><figure class="fig" data-fig="flow" data-d="Word search;exact names and IDs>Meaning search;paraphrases>Fuse the two lists>Rerank the top 50 to 100;slow but accurate" data-hi="3"><figcaption>A standard retrieval pipeline. Cheap methods cast a wide net, an expensive one sorts the catch.</figcaption></figure>`,
       key: `RRF ties are common; a reranker breaks them on content, not position.`,
     },
     {
@@ -138,7 +141,7 @@
       show: ['report'],
       callouts: { report: 'faithful ≠ factual' },
       flows: [['ledger', 'report', 'req', 'claims from cited spans', "Write claims from the ledger's quoted spans instead of attaching citations afterwards."]],
-      text: `<table><tr><th>Term</th><th>Meaning</th></tr><tr><td>Attribution</td><td>a reader of the source would agree it says this</td></tr><tr><td>Citation accuracy</td><td>fraction of citations that support their claim</td></tr><tr><td>Citation recall</td><td>fraction of claims with support</td></tr><tr><td>Faithfulness</td><td>says only what the evidence says (vs factuality: true in the world)</td></tr></table><p>An answer can be faithful to a wrong source, or factual but unsupported. GPT-4 fabricated citations 78–90% of the time on recent literature.</p>`,
+      text: `<table><tr><th>Term</th><th>Meaning</th></tr><tr><td>Attribution</td><td>a reader of the source would agree it says this</td></tr><tr><td>Citation accuracy</td><td>fraction of citations that support their claim</td></tr><tr><td>Citation recall</td><td>fraction of claims with support</td></tr><tr><td>Faithfulness</td><td>says only what the evidence says (vs factuality: true in the world)</td></tr></table><p>An answer can be faithful to a wrong source, or factual but unsupported. GPT-4 fabricated citations 78–90% of the time on recent literature.</p><figure class="fig" data-fig="bars" data-d="GPT-4 citations that were fabricated, at least:78" data-unit="%" data-hi="0" data-max="100"><figcaption>On recent scientific literature.</figcaption></figure>`,
       key: `ALCE found even the best models lacked complete citation support about half the time.`,
     },
     {
@@ -172,7 +175,7 @@
       callouts: { dense: 'E_q(τ_t ⊕ q_t)' },
       flows: [['agent', 'dense', 'req', 'reasoning + query', "AgentIR changes only the query side: encode the current reasoning concatenated with the query."], ['fuse', 'dense', 'hs', 'DR-Synth labels', "Rerank candidates with an LLM that knows the global question and answer to get per-turn positives and negatives."]],
       metrics: { Searches: 'BM25 31–42 → AgentIR 24–30' },
-      text: `<p>Raising retrieval quality cut search calls while raising accuracy from about 35% to 66%. Each saved call also saves its tokens in every later turn.</p>`,
+      text: `<p>Raising retrieval quality cut search calls while raising accuracy from about 35% to 66%. Each saved call also saves its tokens in every later turn.</p><figure class="fig" data-fig="bars" data-d="Retriever trained for the agent's reasoning:66|Before, about:35" data-unit="%" data-hi="0"><figcaption>Accuracy, with fewer search calls needed.</figcaption></figure>`,
       key: `Better retrieval is a cost lever, not just an accuracy lever.`,
     },
     {
@@ -181,7 +184,7 @@
       callouts: { agent: '> 90% of input is re-reading' },
       flows: [['agent', 'fuse', 'req', 'turn t re-reads all t − 1 turns', "Without caching, each model call re-sends the whole history."]],
       metrics: { 'Input tokens': '712,500 for a 47,000-token context' },
-      text: `<span class="formula">Input = Σ<sub>t=1</sub><sup>T</sup> (P + (t − 1)a) = TP + aT(T − 1)/2</span><p>P = 2,000, a = 1,500, T = 30 → 712,500 input tokens while the final context is only 47,000. P = 1,000, a = 3,000, T = 40 → 2.38M.</p><p>Prompt caching bills repeated prefixes at a discount; compaction caps the history term.</p>`,
+      text: `<span class="formula">Input = Σ<sub>t=1</sub><sup>T</sup> (P + (t − 1)a) = TP + aT(T − 1)/2</span><p>P = 2,000, a = 1,500, T = 30 → 712,500 input tokens while the final context is only 47,000. P = 1,000, a = 3,000, T = 40 → 2.38M.</p><p>Prompt caching bills repeated prefixes at a discount; compaction caps the history term.</p><figure class="fig" data-fig="bars" data-d="Every call added together:712500|The final context:47000" data-unit="" data-hi="1"><figcaption>Tokens read in a 30-search run. The total is 15 times the size of the last prompt.</figcaption></figure>`,
       key: `Cost is a design problem from day one: retriever, context policy and stopping rule decide it more than per-token price.`,
     },
     {
@@ -189,7 +192,7 @@
       state: {},
       callouts: { agent: 'agents ≈ 4× chat tokens' },
       flows: [['agent', 'web', 'hs', 'parallel calls', "Parallel calls cut latency but raise token cost and duplicate work."]],
-      text: `<table><tr><th>Lever</th><th>Accuracy</th><th>Cost / latency</th></tr><tr><td>Bigger context budget</td><td>up (0 → 43%)</td><td>up</td></tr><tr><td>Better retriever</td><td>up (~35 → 66%)</td><td><b>down</b></td></tr><tr><td>Small trained model (DR Tulu-8B)</td><td>matches proprietary long-form</td><td>~1000× down</td></tr><tr><td>Multi-agent fan-out</td><td>up</td><td>~15× chat tokens; latency down</td></tr><tr><td>Summarise pages first</td><td>neutral to up</td><td>down</td></tr></table>`,
+      text: `<table><tr><th>Lever</th><th>Accuracy</th><th>Cost / latency</th></tr><tr><td>Bigger context budget</td><td>up (0 → 43%)</td><td>up</td></tr><tr><td>Better retriever</td><td>up (~35 → 66%)</td><td><b>down</b></td></tr><tr><td>Small trained model (DR Tulu-8B)</td><td>matches proprietary long-form</td><td>~1000× down</td></tr><tr><td>Multi-agent fan-out</td><td>up</td><td>~15× chat tokens; latency down</td></tr><tr><td>Summarise pages first</td><td>neutral to up</td><td>down</td></tr></table><figure class="fig" data-fig="bars" data-d="Better retriever, from 35:66|Bigger context budget, from 0:43" data-unit="%" data-hi="0"><figcaption>Accuracy reached by two levers. The first also cuts cost; the second raises it.</figcaption></figure>`,
       key: `On BrowseComp, token usage alone explained 80% of performance variance (Anthropic).`,
     },
     {

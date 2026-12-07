@@ -8,12 +8,7 @@
   minutes: 45,
   summary: 'Searching over partial solutions: frontiers, MCTS and PUCT, AlphaZero\'s search-and-learn loop, Tree and Graph of Thoughts, Stream of Search, tree search in real environments and its side effects, world models, and decomposing work across parallel agents up to the critical path.',
   notePath: 'Lectures/L21 - Search and Planning',
-  noteSections: ['1. From sampling to structured search (slides 1–3)', '2. Search and learning (slides 4–15, appendix 96–99)',
-    '2. Search and learning (slides 4–15, appendix 96–99)', '2. Search and learning (slides 4–15, appendix 96–99)', '2. Search and learning (slides 4–15, appendix 96–99)',
-    '2. Search and learning (slides 4–15, appendix 96–99)', '3. Search over language (slides 16–32, appendix 83–88, 100)',
-    '3. Search over language (slides 16–32, appendix 83–88, 100)', '4. Search within environments (slides 33–42)', '4. Search within environments (slides 33–42)',
-    '5. World models (slides 43–54, appendix 89)', '5. World models (slides 43–54, appendix 89)', '6. Decomposition and parallelism (slides 55–74, appendix 90, 94–95)',
-    '6. Decomposition and parallelism (slides 55–74, appendix 90, 94–95)', '7. Summary (slides 75–80)'],
+  noteSections: ["1. From sampling to structured search (slides 1–3)", "1. From sampling to structured search (slides 1–3)", "2. Search and learning (slides 4–15, appendix 96–99)", "2. Search and learning (slides 4–15, appendix 96–99)", "2. Search and learning (slides 4–15, appendix 96–99)", "2. Search and learning (slides 4–15, appendix 96–99)", "2. Search and learning (slides 4–15, appendix 96–99)", "3. Search over language (slides 16–32, appendix 83–88, 100)", "3. Search over language (slides 16–32, appendix 83–88, 100)", "4. Search within environments (slides 33–42)", "4. Search within environments (slides 33–42)", "5. World models (slides 43–54, appendix 89)", "5. World models (slides 43–54, appendix 89)", "6. Decomposition and parallelism (slides 55–74, appendix 90, 94–95)", "6. Decomposition and parallelism (slides 55–74, appendix 90, 94–95)", "7. Summary (slides 75–80)"],
   glossary: {
     'Best-first search': 'Take the highest-scoring node from a priority-queue frontier.',
     'Critical path': 'The longest dependency path in a task DAG; parallel time can\'t beat it plus coordination.',
@@ -29,13 +24,13 @@
   },
   metrics: [['Success', '✓'], ['Nodes', '⌥'], ['Horizon', '→'], ['Time', '⏱']],
   learn: [
-    ['Frontiers: DFS, BFS and best-first', 1],
-    ['MCTS, PUCT and the AlphaZero loop', 2],
-    ['Why games transfer poorly to language', 5],
-    ['Tree of Thoughts, Graph of Thoughts, Stream of Search', 6],
-    ['Searching real environments and their side effects', 9],
-    ['World models and planning horizons', 11],
-    ['Decomposition, delegation and the critical path', 13],
+    ["Frontiers: DFS, BFS and best-first", 2],
+    ["MCTS, PUCT and the AlphaZero loop", 3],
+    ["Why games transfer poorly to language", 6],
+    ["Tree of Thoughts, Graph of Thoughts, Stream of Search", 7],
+    ["Searching real environments and their side effects", 10],
+    ["World models and planning horizons", 12],
+    ["Decomposition, delegation and the critical path", 14],
   ],
   // From the note's Self-check.
   quiz: [
@@ -86,6 +81,13 @@
   links: [['agent', 'tree'], ['tree', 'value'], ['tree', 'env'], ['env', 'wm'], ['tree', 'planner'], ['planner', 'w1'], ['planner', 'w2']],
   steps: [
     {
+      short: 'Start', tag: 'step', title: 'In plain words: stop a bad attempt early',
+      show: ['agent', 'tree'],
+      flows: [['agent', 'tree', 'req', 'try a first step', "The agent takes one step of a solution and looks at where that leaves it."], ['tree', 'agent', 'res', 'promising, or a dead end', "If the step looks bad, it backs up and tries a different one, without finishing the whole attempt."]],
+      text: `<p>L20 searched over <b>whole attempts</b>: run the agent to the end several times and pick the best. That wastes effort, because an attempt that went wrong at step 2 is still paid for all the way to step 20.</p><p>This lesson searches over <b>partial solutions</b>. Take one step, judge it, and only keep going down paths that look promising.</p><figure class="fig" data-fig="flow" data-loop="pick the next most promising unfinished path" data-d="Take one step>Score the unfinished work>Good;go deeper>Bad;back up and try another"></figure><p>It is how chess programs work, and it comes at a price: you need a way to score <i>unfinished</i> work, and a way to <i>go back</i>. In a game both are free. In the real world, an email cannot be unsent.</p>`,
+      key: `Searching step by step saves wasted effort, if you can judge half-finished work and undo a step.`,
+    },
+    {
       short: 'Partial', tag: 'step', title: 'From full attempts to partial solutions',
       show: ['agent', 'tree'],
       callouts: { tree: 'prune after one step' },
@@ -98,7 +100,7 @@
       short: 'Frontier', tag: 'technique', title: 'DFS, BFS and best-first',
       callouts: { tree: 'A → B, C → D…G' },
       flows: [['tree', 'agent', 'res', 'next node to expand', "The frontier holds nodes waiting to be visited; its data structure decides the order."]],
-      text: `<table><tr><th>Algorithm</th><th>Frontier</th><th>Behaviour</th></tr><tr><td>Depth-first</td><td>stack (LIFO)</td><td>one branch deep, then backtrack</td></tr><tr><td>Breadth-first</td><td>queue (FIFO)</td><td>a level at a time</td></tr><tr><td>Best-first</td><td>priority queue</td><td>wherever the value estimate is best</td></tr></table><p>History: heuristic lookahead (A*), alpha–beta (Deep Blue, 1997), MCTS, then search plus learning (AlphaGo).</p>`,
+      text: `<table><tr><th>Algorithm</th><th>Frontier</th><th>Behaviour</th></tr><tr><td>Depth-first</td><td>stack (LIFO)</td><td>one branch deep, then backtrack</td></tr><tr><td>Breadth-first</td><td>queue (FIFO)</td><td>a level at a time</td></tr><tr><td>Best-first</td><td>priority queue</td><td>wherever the value estimate is best</td></tr></table><p>History: heuristic lookahead (A*), alpha–beta (Deep Blue, 1997), MCTS, then search plus learning (AlphaGo).</p><figure class="fig" data-fig="flow" data-d="Depth-first;follow one path to the end, then back up>Breadth-first;try every option one level at a time>Best-first;always extend whichever path looks best so far" data-hi="2"><figcaption>Three orders in which to explore the same tree.</figcaption></figure>`,
       key: `Same tree, same nodes; only the order changes.`,
     },
     {
@@ -107,14 +109,14 @@
       callouts: { value: 'value net instead of rollout' },
       flows: [['tree', 'value', 'req', '1 select · 2 expand', "Choose a child from the policy prior and visit counts, then add children to the leaf."], ['value', 'tree', 'res', '3 evaluate · 4 backup', "Estimate the leaf's value and send it back up the path, updating every node's statistics."]],
       metrics: { Nodes: 'grows each pass' },
-      text: `<p>Classic MCTS rolls out randomly to the end of the game; AlphaGo-style MCTS asks a value network instead (or as well). The next pass may go deeper under A or try B.</p>`,
+      text: `<p>Classic MCTS rolls out randomly to the end of the game; AlphaGo-style MCTS asks a value network instead (or as well). The next pass may go deeper under A or try B.</p><figure class="fig" data-fig="flow" data-d="Select;walk down to a promising leaf>Expand;add its possible next moves>Evaluate;how good does this look>Back up;update every node on the path" data-hi="-1" data-loop="hundreds of times, then play the most-visited move"></figure>`,
       key: `Statistics accumulate on nodes because the same move can be revisited many times.`,
     },
     {
       short: 'PUCT', tag: 'step', title: 'Which child does PUCT pick?',
       callouts: { value: 'A 0.96 · B 0.59 · C 0.70' },
       flows: [['value', 'tree', 'res', 'select A', "A has both the best Q and the largest prior."]],
-      text: `<span class="formula">a* = argmax<sub>a</sub> [Q(s, a) + c · P(s, a) · √N(s) / (1 + N(s, a))]</span><table><tr><th>Child</th><th>P</th><th>N</th><th>Q</th><th>Bonus</th><th>Score</th></tr><tr><td>A</td><td>0.60</td><td>4</td><td>0.60</td><td>0.36</td><td><b>0.96</b></td></tr><tr><td>B</td><td>0.25</td><td>3</td><td>0.40</td><td>0.19</td><td>0.59</td></tr><tr><td>C</td><td>0.15</td><td>2</td><td>0.55</td><td>0.15</td><td>0.70</td></tr></table><p>c = 1, N(s) = 9. C beats B despite a smaller prior: higher Q, fewer visits.</p>`,
+      text: `<span class="formula">a* = argmax<sub>a</sub> [Q(s, a) + c · P(s, a) · √N(s) / (1 + N(s, a))]</span><table><tr><th>Child</th><th>P</th><th>N</th><th>Q</th><th>Bonus</th><th>Score</th></tr><tr><td>A</td><td>0.60</td><td>4</td><td>0.60</td><td>0.36</td><td><b>0.96</b></td></tr><tr><td>B</td><td>0.25</td><td>3</td><td>0.40</td><td>0.19</td><td>0.59</td></tr><tr><td>C</td><td>0.15</td><td>2</td><td>0.55</td><td>0.15</td><td>0.70</td></tr></table><p>c = 1, N(s) = 9. C beats B despite a smaller prior: higher Q, fewer visits.</p><figure class="fig" data-fig="bars" data-d="A, favoured by the prior:0.96|C, good value and few visits:0.7|B:0.59" data-unit="" data-hi="0"><figcaption>Scores for three possible moves. A is tried next.</figcaption></figure>`,
       key: `PUCT isn't UCB1: the prior scales the bonus, so a near-zero prior on the right move means it's almost never explored.`,
     },
     {
@@ -138,7 +140,7 @@
       callouts: { tree: '6 / (1 − 3/4) = 24' },
       flows: [['agent', 'tree', 'req', '1+3 → {4,4,6} · 3/4 → {1,0.75,6}', "From {1, 3, 4, 6} the LLM proposes candidate thoughts."], ['value', 'tree', 'res', '{4,4,6}: dead end', "The evaluator judges a dead end, and search returns to the other candidate."]],
       metrics: { Success: 'Game of 24: 9.0% → 74%' },
-      text: `<table><tr><th>GPT-4, 100 hard problems</th><th>Success</th></tr><tr><td>IO prompting</td><td>7.3%</td></tr><tr><td>Chain of thought</td><td>4.0%</td></tr><tr><td>CoT-SC, 100 samples</td><td>9.0%</td></tr><tr><td>ToT, breadth 1</td><td>45%</td></tr><tr><td>ToT, breadth 5</td><td><b>74%</b></td></tr></table><p>The value prompt's labels map to impossible = 0.001, likely = 1, sure = 20, summed over three evaluations.</p>`,
+      text: `<figure class="fig" data-fig="bars" data-d="Tree of Thoughts, keep 5 paths:74|Tree of Thoughts, keep 1 path:45|100 chain-of-thought samples, majority:9|Plain prompt:7.3|Chain of thought:4" data-unit="%" data-hi="0"><figcaption>GPT-4 on 100 hard Game of 24 puzzles. The budgets differ, so read it as a direction, not a fair race.</figcaption></figure><table><tr><th>GPT-4, 100 hard problems</th><th>Success</th></tr><tr><td>IO prompting</td><td>7.3%</td></tr><tr><td>Chain of thought</td><td>4.0%</td></tr><tr><td>CoT-SC, 100 samples</td><td>9.0%</td></tr><tr><td>ToT, breadth 1</td><td>45%</td></tr><tr><td>ToT, breadth 5</td><td><b>74%</b></td></tr></table><p>The value prompt's labels map to impossible = 0.001, likely = 1, sure = 20, summed over three evaluations.</p>`,
       key: `Those weights are an ordering device, not probabilities; averaging them across prompts is meaningless. Budgets differ too: not compute-matched.`,
     },
     {
@@ -146,7 +148,7 @@
       callouts: { tree: '[2,7,9] + [1,3,6] → merge' },
       flows: [['tree', 'agent', 'res', 'whole trace: explore, fail, return', "Stream of Search trains on full DFS/BFS traces, failures and backtracking included."]],
       metrics: { Success: 'SoS 51.27% vs optimal-path 25.73%' },
-      text: `<p><b>Graph of Thoughts</b>: a node can have several parents, so sorted sublists merge. A merge is scored by code: digit-count errors + adjacent descents. 32-element set intersection: ToT 31% → GoT 43%; sorting error down ~62% at 31% less cost.</p><table><tr><th>Countdown model (250M)</th><th>Accuracy</th></tr><tr><td>Optimal path only</td><td>25.73%</td></tr><tr><td>Stream of Search</td><td>51.27%</td></tr><tr><td>+ STaR</td><td>55.59%</td></tr><tr><td>+ APA</td><td><b>56.52%</b></td></tr></table>`,
+      text: `<p><b>Graph of Thoughts</b>: a node can have several parents, so sorted sublists merge. A merge is scored by code: digit-count errors + adjacent descents. 32-element set intersection: ToT 31% → GoT 43%; sorting error down ~62% at 31% less cost.</p><table><tr><th>Countdown model (250M)</th><th>Accuracy</th></tr><tr><td>Optimal path only</td><td>25.73%</td></tr><tr><td>Stream of Search</td><td>51.27%</td></tr><tr><td>+ STaR</td><td>55.59%</td></tr><tr><td>+ APA</td><td><b>56.52%</b></td></tr></table><figure class="fig" data-fig="bars" data-d="Trained on full searches, dead ends included:51.27|Trained on perfect solutions only:25.73" data-unit="%" data-hi="0"><figcaption>A 250M model on Countdown. Seeing how to explore and recover doubles its score.</figcaption></figure>`,
       key: `Showing a model only clean solutions hides how to explore and recover.`,
     },
     {
@@ -173,7 +175,7 @@
       callouts: { wm: 'Electronics 0.8 · Office 0.4 · "Disk" 0.1' },
       flows: [['env', 'wm', 'req', 'state + candidate actions', "WebDreamer: for \"cheapest 512 GB disk\", the LLM simulates what each candidate click would show."], ['wm', 'env', 'res', 'execute only the best', "Click Electronics for real, observe the actual page, and replan."]],
       metrics: { Success: 'reactive 26% → 37% (horizon 1)', Horizon: '1' },
-      text: `<p>A <b>verifier</b> judges an observed execution. A <b>world model</b> takes a state plus a proposed action and predicts the next state, so search can branch without touching the world. The risk moves from side effects to prediction error.</p><p>RAP: the same LLM proposes actions as the agent and predicts state changes as the world model.</p>`,
+      text: `<p>A <b>verifier</b> judges an observed execution. A <b>world model</b> takes a state plus a proposed action and predicts the next state, so search can branch without touching the world. The risk moves from side effects to prediction error.</p><p>RAP: the same LLM proposes actions as the agent and predicts state changes as the world model.</p><figure class="fig" data-fig="flow" data-d="Propose actions>Imagine what each would do;world model>Do the best one for real>Look at what actually happened" data-hi="1" data-loop="plan again from the real result"></figure>`,
       key: `Propose → simulate → execute the best → observe → replan.`,
     },
     {
@@ -191,7 +193,7 @@
       callouts: { planner: 'prompt = long_document (REPL)' },
       flows: [['tree', 'planner', 'req', 'split the task', "Instead of several attempts at the same task, split it into complementary subtasks."], ['planner', 'w1', 'req', 'sub-LM call', "RLM: the root model never reads the long input; it writes code over it and calls sub-LMs on pieces."], ['planner', 'w2', 'req', 'sub-LM call', "RAO trains one shared policy to decide when and how to delegate."]],
       metrics: { Success: 'OOLONG-Pairs F1 0.1 → 76.0' },
-      text: `<table><tr><th>RAO benchmark</th><th>Single agent</th><th>With delegation</th></tr><tr><td>TextCraft-Synth</td><td>73%</td><td><b>96%</b></td></tr><tr><td>Oolong-Real</td><td>0.203</td><td><b>0.320</b></td></tr><tr><td>DeepDive</td><td>24%</td><td><b>40%</b></td></tr></table><p>But time: TextCraft 180 s → 73 s (independent branches); DeepDive 13 s → 233 s (each search depends on the last).</p>`,
+      text: `<table><tr><th>RAO benchmark</th><th>Single agent</th><th>With delegation</th></tr><tr><td>TextCraft-Synth</td><td>73%</td><td><b>96%</b></td></tr><tr><td>Oolong-Real</td><td>0.203</td><td><b>0.320</b></td></tr><tr><td>DeepDive</td><td>24%</td><td><b>40%</b></td></tr></table><p>But time: TextCraft 180 s → 73 s (independent branches); DeepDive 13 s → 233 s (each search depends on the last).</p><figure class="fig" data-fig="bars" data-d="TextCraft, one agent:180|TextCraft, with delegation:73|DeepDive, one agent:13|DeepDive, with delegation:233" data-unit=" s" data-hi="-1"><figcaption>Seconds per task. Delegation is faster when the parts are independent and far slower when each depends on the last.</figcaption></figure>`,
       key: `RLM won big on OOLONG-Pairs; on BrowseComp-Plus a coding-agent harness with context offloading still beat it (94.0 vs 91.3).`,
     },
     {
@@ -207,7 +209,7 @@
       callouts: { w1: '4 min', w2: '3 min + 2 min' },
       flows: [['w1', 'planner', 'res', '9 min serial → ≥ 4 min parallel', "Parallel time is at least the longest dependency path plus coordination."]],
       metrics: { Time: 'best speed-up 2.25×' },
-      text: `<span class="formula">T<sub>parallel</sub> ≥ max<sub>paths</sub> Σ t<sub>i</sub> + T<sub>coord</sub></span><ul><li><b>Search and learning</b>: choose where to explore; distil search back into the policy.</li><li><b>Language</b>: plausible thoughts may not advance the solution.</li><li><b>Environments</b>: before branching, check you can get back to the same world.</li><li><b>World models</b>: check the horizon; errors compound.</li><li><b>Decomposition</b>: delegate and schedule; integration is a task.</li></ul>`,
+      text: `<span class="formula">T<sub>parallel</sub> ≥ max<sub>paths</sub> Σ t<sub>i</sub> + T<sub>coord</sub></span><ul><li><b>Search and learning</b>: choose where to explore; distil search back into the policy.</li><li><b>Language</b>: plausible thoughts may not advance the solution.</li><li><b>Environments</b>: before branching, check you can get back to the same world.</li><li><b>World models</b>: check the horizon; errors compound.</li><li><b>Decomposition</b>: delegate and schedule; integration is a task.</li></ul><figure class="fig" data-fig="bars" data-d="One after another:9|In parallel, at best:4" data-unit=" min" data-hi="1"><figcaption>Three tasks of 4, 3 and 2 minutes. The longest one sets the floor, and coordination adds to it.</figcaption></figure>`,
       key: `Dependencies and coordination add to the longest path: delegation raises accuracy, not always speed.`,
     },
   ],

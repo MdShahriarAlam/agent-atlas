@@ -8,12 +8,7 @@
   minutes: 40,
   summary: 'Why agent evaluation is a driving test, not an exam: the six parts of an eval, action/outcome/process levels, evaluators and judge calibration, pass@k vs pass^k, confidence intervals, paired tests, repeated runs, sample sizes, and the benchmark lifecycle from headroom to saturation.',
   notePath: 'Topics/T09 - Evaluating Agents - Benchmarks, Verifiers and Metrics',
-  noteSections: ['1. Why agent evaluation differs from model evaluation', '2. Anatomy of an evaluation, and the levels at which to measure',
-    '2. Anatomy of an evaluation, and the levels at which to measure', '5. LLM judges, rubrics and human review', 'Judge agreement and chance correction',
-    '7. Metrics: success, partial credit, reliability, cost and speed', 'pass@k: an unbiased estimator', 'pass^k: the reliability estimator',
-    '8. Statistics: how sure are you?', 'Paired comparison of two agents', 'Repeated runs: where the variance comes from',
-    'How many tasks: the sample-size formula', '9. The benchmark lifecycle: headroom, saturation, leakage and audits',
-    '9. The benchmark lifecycle: headroom, saturation, leakage and audits', 'Practical checklist'],
+  noteSections: ["1. Why agent evaluation differs from model evaluation", "1. Why agent evaluation differs from model evaluation", "2. Anatomy of an evaluation, and the levels at which to measure", "2. Anatomy of an evaluation, and the levels at which to measure", "5. LLM judges, rubrics and human review", "Judge agreement and chance correction", "7. Metrics: success, partial credit, reliability, cost and speed", "pass@k: an unbiased estimator", "pass^k: the reliability estimator", "8. Statistics: how sure are you?", "Paired comparison of two agents", "Repeated runs: where the variance comes from", "How many tasks: the sample-size formula", "9. The benchmark lifecycle: headroom, saturation, leakage and audits", "9. The benchmark lifecycle: headroom, saturation, leakage and audits", "Practical checklist"],
   glossary: {
     'Clustered standard error': 'An error bar computed over templates, sites or repositories, since tasks within a cluster are correlated.',
     'Cohen\'s kappa': 'κ = (P_o − P_e)/(1 − P_e): agreement corrected for chance.',
@@ -28,12 +23,12 @@
   },
   metrics: [['Success', '✓'], ['95% CI', '±'], ['Reliability', '⟲'], ['Tasks', '#']],
   learn: [
-    ['Why agents need a driving test, not an exam', 0],
-    ['Six parts of an eval; action, outcome and process', 1],
-    ['Evaluators and how to calibrate a judge', 3],
-    ['pass@k vs pass^k, with unbiased estimators', 5],
-    ['Error bars, paired tests, repeats and sample size', 8],
-    ['The benchmark lifecycle', 12],
+    ["Why agents need a driving test, not an exam", 1],
+    ["Six parts of an eval; action, outcome and process", 2],
+    ["Evaluators and how to calibrate a judge", 4],
+    ["pass@k vs pass^k, with unbiased estimators", 6],
+    ["Error bars, paired tests, repeats and sample size", 9],
+    ["The benchmark lifecycle", 13],
   ],
   quiz: [
     { q: 'A 500-task benchmark at p ≈ 0.5. 95% CI half-width for one run?',
@@ -83,6 +78,13 @@
   links: [['spec', 'agent'], ['agent', 'env'], ['env', 'grader'], ['env', 'judge'], ['judge', 'human'], ['grader', 'stats'], ['stats', 'board']],
   steps: [
     {
+      short: 'Start', tag: 'step', title: 'In plain words: how do you know an agent is any good?',
+      show: ['spec', 'agent', 'env'],
+      flows: [['spec', 'agent', 'req', 'a task', "The agent is given a task from a fixed set."], ['agent', 'env', 'req', 'actions', "It acts in a prepared environment. Afterwards something has to decide whether it succeeded."]],
+      text: `<p>Checking a chatbot is like marking an exam: read the answer, compare it with the right one. Checking an agent is like a <b>driving test</b>. There is no single answer to compare. You have to watch what it did in a real environment and decide whether it got there safely.</p><figure class="fig" data-fig="flow" data-d="A task>An environment in a known starting state>The agent runs>A grader checks the result>Repeat many times and count"><figcaption>An evaluation. Every box is a choice that changes the number at the end.</figcaption></figure><p>Two things make the number slippery. Agents are <b>random</b>: the same agent on the same task can pass today and fail tomorrow. And graders are <b>imperfect</b>: they pass some failures and fail some passes.</p><p>This lesson is about reporting a number you could defend: with its uncertainty, on enough tasks, checked by a grader you have tested.</p>`,
+      key: `One successful run is a demo. Evidence is many runs, on many tasks, with error bars.`,
+    },
+    {
       short: 'Driving test', tag: 'problem', title: 'Agent eval is a driving test, not an exam',
       show: ['spec', 'agent', 'env'],
       callouts: { env: 'state changes · side effects' },
@@ -96,7 +98,7 @@
       show: ['grader', 'stats'],
       callouts: { grader: 'final state + trajectory → score' },
       flows: [['env', 'grader', 'req', 'final state', "The grader turns state and trajectory into a score."], ['grader', 'stats', 'res', 'per-run scores', "A metric aggregates runs; a protocol fixes budgets, repeats and seeds."]],
-      text: `<ol><li><b>Task specification</b>, with hidden grading info.</li><li><b>Environment</b> and initial state.</li><li><b>Agent</b>: weights + harness.</li><li><b>Evaluator</b> (grader / verifier).</li><li><b>Metric</b>.</li><li><b>Protocol</b>: step, token and time budgets; repeats; seeds; what's reported.</li></ol>`,
+      text: `<ol><li><b>Task specification</b>, with hidden grading info.</li><li><b>Environment</b> and initial state.</li><li><b>Agent</b>: weights + harness.</li><li><b>Evaluator</b> (grader / verifier).</li><li><b>Metric</b>.</li><li><b>Protocol</b>: step, token and time budgets; repeats; seeds; what's reported.</li></ol><figure class="fig" data-fig="line" data-d="accuracy:0,21,39,43" data-x="8K context,32K,128K" data-unit="%" data-max="60"><figcaption>BrowseComp accuracy for one agent as its context budget changes. The budget is part of the result.</figcaption></figure>`,
       key: `Budgets are part of the metric: BrowseComp accuracy rose from ~0% at 8K context to ~43% at 128K.`,
     },
     {
@@ -119,7 +121,7 @@
       callouts: { human: 'κ ≈ 0.53 despite 85% agreement' },
       flows: [['judge', 'human', 'req', 'same items, both label', "Compute agreement, then correct for chance."], ['human', 'stats', 'res', 'TPR 0.95 · FPR 0.10', "With known error rates you can correct a judged success rate."]],
       metrics: { Success: 'judged 0.50 → corrected 0.47' },
-      text: `<span class="formula">P<sub>e</sub> = q<sub>J</sub>q<sub>H</sub> + (1 − q<sub>J</sub>)(1 − q<sub>H</sub>),  κ = (P<sub>o</sub> − P<sub>e</sub>) / (1 − P<sub>e</sub>)<br>ŝ = (q − FPR) / (TPR − FPR)</span><p>Both say pass 80% of the time: P<sub>e</sub> = 0.68, so 85% raw agreement is only κ ≈ 0.53. A judge reporting 0.50 with FPR 0.25 implies a true rate of only 0.36.</p>`,
+      text: `<span class="formula">P<sub>e</sub> = q<sub>J</sub>q<sub>H</sub> + (1 − q<sub>J</sub>)(1 − q<sub>H</sub>),  κ = (P<sub>o</sub> − P<sub>e</sub>) / (1 − P<sub>e</sub>)<br>ŝ = (q − FPR) / (TPR − FPR)</span><p>Both say pass 80% of the time: P<sub>e</sub> = 0.68, so 85% raw agreement is only κ ≈ 0.53. A judge reporting 0.50 with FPR 0.25 implies a true rate of only 0.36.</p><figure class="fig" data-fig="bars" data-d="What the judge reports:50|True success rate:36" data-unit="%" data-hi="1"><figcaption>A judge that passes 25% of failures overstates the agent by 14 points.</figcaption></figure><figure class="fig" data-fig="bars" data-d="Raw agreement with people:85|After removing agreement by chance:53" data-unit="%" data-hi="1"><figcaption>When both say "pass" 80% of the time, much of their agreement is luck.</figcaption></figure>`,
       key: `ScholarQABench: LM–expert 79% vs expert–expert 80%, on 12 questions. Good, but a small sample.`,
     },
     {
@@ -128,7 +130,7 @@
       callouts: { stats: 'pass@3 0.97 · pass^3 0.34' },
       flows: [['grader', 'stats', 'res', 'k runs per task', "pass@k: any of k succeeds. pass^k: all k succeed."]],
       metrics: { Reliability: 'p = 0.7 → pass^3 ≈ 0.34' },
-      text: `<p>A minimum report per configuration: success with a 95% CI, partial-credit mean, pass^k for k = 3–5 if it runs unattended, mean and median cost, <b>cost per success</b>, mean steps, p50/p95 latency, and failures split by model, harness and provider.</p><p>Codex: 28.8% pass@1, 70.2% pass@100.</p>`,
+      text: `<p>A minimum report per configuration: success with a 95% CI, partial-credit mean, pass^k for k = 3–5 if it runs unattended, mean and median cost, <b>cost per success</b>, mean steps, p50/p95 latency, and failures split by model, harness and provider.</p><p>Codex: 28.8% pass@1, 70.2% pass@100.</p><figure class="fig" data-fig="bars" data-d="At least one of 100 tries works:70.2|One try works:28.8" data-unit="%" data-hi="0"><figcaption>Codex. The same model, described by two honest and very different numbers.</figcaption></figure>`,
       key: `Comparing one agent's pass@10 with another's pass@1 compares budgets, not agents.`,
     },
     {
@@ -144,7 +146,7 @@
       callouts: { stats: 'C(c, k) / C(n, k)' },
       flows: [['stats', 'board', 'res', 'per task first, then average', "pass^k is averaged per task first."]],
       metrics: { Reliability: 'half p=1, half p=0 → 0.5 for all k' },
-      text: `<span class="formula">pass^k̂ = E<sub>tasks</sub>[C(c, k) / C(n, k)]</span><p>A benchmark where half the tasks have p = 1 and half p = 0 has pass^k = 0.5 for every k. One where every task has p = 0.5 has pass^k = 0.5<sup>k</sup>: same mean success, completely different reliability.</p>`,
+      text: `<span class="formula">pass^k̂ = E<sub>tasks</sub>[C(c, k) / C(n, k)]</span><p>A benchmark where half the tasks have p = 1 and half p = 0 has pass^k = 0.5 for every k. One where every task has p = 0.5 has pass^k = 0.5<sup>k</sup>: same mean success, completely different reliability.</p><figure class="fig" data-fig="line" data-d="every task is a coin flip:50,25,12.5,6.3,3.1|half the tasks always pass:50,50,50,50,50" data-x="1 run,3 runs,5 runs" data-unit="%" data-max="100"><figcaption>Chance that every run succeeds. Both benchmarks show 50% average success.</figcaption></figure>`,
       key: `For an agent a user runs every day, pass^k is closer to the experience than pass@1.`,
     },
     {
@@ -153,7 +155,7 @@
       callouts: { board: '±4.4 pp on 500 tasks' },
       flows: [['stats', 'board', 'res', 'score ± 1.96·SE', "SE = √(p(1 − p)/n). Small benchmarks have wide intervals."]],
       metrics: { '95% CI': '±4.4 pp (n = 500)', Tasks: '500' },
-      text: `<table><tr><th>Tasks</th><th>p</th><th>95% CI ±</th></tr><tr><td>36 (MACU ablation)</td><td>0.5</td><td>16.3 pp</td></tr><tr><td>100</td><td>0.5</td><td>9.8 pp</td></tr><tr><td>164 (HumanEval)</td><td>0.5</td><td>7.7 pp</td></tr><tr><td>500 (SWE-bench Verified)</td><td>0.5</td><td>4.4 pp</td></tr><tr><td>812 (WebArena)</td><td>0.6</td><td>3.4 pp</td></tr><tr><td>1,266 (BrowseComp)</td><td>0.5</td><td>2.8 pp</td></tr></table>`,
+      text: `<figure class="fig" data-fig="bars" data-d="36 tasks:16.3|100 tasks:9.8|164 tasks:7.7|500 tasks:4.4|1,266 tasks:2.8" data-unit="" data-hi="-1"><figcaption>Plus or minus, in percentage points, on a measured success rate. A 2-point gain on 100 tasks is noise.</figcaption></figure><table><tr><th>Tasks</th><th>p</th><th>95% CI ±</th></tr><tr><td>36 (MACU ablation)</td><td>0.5</td><td>16.3 pp</td></tr><tr><td>100</td><td>0.5</td><td>9.8 pp</td></tr><tr><td>164 (HumanEval)</td><td>0.5</td><td>7.7 pp</td></tr><tr><td>500 (SWE-bench Verified)</td><td>0.5</td><td>4.4 pp</td></tr><tr><td>812 (WebArena)</td><td>0.6</td><td>3.4 pp</td></tr><tr><td>1,266 (BrowseComp)</td><td>0.5</td><td>2.8 pp</td></tr></table>`,
       key: `Sanity first: a known-good solution should score near 100% and a trivial agent near 0%.`,
     },
     {
@@ -176,7 +178,7 @@
       callouts: { stats: 'Δ = 10 pp → 392 · 5 pp → 1,570' },
       flows: [['stats', 'board', 'res', 'plan before you run', "Detecting a true difference Δ at 5% false-positive rate with 80% power."]],
       metrics: { Tasks: '~1,570 per agent for Δ = 5 pp' },
-      text: `<span class="formula">n ≥ (z<sub>1−α/2</sub> + z<sub>1−β</sub>)² · 2p(1 − p) / Δ²</span><table><tr><th>Δ (p = 0.5)</th><th>Tasks per agent</th></tr><tr><td>10 pp</td><td>~392</td></tr><tr><td>5 pp</td><td>~1,570</td></tr><tr><td>3 pp</td><td>~4,360</td></tr></table><p>Pairing replaces 2p(1 − p) with 2p(1 − p)(1 − ρ).</p>`,
+      text: `<figure class="fig" data-fig="bars" data-d="To detect a 3-point difference:4360|5 points:1570|10 points:392" data-unit="" data-hi="-1"><figcaption>Tasks needed per agent.</figcaption></figure><span class="formula">n ≥ (z<sub>1−α/2</sub> + z<sub>1−β</sub>)² · 2p(1 − p) / Δ²</span><table><tr><th>Δ (p = 0.5)</th><th>Tasks per agent</th></tr><tr><td>10 pp</td><td>~392</td></tr><tr><td>5 pp</td><td>~1,570</td></tr><tr><td>3 pp</td><td>~4,360</td></tr></table><p>Pairing replaces 2p(1 − p) with 2p(1 − p)(1 − ρ).</p>`,
       key: `Small ablations spot large effects, not small ones.`,
     },
     {
@@ -184,7 +186,7 @@
       state: { board: 'warn' },
       callouts: { board: 'SWE-bench Verified ≈ 81% plateau' },
       flows: [['stats', 'board', 'res', 'scores over time', "Benchmarks launch with headroom, get climbed, saturate, get audited and get replaced."]],
-      text: `<table><tr><th>Benchmark</th><th>At launch</th><th>Humans</th></tr><tr><td>WebArena</td><td>14.41%</td><td>78.24%</td></tr><tr><td>OSWorld</td><td>12.24%</td><td>72.36%</td></tr></table><p>Saturation below 100%: SWE-bench Verified ≈ 81% (flawed tests), τ-bench Airline ≈ 70%, Retail ≈ 92%. OpenAI's 2024 campaign flagged 38.3% of sampled original SWE-bench tasks as underspecified.</p>`,
+      text: `<figure class="fig" data-fig="bars" data-d="Humans:78.24|Best agent at launch:14.41" data-unit="%" data-hi="1"><figcaption>WebArena. A good benchmark starts with room to climb.</figcaption></figure><table><tr><th>Benchmark</th><th>At launch</th><th>Humans</th></tr><tr><td>WebArena</td><td>14.41%</td><td>78.24%</td></tr><tr><td>OSWorld</td><td>12.24%</td><td>72.36%</td></tr></table><p>Saturation below 100%: SWE-bench Verified ≈ 81% (flawed tests), τ-bench Airline ≈ 70%, Retail ≈ 92%. OpenAI's 2024 campaign flagged 38.3% of sampled original SWE-bench tasks as underspecified.</p>`,
       key: `A benchmark stuck at 81% may mean the evaluator can't recognise the last 19% as correct. Inspect failures first.`,
     },
     {

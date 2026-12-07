@@ -8,12 +8,7 @@
   minutes: 40,
   summary: 'The mechanics under orchestration: five workflow patterns, super-step execution, reducers for parallel writes, checkpoints and resume semantics, crash cost and checkpoint frequency, retries and idempotency keys, trace arithmetic, monitoring statistics, delegation trees and the failure-mode table.',
   notePath: 'Topics/T13 - Workflow Orchestration and Agent Monitoring',
-  noteSections: ['2. The five workflow patterns and where the course uses them', 'M1. Graph execution as bulk synchronous super-steps',
-    'M2. Reducers and why parallel writes need them', 'M3. Checkpoint records and resume semantics',
-    'M4. How much work does a crash cost? Node granularity and checkpoint frequency', 'M5. Retries, backoff and idempotency keys',
-    'M5. Retries, backoff and idempotency keys', 'M6. Trace data model and cost and latency arithmetic', 'M7. Statistics for monitoring at scale',
-    'M7. Statistics for monitoring at scale', 'M7. Statistics for monitoring at scale', 'M7. Statistics for monitoring at scale',
-    '10. Orchestrating multi-agent systems', 'M8. Delegation trees: speed-up, waiting and the claim-and-post loop', 'Failure modes'],
+  noteSections: ["2. The five workflow patterns and where the course uses them", "2. The five workflow patterns and where the course uses them", "M1. Graph execution as bulk synchronous super-steps", "M2. Reducers and why parallel writes need them", "M3. Checkpoint records and resume semantics", "M4. How much work does a crash cost? Node granularity and checkpoint frequency", "M5. Retries, backoff and idempotency keys", "M5. Retries, backoff and idempotency keys", "M6. Trace data model and cost and latency arithmetic", "M7. Statistics for monitoring at scale", "M7. Statistics for monitoring at scale", "M7. Statistics for monitoring at scale", "M7. Statistics for monitoring at scale", "10. Orchestrating multi-agent systems", "M8. Delegation trees: speed-up, waiting and the claim-and-post loop", "Failure modes"],
   glossary: {
     'Critical path': 'The chain of spans or calls that determines wall-clock latency; speeding up anything off it doesn\'t help.',
     'Exponential backoff': 'Waiting w₀·b^(k−1) (capped, with jitter) before retry k.',
@@ -27,13 +22,13 @@
   },
   metrics: [['Lost work', '↺'], ['Attempts', '↻'], ['Latency', '⏱'], ['Precision', '◎']],
   learn: [
-    ['Five workflow patterns', 0],
-    ['Super-steps and reducers', 1],
-    ['Checkpoints, crash cost and checkpoint frequency', 3],
-    ['Retries, backoff and idempotency keys', 5],
-    ['Trace arithmetic: cost and critical path', 7],
-    ['Monitoring statistics: z-tests, rare behaviours, alert precision', 8],
-    ['Delegation trees and the failure-mode table', 12],
+    ["Five workflow patterns", 1],
+    ["Super-steps and reducers", 2],
+    ["Checkpoints, crash cost and checkpoint frequency", 4],
+    ["Retries, backoff and idempotency keys", 6],
+    ["Trace arithmetic: cost and critical path", 8],
+    ["Monitoring statistics: z-tests, rare behaviours, alert precision", 9],
+    ["Delegation trees and the failure-mode table", 13],
   ],
   // From the note's Practice questions.
   quiz: [
@@ -86,6 +81,13 @@
   links: [['input', 'router'], ['router', 'a'], ['router', 'b'], ['a', 'state'], ['b', 'state'], ['state', 'ckpt'], ['state', 'outbox'], ['outbox', 'spans'], ['spans', 'monitor']],
   steps: [
     {
+      short: 'Start', tag: 'step', title: 'In plain words: workflows that survive a crash',
+      show: ['input', 'router'],
+      flows: [['input', 'router', 'req', 'a job', "A job enters a workflow, which sends it down one of several fixed paths."]],
+      text: `<p>L15 introduced workflows: fixed steps, with a model working inside each one. Real workflows run for minutes or days, call services that fail, and pause for people. This lesson is about making them <b>durable</b>, meaning they can stop at any point and carry on correctly.</p><figure class="fig" data-fig="flow" data-d="Save progress often;checkpoints>Retry what failed;with a pause between tries>Never do a thing twice by accident;idempotency>Record everything;traces"><figcaption>Four habits of a durable workflow.</figcaption></figure><p>The second half is about <b>monitoring</b> many runs at once. With thousands of runs you cannot read them all, so you need arithmetic: how sure is a difference, how many runs must you read to find a rare failure, how many alerts will be false.</p>`,
+      key: `A durable workflow assumes every step can fail, be repeated, or be interrupted, and is correct anyway.`,
+    },
+    {
       short: 'Patterns', tag: 'technique', title: 'Five workflow patterns',
       show: ['input', 'router', 'a', 'b'],
       callouts: { router: 'routing' },
@@ -99,7 +101,7 @@
       show: ['state'],
       callouts: { state: 'same snapshot for A and B' },
       flows: [['a', 'state', 'req', 'update A', "Every active node runs on the same snapshot of state; its writes are invisible to peers."], ['b', 'state', 'req', 'update B', "Writes meet only in the update phase, through reducers. Then a checkpoint is saved at the boundary."]],
-      text: `<p>LangGraph's Pregel runtime: <b>plan</b> (nodes triggered by the last step's writes or goto) → <b>execute</b> all active nodes in parallel → <b>update</b> state through reducers → save checkpoint → next step, until nothing is active or max_steps.</p>`,
+      text: `<p>LangGraph's Pregel runtime: <b>plan</b> (nodes triggered by the last step's writes or goto) → <b>execute</b> all active nodes in parallel → <b>update</b> state through reducers → save checkpoint → next step, until nothing is active or max_steps.</p><figure class="fig" data-fig="flow" data-d="Plan;which steps are ready>Run them in parallel>Merge their results>Save a checkpoint" data-hi="-1" data-loop="until no step is ready"></figure>`,
       key: `Isolation within a step: two nodes active together both read the state as it was at the start of the step.`,
     },
     {
@@ -133,7 +135,7 @@
       callouts: { a: 'timeout → retry in 0.5 s' },
       flows: [['router', 'a', 'hs', 'retry k after w₀·b^(k−1)', "Wait 0.5 s, then 1.0 s, … with jitter so retries don't synchronise."]],
       metrics: { Attempts: 'p = 0.1: 99.9% success in 1.11 attempts' },
-      text: `<span class="formula">w<sub>k</sub> = min(w<sub>max</sub>, w<sub>0</sub>b<sup>k−1</sup>)·J<sub>k</sub><br>P(success) = 1 − p<sup>n</sup>, E[attempts] = (1 − p<sup>n</sup>)/(1 − p)</span><p>p = 0.1, n = 3 → 99.9% at 1.11 attempts. p = 0.3 → 97.3% at 1.39: a flaky dependency raises that node's cost and latency.</p>`,
+      text: `<span class="formula">w<sub>k</sub> = min(w<sub>max</sub>, w<sub>0</sub>b<sup>k−1</sup>)·J<sub>k</sub><br>P(success) = 1 − p<sup>n</sup>, E[attempts] = (1 − p<sup>n</sup>)/(1 − p)</span><p>p = 0.1, n = 3 → 99.9% at 1.11 attempts. p = 0.3 → 97.3% at 1.39: a flaky dependency raises that node's cost and latency.</p><figure class="fig" data-fig="bars" data-d="Fails 10% of the time, 3 tries:99.9|Fails 30% of the time, 3 tries:97.3" data-unit="%" data-hi="-1"><figcaption>Chance a flaky step eventually succeeds.</figcaption></figure>`,
       key: `Retry storm during an outage? Backoff with jitter, cap attempts, retry only transient errors.`,
     },
     {
@@ -173,7 +175,7 @@
       short: 'Rare', tag: 'problem', title: 'Finding a 2% behaviour by reading',
       callouts: { monitor: '149 reads for 95%' },
       flows: [['spans', 'monitor', 'req', 'sample actions uniformly', "79 of 4,006 actions contained git log."]],
-      text: `<span class="formula">k ≥ ln δ / ln(1 − q)</span><p>q ≈ 0.02: 50 reads on average to the first hit, 149 for a 95% chance. Hodoscope's density diffing puts them in one visible region instead.</p>`,
+      text: `<span class="formula">k ≥ ln δ / ln(1 − q)</span><p>q ≈ 0.02: 50 reads on average to the first hit, 149 for a 95% chance. Hodoscope's density diffing puts them in one visible region instead.</p><figure class="fig" data-fig="bars" data-d="For a 95% chance of seeing it once:149|On average, to the first sighting:50" data-unit="" data-hi="0"><figcaption>Runs you must read to find a behaviour that happens in 2% of them.</figcaption></figure>`,
       key: `Random sampling is a poor way to discover rare behaviours; clustering by behaviour summaries is better.`,
     },
     {
@@ -182,7 +184,7 @@
       callouts: { monitor: '425 true · 1,493 false' },
       flows: [['monitor', 'spans', 'res', '~1,918 alerts/day', "A judge with 85% recall and 1.5% FPR, on 100,000 daily actions with 0.5% unsafe."]],
       metrics: { Precision: '22% → 46% at 0.5% FPR' },
-      text: `<span class="formula">precision = Rπ / (Rπ + F(1 − π))</span><p>L13's numbers (π = 0.01, R = 0.9, F = 0.01) give 48%. Here π = 0.005 gives 22%. Lowering the false-positive rate to 0.5% roughly doubles precision.</p>`,
+      text: `<span class="formula">precision = Rπ / (Rπ + F(1 − π))</span><p>L13's numbers (π = 0.01, R = 0.9, F = 0.01) give 48%. Here π = 0.005 gives 22%. Lowering the false-positive rate to 0.5% roughly doubles precision.</p><figure class="fig" data-fig="bars" data-d="1% of actions unsafe:48|0.5% of actions unsafe:22" data-unit="%" data-hi="1"><figcaption>Share of alerts that are real, for the same monitor. The rarer the problem, the more alerts are false.</figcaption></figure>`,
       key: `Alert fatigue: layer cheap rules first, lower the FPR, and sample alerts for audit.`,
     },
     {
@@ -198,7 +200,7 @@
       callouts: { router: 'W = 1.4 s · T_par = 0.8 s' },
       flows: [['a', 'router', 'res', 'parent resumes when children finish', "A lopsided tree gains little even with many agents."]],
       metrics: { Latency: 'speed-up 1.75×' },
-      text: `<span class="formula">S = W / max<sub>paths</sub> Σ<sub>v∈P</sub> w<sub>v</sub>,  ω = Σ(L<sub>a</sub> − w<sub>a</sub>) / Σ L<sub>a</sub></span><p>Claude Code with native subagents: 162.7 min, 44% waiting. DeLM's claim-and-post loop over a shared queue and append-only log: 29.3 min, 2% waiting, 5.5× faster on that task.</p>`,
+      text: `<span class="formula">S = W / max<sub>paths</sub> Σ<sub>v∈P</sub> w<sub>v</sub>,  ω = Σ(L<sub>a</sub> − w<sub>a</sub>) / Σ L<sub>a</sub></span><p>Claude Code with native subagents: 162.7 min, 44% waiting. DeLM's claim-and-post loop over a shared queue and append-only log: 29.3 min, 2% waiting, 5.5× faster on that task.</p><figure class="fig" data-fig="bars" data-d="Manager waits for sub-agents:162.7|Agents claim work from a shared queue:29.3" data-unit=" min" data-hi="1"><figcaption>Minutes for the same task.</figcaption></figure>`,
       key: `Remove the waiting parent: identical agents claim tasks from a queue and post results to a shared log.`,
     },
     {

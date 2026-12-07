@@ -8,13 +8,7 @@
   minutes: 45,
   summary: 'Why and how to use several agents: the limits of a single stream, role-based teams, debate, recursive and managed delegation, asynchronous coordination through queues, logs and Git, when communication beats independent samples, humans and simulators as agents, emergent language, and agents as tools for calibration and oversight.',
   notePath: 'Lectures/L18 - Multi-agent Systems',
-  noteSections: ['1. What a multi-agent system is, and why build one', '1. What a multi-agent system is, and why build one', '2. Role-based decomposition',
-    '3. Open-ended delegation: debate and subagents on demand', '3. Open-ended delegation: debate and subagents on demand',
-    '4. Managed delegation: a manager with a DAG (MACU)', '5. Coordinating asynchronous agents', '5. Coordinating asynchronous agents',
-    '6. Does communication help? Swarms versus independent samples', '7. Interacting with other entities: humans as agents',
-    '7. Interacting with other entities: humans as agents', '7. Interacting with other entities: humans as agents',
-    '8. Conventions, emergent communication and agent societies', '9. Multi-agent environments for training and evaluating single agents',
-    '9. Multi-agent environments for training and evaluating single agents', '10. Summary (slide 44)'],
+  noteSections: ["1. What a multi-agent system is, and why build one", "1. What a multi-agent system is, and why build one", "1. What a multi-agent system is, and why build one", "2. Role-based decomposition", "3. Open-ended delegation: debate and subagents on demand", "3. Open-ended delegation: debate and subagents on demand", "4. Managed delegation: a manager with a DAG (MACU)", "5. Coordinating asynchronous agents", "5. Coordinating asynchronous agents", "6. Does communication help? Swarms versus independent samples", "7. Interacting with other entities: humans as agents", "7. Interacting with other entities: humans as agents", "7. Interacting with other entities: humans as agents", "8. Conventions, emergent communication and agent societies", "9. Multi-agent environments for training and evaluating single agents", "9. Multi-agent environments for training and evaluating single agents", "10. Summary (slide 44)"],
   glossary: {
     'Blackboard': 'A shared board where a main agent posts requests and helper agents volunteer answers.',
     'Calibration': 'Expressed confidence that matches actual accuracy.',
@@ -30,13 +24,13 @@
   },
   metrics: [['Success', '✓'], ['Waiting', '⏳'], ['Agents', '#'], ['Reward', '★']],
   learn: [
-    ['Three reasons for multiple agents; four limits of one stream', 0],
-    ['Role-based teams and debate', 2],
-    ['Recursive, managed and asynchronous delegation', 4],
-    ['When communication beats independent samples', 8],
-    ['Humans and user simulators as agents', 9],
-    ['Emergent language and covert channels', 12],
-    ['Other agents for calibration and oversight', 13],
+    ["Three reasons for multiple agents; four limits of one stream", 1],
+    ["Role-based teams and debate", 3],
+    ["Recursive, managed and asynchronous delegation", 5],
+    ["When communication beats independent samples", 9],
+    ["Humans and user simulators as agents", 10],
+    ["Emergent language and covert channels", 13],
+    ["Other agents for calibration and oversight", 14],
   ],
   // From the note's Self-check.
   quiz: [
@@ -87,6 +81,13 @@
   links: [['root', 'a'], ['root', 'b'], ['a', 'board'], ['b', 'board'], ['b', 'git'], ['user', 'root'], ['sim', 'root'], ['board', 'judge']],
   steps: [
     {
+      short: 'Start', tag: 'step', title: 'In plain words: when is more than one agent a good idea?',
+      show: ['root', 'a', 'b'],
+      flows: [['root', 'a', 'req', 'you take this part', "A manager agent hands one part of a task to a helper."], ['root', 'b', 'req', 'you take that part', "And another part to a second helper. Each works with its own fresh memory."]],
+      text: `<p>A <b>multi-agent system</b> is several agents working on something together. It sounds obviously better than one. Often it is not: agents have to brief each other, wait for each other, and can undo each other's work.</p><p>There are three quite different reasons to use several agents:</p><figure class="fig" data-fig="flow" data-d="To do one task better;split it, or try it several ways>To deal with others;users and other people's agents>To train or test an agent;a partner to practise against"></figure><p>For the first reason, extra agents are just a way of spending more computing on a task, so the honest comparison is with one agent given the same budget.</p><p>A single agent has four limits that extra agents can lift: its memory fills up, it does one thing at a time, it is a generalist, and it explores one idea. If your design does not lift one of those, it is not helping.</p>`,
+      key: `Start with one agent. Add another only to fix a limit you can name, and check that it did.`,
+    },
+    {
       short: 'Why many', tag: 'step', title: 'Three reasons for more than one agent',
       show: ['root', 'a', 'b'],
       callouts: { root: 'own observation, own reward' },
@@ -116,7 +117,7 @@
       callouts: { a: 'round 1: wrong', b: '175 − 35 = 140' },
       flows: [['b', 'a', 'res', 'here is my solution', "Each agent sees the other's reply: \"Using the solutions from other agents, give an updated response.\""], ['a', 'b', 'res', 'round 3: agree on 140', "Agent 1 revises and both converge on the right answer."]],
       metrics: { Success: 'arithmetic 67.0 → 81.8%' },
-      text: `<table><tr><th>Method</th><th>Arithmetic</th><th>GSM</th><th>Chess ΔPS</th></tr><tr><td>Single agent</td><td>67.0</td><td>77.0</td><td>91.4</td></tr><tr><td>+ reflection</td><td>72.1</td><td>75.0</td><td>102.1</td></tr><tr><td>Majority vote</td><td>69.0</td><td>81.0</td><td>102.2</td></tr><tr><td><b>Debate</b></td><td><b>81.8</b></td><td><b>85.0</b></td><td><b>122.9</b></td></tr></table>`,
+      text: `<figure class="fig" data-fig="bars" data-d="Debate:81.8|One agent, reflecting:72.1|Majority vote:69|One agent:67" data-unit="%" data-hi="0"><figcaption>Arithmetic accuracy. Agents reading and challenging each other beats taking more samples.</figcaption></figure><table><tr><th>Method</th><th>Arithmetic</th><th>GSM</th><th>Chess ΔPS</th></tr><tr><td>Single agent</td><td>67.0</td><td>77.0</td><td>91.4</td></tr><tr><td>+ reflection</td><td>72.1</td><td>75.0</td><td>102.1</td></tr><tr><td>Majority vote</td><td>69.0</td><td>81.0</td><td>102.2</td></tr><tr><td><b>Debate</b></td><td><b>81.8</b></td><td><b>85.0</b></td><td><b>122.9</b></td></tr></table>`,
       key: `Debate beats voting over the same samples: the gain comes from reading and checking reasoning, not just more samples.`,
     },
     {
@@ -124,7 +125,7 @@
       callouts: { root: 'Kyoto: A ∥ B → B.1, B.2' },
       flows: [['root', 'a', 'req', 'cherry-blossom spots', "RAO gives the agent a delegation action; the tree shape is chosen at run time."], ['root', 'b', 'req', 'quiet temple + kid activity', "B splits again into B.1 and B.2; simple branches stop at depth 1."]],
       metrics: { Success: '8K ctx: 0.24 → 0.95' },
-      text: `<table><tr><th>Difficulty</th><th>Single SR</th><th>Recursive SR</th></tr><tr><td>Easy</td><td>0.55</td><td>1.0</td></tr><tr><td>Medium</td><td>0.17</td><td>0.96</td></tr><tr><td>Hard</td><td>0.0</td><td><b>0.88</b></td></tr></table><p><code>async def launch_subagent(subgoal)</code>: gather independent subgoals, await dependent ones. About twice the steps (33 vs 16), modestly more wall-clock time.</p>`,
+      text: `<figure class="fig" data-fig="bars" data-d="Hard, with helpers:88|Hard, one agent:0|Medium, with helpers:96|Medium, one agent:17|Easy, with helpers:100|Easy, one agent:55" data-unit="%" data-hi="-1"><figcaption>Success rate with a small 8K context window. Splitting work lets each agent stay within it.</figcaption></figure><table><tr><th>Difficulty</th><th>Single SR</th><th>Recursive SR</th></tr><tr><td>Easy</td><td>0.55</td><td>1.0</td></tr><tr><td>Medium</td><td>0.17</td><td>0.96</td></tr><tr><td>Hard</td><td>0.0</td><td><b>0.88</b></td></tr></table><p><code>async def launch_subagent(subgoal)</code>: gather independent subgoals, await dependent ones. About twice the steps (33 vs 16), modestly more wall-clock time.</p>`,
       key: `Splitting work across fresh contexts lets each agent stay within a small window.`,
     },
     {
@@ -132,7 +133,7 @@
       callouts: { root: 'plan DAG · check · replan' },
       flows: [['root', 'a', 'req', 'ready subtask', "MACU's manager writes a DAG, dispatches ready nodes to parallel computer-use workers, checks each result, and replans."], ['a', 'root', 'res', 'continue / done', "Control is centralised: one manager owns the global plan."]],
       metrics: { Success: 'Odysseys 8.5 → 34.0% (+25.5)' },
-      text: `<p>OSWorld 43.8 → 48.5 (+4.7), Online-Mind2Web 52.2 → 55.6, WebTailBench 20.8 → 29.5, Odysseys 8.5 → 34.0.</p><p>Odysseys tasks are long with separable threads; OSWorld tasks are short. In RAO the tree grows bottom-up; in MACU one manager decides.</p>`,
+      text: `<figure class="fig" data-fig="bars" data-d="Odysseys, with a manager:34|Odysseys, one agent:8.5|OSWorld, with a manager:48.5|OSWorld, one agent:43.8" data-unit="%" data-hi="-1"><figcaption>Delegation pays most on long tasks with separable parts.</figcaption></figure><p>OSWorld 43.8 → 48.5 (+4.7), Online-Mind2Web 52.2 → 55.6, WebTailBench 20.8 → 29.5, Odysseys 8.5 → 34.0.</p><p>Odysseys tasks are long with separable threads; OSWorld tasks are short. In RAO the tree grows bottom-up; in MACU one manager decides.</p>`,
       key: `Delegation pays most on long tasks with parallel, separable parts.`,
     },
     {
@@ -150,7 +151,7 @@
       callouts: { board: 'claim T2 · post G2 (typed)' },
       flows: [['a', 'board', 'req', 'claim from public queue', "DeLM removes the main agent: identical agents claim tasks from a public queue."], ['board', 'b', 'res', 'read shared context', "Results are compressed into an append-only typed log everyone reads continuously."]],
       metrics: { Waiting: '44% → 2%', Success: '162.7 → 29.3 min (5.5×)' },
-      text: `<p>Claude Code + native subagents on one Terminal-Bench task: 162.7 min, 44% waiting. DeLM: 29.3 min, 2% waiting.</p><table><tr><th>System</th><th>Shared medium</th><th>Sync</th></tr><tr><td>MACU</td><td>manager messages</td><td>manager loop</td></tr><tr><td>CAID</td><td>Git + JSON</td><td>manager merges</td></tr><tr><td>DeLM</td><td>append-only typed log</td><td>claim markers</td></tr><tr><td>GitSwarm</td><td>Git history</td><td>commit or abstain</td></tr></table>`,
+      text: `<p>Claude Code + native subagents on one Terminal-Bench task: 162.7 min, 44% waiting. DeLM: 29.3 min, 2% waiting.</p><table><tr><th>System</th><th>Shared medium</th><th>Sync</th></tr><tr><td>MACU</td><td>manager messages</td><td>manager loop</td></tr><tr><td>CAID</td><td>Git + JSON</td><td>manager merges</td></tr><tr><td>DeLM</td><td>append-only typed log</td><td>claim markers</td></tr><tr><td>GitSwarm</td><td>Git history</td><td>commit or abstain</td></tr></table><figure class="fig" data-fig="bars" data-d="Manager and sub-agents:44|Shared log:2" data-unit="%" data-hi="1"><figcaption>Share of total time agents spent waiting for each other.</figcaption></figure>`,
       key: `Append-only and typed make concurrency safe: nobody overwrites a finding, and anyone can skip known dead ends.`,
     },
     {
@@ -159,7 +160,7 @@
       callouts: { board: 'verified progress, shared' },
       flows: [['a', 'b', 'hs', 'share partial progress', "Communicating agents work in short segments and share verified progress at sync points."]],
       metrics: { Agents: 'team@3 ≈ best@13' },
-      text: `<p>On 25 discovery games, Team@5 beat Best@5 on 18 and lost on 7 (lp85: ~6.8 vs ~2.5).</p><table><tr><th>Terminal-Bench 2.0</th><th>Mean</th></tr><tr><td>Single pass@1</td><td>52.53%</td></tr><tr><td>Independent pass@2</td><td><b>62.36%</b></td></tr><tr><td>Team@2</td><td>60.67%</td></tr></table>`,
+      text: `<p>On 25 discovery games, Team@5 beat Best@5 on 18 and lost on 7 (lp85: ~6.8 vs ~2.5).</p><table><tr><th>Terminal-Bench 2.0</th><th>Mean</th></tr><tr><td>Single pass@1</td><td>52.53%</td></tr><tr><td>Independent pass@2</td><td><b>62.36%</b></td></tr><tr><td>Team@2</td><td>60.67%</td></tr></table><figure class="fig" data-fig="bars" data-d="Two independent tries:62.36|A team of two:60.67|One agent:52.53" data-unit="%" data-hi="0"><figcaption>Terminal-Bench 2.0. Compare the team with the middle bar, not the bottom one.</figcaption></figure>`,
       key: `Compare team@k with pass@k, not pass@1. Communication pays when there's partial progress worth sharing.`,
     },
     {
@@ -175,7 +176,7 @@
       callouts: { sim: 'prefers multiple choice' },
       flows: [['root', 'sim', 'req', '"A. time column B. flux column?"', "A low-effort question that follows the user's stated preference."], ['sim', 'root', 'res', '"B"', "Rewarded; \"can you give me some hints?\" is high-effort and ignores the preference."]],
       metrics: { Reward: 'R = R_prod + R_proact + R_pers' },
-      text: `<span class="formula">R = R<sub>Prod</sub> + R<sub>Proact</sub> + R<sub>Pers</sub></span><p>With task reward only, proactivity fell from a peak near 60 to ~42 and personalisation from ~72 to ~57 while productivity rose.</p>`,
+      text: `<span class="formula">R = R<sub>Prod</sub> + R<sub>Proact</sub> + R<sub>Pers</sub></span><p>With task reward only, proactivity fell from a peak near 60 to ~42 and personalisation from ~72 to ~57 while productivity rose.</p><figure class="fig" data-fig="bars" data-d="Proactivity, at its peak:60|Proactivity, later:42|Personalisation, at its peak:72|Personalisation, later:57" data-unit="" data-hi="-1"><figcaption>What happened to two unrewarded qualities while the rewarded one improved.</figcaption></figure>`,
       key: `What you don't reward degrades.`,
     },
     {
@@ -184,7 +185,7 @@
       callouts: { sim: 'entropy 1.75 → ~0' },
       flows: [['sim', 'root', 'res', 'one dominant reply pattern', "The policy learns one script: \"What's your order ID?\" to every opening, right or wrong."]],
       metrics: { Reward: 'train ~0.95 · held-out ~0.31–0.37' },
-      text: `<p>The partner giving the highest training reward gave the worst transfer. This is reward hacking where the hacked object is the other agent.</p><table><tr><th>τ²-bench Retail</th><th>Held-out</th></tr><tr><td>Single simulator</td><td>46.1%</td></tr><tr><td>+ Verbalized Sampling</td><td>55.5%</td></tr><tr><td>+ Population co-training</td><td><b>62.2%</b></td></tr></table>`,
+      text: `<p>The partner giving the highest training reward gave the worst transfer. This is reward hacking where the hacked object is the other agent.</p><table><tr><th>τ²-bench Retail</th><th>Held-out</th></tr><tr><td>Single simulator</td><td>46.1%</td></tr><tr><td>+ Verbalized Sampling</td><td>55.5%</td></tr><tr><td>+ Population co-training</td><td><b>62.2%</b></td></tr></table><figure class="fig" data-fig="bars" data-d="Trained with a varied population of simulated users:62.2|One simulator, asked for varied replies:55.5|One fixed simulator:46.1" data-unit="%" data-hi="0"><figcaption>Success with users the agent had never met.</figcaption></figure>`,
       key: `Diversity of partners prevents collapse.`,
     },
     {
@@ -208,7 +209,7 @@
       callouts: { judge: 'consultancy ~59% if lied to' },
       flows: [['a', 'board', 'req', 'argue A', "Two expert debaters argue opposite answers over a story the judge hasn't read."], ['board', 'judge', 'res', 'both sides', "An opponent exposes a dishonest advocate's weak arguments."]],
       metrics: { Success: 'judge: consultancy ~76% overall' },
-      text: `<p>Consultancy: ~92% when the consultant is assigned the right answer, ~59% when assigned the wrong one. Debate and interactive debate do better, and more persuasive debaters make judges <i>more</i> accurate.</p>`,
+      text: `<p>Consultancy: ~92% when the consultant is assigned the right answer, ~59% when assigned the wrong one. Debate and interactive debate do better, and more persuasive debaters make judges <i>more</i> accurate.</p><figure class="fig" data-fig="bars" data-d="Adviser was given the right answer:92|Adviser was given the wrong answer:59" data-unit="%" data-hi="1"><figcaption>A judge's accuracy when relying on one adviser. A persuasive adviser can be persuasively wrong, which is why debate uses two.</figcaption></figure>`,
       key: `Debate only works if the debaters are genuine adversaries; colluding debaters give the judge no protection.`,
     },
     {

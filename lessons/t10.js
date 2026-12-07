@@ -8,13 +8,7 @@
   minutes: 35,
   summary: 'The SFT pipeline as a builder sees it: loss normalisation and the KL view, message formats to ADP to tokens, masks from character spans, the cost of rejection sampling, token-balanced mixing, boundary-aware packing, LoRA sizing, failure modes and DAgger.',
   notePath: 'Topics/T10 - Supervised Fine-Tuning on Agent Trajectories',
-  noteSections: ['1. What SFT optimizes: imitation through next-token cross-entropy', '1. What SFT optimizes: imitation through next-token cross-entropy',
-    '1. What SFT optimizes: imitation through next-token cross-entropy', '2. Trajectories as token sequences: chat templates and tool-call rendering',
-    '3. Loss masking: which tokens teach', '4. Where trajectories come from', '5. Filtering, rejection sampling and scaling the data',
-    '6. Mixing and unifying data: tokens, formats and harnesses', '7. Running the training: hyperparameters, packing, long context, LoRA',
-    '7. Running the training: hyperparameters, packing, long context, LoRA', '7. Running the training: hyperparameters, packing, long context, LoRA',
-    '8. Knowing it worked: evaluation, checkpoint selection, overfitting and forgetting', '9. The limits of imitation: exposure bias, compounding errors and DAgger',
-    '10. SFT as a cold start for reinforcement learning', 'Design patterns, pitfalls and checklist'],
+  noteSections: ["1. What SFT optimizes: imitation through next-token cross-entropy", "1. What SFT optimizes: imitation through next-token cross-entropy", "1. What SFT optimizes: imitation through next-token cross-entropy", "1. What SFT optimizes: imitation through next-token cross-entropy", "2. Trajectories as token sequences: chat templates and tool-call rendering", "3. Loss masking: which tokens teach", "4. Where trajectories come from", "5. Filtering, rejection sampling and scaling the data", "6. Mixing and unifying data: tokens, formats and harnesses", "7. Running the training: hyperparameters, packing, long context, LoRA", "7. Running the training: hyperparameters, packing, long context, LoRA", "7. Running the training: hyperparameters, packing, long context, LoRA", "8. Knowing it worked: evaluation, checkpoint selection, overfitting and forgetting", "9. The limits of imitation: exposure bias, compounding errors and DAgger", "10. SFT as a cold start for reinforcement learning", "Design patterns, pitfalls and checklist"],
   glossary: {
     'Best-fit decreasing': 'Packing heuristic: sort runs longest first and put each into the open pack it fits most tightly.',
     'Boundary-aware attention': 'Packed conversations attend only within themselves (cumulative sequence lengths, reset positions); cost Σ L² instead of (Σ L)².',
@@ -29,13 +23,13 @@
   },
   metrics: [['Weight', '⚖'], ['Kept', '✓'], ['Tokens', '≡'], ['Params', '▣']],
   learn: [
-    ['Token-mean vs sequence-mean, and the KL view', 1],
-    ['From message JSON to ADP to tokens and a mask', 3],
-    ['What rejection sampling costs', 5],
-    ['Mixing by tokens, not examples', 7],
-    ['Boundary-aware packing and LoRA sizing', 8],
-    ['Symptoms → causes: the failure-mode table', 11],
-    ['DAgger and the RL-aware cold start', 12],
+    ["Token-mean vs sequence-mean, and the KL view", 2],
+    ["From message JSON to ADP to tokens and a mask", 4],
+    ["What rejection sampling costs", 6],
+    ["Mixing by tokens, not examples", 8],
+    ["Boundary-aware packing and LoRA sizing", 9],
+    ["Symptoms → causes: the failure-mode table", 12],
+    ["DAgger and the RL-aware cold start", 13],
   ],
   // From the note's Practice questions.
   quiz: [
@@ -88,6 +82,13 @@
   links: [['raw', 'verifier'], ['raw', 'adp'], ['adp', 'render'], ['render', 'mask'], ['mask', 'packer'], ['packer', 'model'], ['model', 'harness'], ['harness', 'expert']],
   steps: [
     {
+      short: 'Start', tag: 'step', title: 'In plain words: the pipeline between a recording and a trained model',
+      show: ['raw', 'model'],
+      flows: [['raw', 'model', 'hs', 'many small steps', "Recorded runs do not go straight into training. They pass through several stages, and most bugs live in those stages."]],
+      text: `<p>L08 explained the idea of supervised fine-tuning: train a model to copy runs that worked. This lesson is the builder's view of doing it.</p><figure class="fig" data-fig="flow" data-d="Raw recordings>Check which ones passed>One common format>Render as text>Mark what to learn>Pack into batches>Train"><figcaption>The stages this lesson walks through, in order.</figcaption></figure><p>Three words used throughout. A <b>token</b> is a piece of text the model reads or writes. The <b>loss</b> is the number training tries to make small: how surprised the model is by the recorded next token. A <b>mask</b> says which tokens count toward that number.</p>`,
+      key: `When fine-tuning an agent goes wrong, the cause is almost always in the data pipeline, not in the training settings.`,
+    },
+    {
       short: 'Pipeline', tag: 'step', title: 'From recorded runs to weights',
       show: ['raw', 'model'],
       callouts: { raw: 'thoughts · tool calls · results' },
@@ -101,7 +102,7 @@
       callouts: { model: '50 vs 2,000 tokens → 2.4% vs 97.6%' },
       flows: [['raw', 'model', 'req', 'Σ m·log p / Z', "The masked objective is divided by a normaliser Z. Which one you pick decides how much each trajectory counts."]],
       metrics: { Weight: '5% · 20% · 75% (token-mean)' },
-      text: `<span class="formula">L(θ) = −(1/Z) Σ<sub>i</sub> Σ<sub>t</sub> m<sub>i,t</sub> log p<sub>θ</sub>(x<sub>i,t</sub> | x<sub>i,&lt;t</sub>)</span><table><tr><th>Normaliser</th><th>Effect</th></tr><tr><td>Token-mean (Z = Σ m)</td><td>long runs dominate</td></tr><tr><td>Sequence-mean</td><td>each run weighs 1/N</td></tr></table><p>Runs with 200, 800 and 3,000 trainable tokens: token-mean gives 5%, 20%, 75%; sequence-mean gives a third each.</p>`,
+      text: `<span class="formula">L(θ) = −(1/Z) Σ<sub>i</sub> Σ<sub>t</sub> m<sub>i,t</sub> log p<sub>θ</sub>(x<sub>i,t</sub> | x<sub>i,&lt;t</sub>)</span><table><tr><th>Normaliser</th><th>Effect</th></tr><tr><td>Token-mean (Z = Σ m)</td><td>long runs dominate</td></tr><tr><td>Sequence-mean</td><td>each run weighs 1/N</td></tr></table><p>Runs with 200, 800 and 3,000 trainable tokens: token-mean gives 5%, 20%, 75%; sequence-mean gives a third each.</p><figure class="fig" data-fig="bars" data-d="3,000-token run:75|800-token run:20|200-token run:5" data-unit="%" data-hi="0"><figcaption>Share of the training signal each run gets when every token counts equally. Long runs dominate.</figcaption></figure>`,
       key: `Know which one your trainer uses, and keep it constant across gradient accumulation.`,
     },
     {
@@ -116,7 +117,7 @@
       show: ['adp', 'render'],
       callouts: { adp: 'CodeAction · TextObservation' },
       flows: [['raw', 'adp', 'req', 'one converter per dataset', "Each dataset converts once into a typed schema; a web observation can keep both HTML and the accessibility tree."], ['adp', 'render', 'req', 'one renderer per harness', "Each harness gets one renderer, then the model's chat template produces tokens."]],
-      text: `<span class="formula">raw → ADP → harness renderer → chat template → tokens + mask</span><p>10 datasets × 4 harnesses = 40 pairwise converters; with ADP, 10 + 4 = 14. An 11th dataset costs 4 more pairwise, 1 with ADP.</p><p>Then validate: every tool call parses with the target harness's parser, and every conversation ends the way it expects.</p>`,
+      text: `<span class="formula">raw → ADP → harness renderer → chat template → tokens + mask</span><p>10 datasets × 4 harnesses = 40 pairwise converters; with ADP, 10 + 4 = 14. An 11th dataset costs 4 more pairwise, 1 with ADP.</p><p>Then validate: every tool call parses with the target harness's parser, and every conversation ends the way it expects.</p><figure class="fig" data-fig="bars" data-d="A converter for every pair:40|Through one shared format:14" data-unit="" data-hi="1"><figcaption>Converters needed for 10 datasets and 4 harnesses.</figcaption></figure>`,
       key: `Collect in two or more harnesses if the model will run in more than one, or it learns one harness's quirks instead of the task.`,
     },
     {
@@ -133,7 +134,7 @@
       callouts: { verifier: 'keep if verify(task, run)' },
       flows: [['raw', 'verifier', 'req', 'k = 4 attempts per task', "Run the teacher k times per task and keep the runs that pass the tests or answer key."], ['verifier', 'adp', 'res', '1 − (1 − p)^k kept', "With p = 0.2 and k = 4, a task yields at least one kept run with probability 1 − 0.8⁴ ≈ 0.59."]],
       metrics: { Kept: '≈ 59% of tasks (p = 0.2, k = 4)' },
-      text: `<p>The cost per kept trajectory is 1/p attempts, so hard tasks are expensive, and the tasks you can't solve never enter the data.</p><table><tr><th>Who ran it</th><th>Keep all</th><th>Keep passing</th></tr><tr><td>Stronger model</td><td>distillation</td><td>verify-then-imitate</td></tr><tr><td>The model itself</td><td>self-distillation</td><td>expert iteration (ReST)</td></tr></table>`,
+      text: `<p>The cost per kept trajectory is 1/p attempts, so hard tasks are expensive, and the tasks you can't solve never enter the data.</p><table><tr><th>Who ran it</th><th>Keep all</th><th>Keep passing</th></tr><tr><td>Stronger model</td><td>distillation</td><td>verify-then-imitate</td></tr><tr><td>The model itself</td><td>self-distillation</td><td>expert iteration (ReST)</td></tr></table><figure class="fig" data-fig="line" data-d="attempts needed per kept run:2,3.3,5,10,20,50" data-x="succeeds half the time,1 in 5,1 in 50" data-unit=""><figcaption>Keeping only runs that pass gets expensive fast on hard tasks, and impossible on tasks never solved.</figcaption></figure>`,
       key: `Teacher bake-off: distil from two teachers on a small budget and keep the one whose student scores best.`,
     },
     {
@@ -150,7 +151,7 @@
       callouts: { adp: 'w_d = s*_d / s_d' },
       flows: [['adp', 'render', 'req', 'per-domain multipliers', "Derive each domain's sampling multiplier from its target token share."]],
       metrics: { Tokens: 'safety: 40% of samples → 3.7% of tokens' },
-      text: `<table><tr><th>Domain</th><th>Examples × avg</th><th>Sample</th><th>Token</th></tr><tr><td>Coding</td><td>5,000 × 8K</td><td>50%</td><td>74.1%</td></tr><tr><td>Agentic</td><td>1,000 × 12K</td><td>10%</td><td>22.2%</td></tr><tr><td>Safety chat</td><td>4,000 × 500</td><td>40%</td><td><b>3.7%</b></td></tr></table><p>Reaching 15% safety tokens needs a multiplier of ~4.05.</p>`,
+      text: `<table><tr><th>Domain</th><th>Examples × avg</th><th>Sample</th><th>Token</th></tr><tr><td>Coding</td><td>5,000 × 8K</td><td>50%</td><td>74.1%</td></tr><tr><td>Agentic</td><td>1,000 × 12K</td><td>10%</td><td>22.2%</td></tr><tr><td>Safety chat</td><td>4,000 × 500</td><td>40%</td><td><b>3.7%</b></td></tr></table><p>Reaching 15% safety tokens needs a multiplier of ~4.05.</p><figure class="fig" data-fig="bars" data-d="Coding:50|Safety chat:40|Agentic:10" data-unit="%" data-hi="1"><figcaption>A mixture counted by examples.</figcaption></figure><figure class="fig" data-fig="bars" data-d="Coding:74.1|Agentic:22.2|Safety chat:3.7" data-unit="%" data-hi="2"><figcaption>The same mixture counted by tokens. Safety chat almost disappears.</figcaption></figure>`,
       key: `A multiplier above ~3–4 means memorisation risk: collect more data for that domain instead.`,
     },
     {
@@ -159,7 +160,7 @@
       callouts: { packer: '{30,25,9} {20,18,12,5} → 93%' },
       flows: [['mask', 'packer', 'req', 'tokens + mask', "Best-fit decreasing: longest first, each into the open row it fits most tightly, never truncated."], ['packer', 'model', 'req', 'Σ L² attention, not (Σ L)²', "Cumulative sequence lengths and reset position ids keep conversations from attending to each other."]],
       metrics: { Tokens: '93% row utilisation' },
-      text: `<p>For a pack of 19K, 15K, 11K and 8K runs, boundary-aware attention costs 19² + 15² + 11² + 8² = 771 versus 53² = 2,809 million token-pairs: <b>3.6× less</b>, and also the correct computation.</p><p>A truncated trajectory teaches acting without its observation or ending, a source of hallucinations in long runs. Reject over-length runs instead.</p>`,
+      text: `<p>For a pack of 19K, 15K, 11K and 8K runs, boundary-aware attention costs 19² + 15² + 11² + 8² = 771 versus 53² = 2,809 million token-pairs: <b>3.6× less</b>, and also the correct computation.</p><p>A truncated trajectory teaches acting without its observation or ending, a source of hallucinations in long runs. Reject over-length runs instead.</p><figure class="fig" data-fig="bars" data-d="Everything attends to everything:2809|Each run attends only to itself:771" data-unit="" data-hi="1"><figcaption>Attention cost for one pack of four runs, in millions of token pairs.</figcaption></figure>`,
       key: `Keep identical prompts in different packs, then shuffle packs.`,
     },
     {
@@ -193,14 +194,14 @@
       callouts: { expert: 'label the learner\'s states' },
       flows: [['harness', 'expert', 'req', 'states the learner visited', "Let the student act; the expert labels the states it actually reached. Aggregate and never drop old data."], ['expert', 'model', 'res', 'aggregate + retrain', "Behaviour cloning's cost can grow like T²ε; DAgger brings it to about Tε."]],
       metrics: { Kept: '0.97⁴⁰ ≈ 30% error-free' },
-      text: `<span class="formula">J(π<sub>BC</sub>) ≤ J(π*) + T²ε  vs  J(π<sub>DAgger</sub>) ≤ J(π*) + uTε<sub>N</sub> + O(1)</span><p>At ε = 1% a 40-step run is error-free 67% of the time; at 3%, only 30%. Each first error puts the model in untrained states.</p>`,
+      text: `<span class="formula">J(π<sub>BC</sub>) ≤ J(π*) + T²ε  vs  J(π<sub>DAgger</sub>) ≤ J(π*) + uTε<sub>N</sub> + O(1)</span><p>At ε = 1% a 40-step run is error-free 67% of the time; at 3%, only 30%. Each first error puts the model in untrained states.</p><figure class="fig" data-fig="bars" data-d="1% error per step:67|3% error per step:30" data-unit="%" data-hi="1"><figcaption>Chance a 40-step run contains no mistake at all.</figcaption></figure>`,
       key: `On-policy distillation is the LLM-era DAgger: the student generates histories, the teacher labels them.`,
     },
     {
       short: 'Cold start', tag: 'insight', title: 'Choose the checkpoint with RL in mind',
       callouts: { model: 'ColdSFT 15.1 → +RL 21.7' },
       flows: [['harness', 'model', 'res', 'pick for RL gain', "Select the SFT checkpoint by how well RL improves it, not by its own best score."]],
-      text: `<table><tr><th>Recipe (8B)</th><th>Avg</th></tr><tr><td>Base</td><td>2.7</td></tr><tr><td>RL, no SFT</td><td>3.6</td></tr><tr><td>Cold-start SFT</td><td>15.1</td></tr><tr><td>Best SFT</td><td>15.9</td></tr><tr><td>Cold-start SFT + RL</td><td><b>21.7</b></td></tr></table><p>Rewards [0, 0, 0, 0] give zero GRPO advantage: a base model that can't yet emit a parseable tool call sits there on most tasks.</p>`,
+      text: `<figure class="fig" data-fig="bars" data-d="SFT, then RL:21.7|Best SFT:15.9|Cold-start SFT:15.1|RL, no SFT:3.6|Base:2.7" data-unit="" data-hi="0"></figure><table><tr><th>Recipe (8B)</th><th>Avg</th></tr><tr><td>Base</td><td>2.7</td></tr><tr><td>RL, no SFT</td><td>3.6</td></tr><tr><td>Cold-start SFT</td><td>15.1</td></tr><tr><td>Best SFT</td><td>15.9</td></tr><tr><td>Cold-start SFT + RL</td><td><b>21.7</b></td></tr></table><p>Rewards [0, 0, 0, 0] give zero GRPO advantage: a base model that can't yet emit a parseable tool call sits there on most tasks.</p>`,
       key: `Mid-train then SFT when you control the base model and have lots of agentic data (AgentFounder).`,
     },
     {

@@ -8,13 +8,7 @@
   minutes: 40,
   summary: 'Inside a memory system: CoALA\'s memory types, the write path, recency–importance–relevance scoring, BM25 + dense fusion, skill triggers, SkillRefiner, memory poisoning and user models.',
   notePath: 'Topics/T04 - Agent Memory and Skills',
-  noteSections: ['2. A taxonomy of memory: from cognitive science to CoALA', 'Why raw history does not scale: cumulative input cost',
-    '5. Writing memory: triggers, induction, judging and admission', 'Recency, importance and relevance scoring (Generative Agents)',
-    'Dense scoring, fusion and diversity', '6. Reading memory: retrieval, scoring and the cost of over-retrieval',
-    '10. Skills inside a framework: AgentContext and triggers in OpenHands (L14)', '11. Learning skills from automation runs: SkillRefiner (L14)',
-    '12. Instructions, executable skills and fixed workflows (L15)', '9. Safety and evaluation of memory',
-    '14. Persistent state as an attack surface: what L13 adds', 'L19 · Memory about the user (ToM-SWE)',
-    '9. Safety and evaluation of memory', "Builder's checklist"],
+  noteSections: ["2. A taxonomy of memory: from cognitive science to CoALA", "2. A taxonomy of memory: from cognitive science to CoALA", "Why raw history does not scale: cumulative input cost", "5. Writing memory: triggers, induction, judging and admission", "Recency, importance and relevance scoring (Generative Agents)", "Dense scoring, fusion and diversity", "6. Reading memory: retrieval, scoring and the cost of over-retrieval", "10. Skills inside a framework: AgentContext and triggers in OpenHands (L14)", "11. Learning skills from automation runs: SkillRefiner (L14)", "12. Instructions, executable skills and fixed workflows (L15)", "9. Safety and evaluation of memory", "14. Persistent state as an attack surface: what L13 adds", "L19 · Memory about the user (ToM-SWE)", "9. Safety and evaluation of memory", "Builder's checklist"],
   // from the note's Glossary table
   glossary: {
     'BM25': 'Lexical ranking function scoring documents by query-term frequency, inverse document frequency and length normalisation.',
@@ -33,14 +27,14 @@
   },
   metrics: [['Context', '≡'], ['Retrieved', '◎'], ['Trust', '◆'], ['Success', '✓']],
   learn: [
-    ['Mapping memory types onto agent components (CoALA)', 0],
-    ['The write path: trigger, judge, induce, admit', 2],
-    ['Scoring by recency, importance and relevance', 3],
-    ['Hybrid retrieval with BM25, dense and RRF', 4],
-    ['Skill triggers and SkillRefiner', 6],
-    ['Memory poisoning and the controls against it', 9],
-    ['Memory about the user', 11],
-    ['Evaluating memory', 12],
+    ["Mapping memory types onto agent components (CoALA)", 1],
+    ["The write path: trigger, judge, induce, admit", 3],
+    ["Scoring by recency, importance and relevance", 4],
+    ["Hybrid retrieval with BM25, dense and RRF", 5],
+    ["Skill triggers and SkillRefiner", 7],
+    ["Memory poisoning and the controls against it", 10],
+    ["Memory about the user", 12],
+    ["Evaluating memory", 13],
   ],
   // From the note's Practice questions.
   quiz: [
@@ -90,6 +84,13 @@
   links: [['agent', 'writer'], ['writer', 'episodic'], ['writer', 'semantic'], ['writer', 'procedural'], ['retriever', 'agent'], ['retriever', 'semantic'], ['retriever', 'episodic'], ['web', 'agent'], ['user', 'agent']],
   steps: [
     {
+      short: 'Start', tag: 'step', title: 'In plain words: memory is writing, reading and guarding',
+      show: ['agent', 'writer'],
+      flows: [['agent', 'writer', 'req', 'something worth keeping?', "After a task, something has to decide what is worth saving, and in what form."]],
+      text: `<p>L04 showed that agents improve by saving experience outside the model. This lesson opens the machinery. A memory system has three jobs:</p><figure class="fig" data-fig="flow" data-d="Write;decide what to keep>Read;find the right thing later>Defend;stop bad entries getting in"><figcaption>Most systems get reading mostly right and writing mostly wrong.</figcaption></figure><p><b>Writing</b> is hard because nobody knows, at the moment of saving, whether a note will ever be useful. <b>Reading</b> is hard because the best match by wording is often not the most helpful. <b>Defending</b> matters because a saved note is read later as if it were trustworthy.</p>`,
+      key: `Memory is a database, a search system and a way to be attacked, all at once.`,
+    },
+    {
       short: 'CoALA', tag: 'step', title: 'Memory types, mapped onto an agent',
       show: ['agent', 'writer', 'episodic', 'semantic', 'procedural', 'retriever'],
       callouts: { agent: 'retrieve and learn are actions' },
@@ -110,14 +111,14 @@
       short: 'Write', tag: 'technique', title: 'The write path',
       callouts: { writer: 'trigger → judge → induce → admit' },
       flows: [['agent', 'writer', 'req', 'episode ends', "A trigger fires: after each turn, at the end of an episode, only on success, only on failure, or when enough has accumulated."], ['writer', 'episodic', 'hs', 'trajectory', "The raw trajectory can be kept as an episode."], ['writer', 'semantic', 'hs', 'fact or lesson (Mem0 op)', "A fact or lesson goes through conflict resolution: ADD, UPDATE, DELETE or NOOP."], ['writer', 'procedural', 'hs', 'skill, only after a test', "A code skill is admitted only after the agent re-solves the task with it."]],
-      text: `<p>Writing is the hardest part, because a record's value is unknown when it's written.</p><ul><li><b>Trigger</b>: Generative Agents reflects when the summed importance of recent events passes 150, two or three times a game day.</li><li><b>Judge</b>: with no ground truth, an LLM predicts success; ASI also checks the skill was actually used.</li><li><b>Induce</b>: drop specifics, name the pattern, parameterise what varies.</li><li><b>Admit</b>: executable tests (SkillWeaver), linters, or human review.</li></ul>`,
+      text: `<p>Writing is the hardest part, because a record's value is unknown when it's written.</p><ul><li><b>Trigger</b>: Generative Agents reflects when the summed importance of recent events passes 150, two or three times a game day.</li><li><b>Judge</b>: with no ground truth, an LLM predicts success; ASI also checks the skill was actually used.</li><li><b>Induce</b>: drop specifics, name the pattern, parameterise what varies.</li><li><b>Admit</b>: executable tests (SkillWeaver), linters, or human review.</li></ul><figure class="fig" data-fig="flow" data-d="Trigger;when to consider saving>Judge;did it work>Induce;strip the specifics>Admit;test before storing" data-hi="3"><figcaption>The write path. Each box is a place a bad memory can be stopped.</figcaption></figure>`,
       key: `"If the task succeeded, save the solution" is wrong. Task success says nothing about whether saving part of it is worthwhile; admission is a bet on future reuse.`,
     },
     {
       short: 'Score', tag: 'technique', title: 'Recency, importance and relevance',
       callouts: { semantic: 'importance 1–10 at write time' },
       flows: [['retriever', 'semantic', 'req', 'score candidates', "Each candidate gets three scores: recency, importance and relevance."], ['semantic', 'retriever', 'res', 'weighted sum, min-max normalised', "Each is normalised over the candidates and summed with equal weights."]],
-      text: `<span class="formula">rec = 0.995^(hours since last access)<br>imp ∈ {1 to 10} (LLM-rated at write time)<br>rel = cos(e_q, e_i)<br>score = norm(rec) + norm(imp) + norm(rel)</span><p>Recency halves after ln 2 / 0.005 ≈ <b>138 hours</b>: 0.887 after a day, 0.431 after a week. Because it resets on <em>access</em>, frequently retrieved memories stay fresh, a crude version of the spacing effect.</p>`,
+      text: `<span class="formula">rec = 0.995^(hours since last access)<br>imp ∈ {1 to 10} (LLM-rated at write time)<br>rel = cos(e_q, e_i)<br>score = norm(rec) + norm(imp) + norm(rel)</span><p>Recency halves after ln 2 / 0.005 ≈ <b>138 hours</b>: 0.887 after a day, 0.431 after a week. Because it resets on <em>access</em>, frequently retrieved memories stay fresh, a crude version of the spacing effect.</p><figure class="fig" data-fig="line" data-d="recency score:100,88.7,78.6,69.7,61.8,54.8,48.6,43.1" data-x="now,3 days,1 week" data-unit="%" data-max="100"><figcaption>A memory that is never read again fades by half in about 138 hours. Reading it resets the clock.</figcaption></figure>`,
       key: `It's a sum, so a very important but irrelevant memory can outrank a relevant one. Min-max scores are relative to the candidate set.`,
     },
     {
@@ -133,7 +134,7 @@
       callouts: { retriever: 'threshold > fixed k' },
       flows: [['agent', 'retriever', 'req', 'agent-driven search', "Agent-driven: the model decides when to search and what to ask. Adaptive, but it may forget to look."], ['retriever', 'agent', 'res', 'harness-driven top results', "Harness-driven: code searches on every turn with the user message and injects the results. Predictable, but blind to the agent's reasoning."]],
       metrics: { Retrieved: '1 is best (49.7); 4 → 44.4' },
-      text: `<p>Progressive disclosure for skills is retrieval <em>by the model</em>: its "embedding" is reading a one-line description. That works for tens of skills; with thousands you need a search step first. L10's AgentIR improves retrieval by giving the retriever the agent's information need, not just the query.</p><p>ReasoningBank: 39.0 with no memory, <b>49.7</b> with one experience, then 46.0, 45.5, 44.4. A third reason beyond irrelevance and capacity: <b>interference</b>, where the model blends two similar procedures.</p>`,
+      text: `<p>Progressive disclosure for skills is retrieval <em>by the model</em>: its "embedding" is reading a one-line description. That works for tens of skills; with thousands you need a search step first. L10's AgentIR improves retrieval by giving the retriever the agent's information need, not just the query.</p><p>ReasoningBank: 39.0 with no memory, <b>49.7</b> with one experience, then 46.0, 45.5, 44.4. A third reason beyond irrelevance and capacity: <b>interference</b>, where the model blends two similar procedures.</p><figure class="fig" data-fig="bars" data-d="No memory:39|1 retrieved experience:49.7|2:46|3:45.5|4:44.4" data-unit="%" data-hi="1"><figcaption>ReasoningBank. One good memory helps most. More of them start to interfere.</figcaption></figure>`,
       key: `Treat k as a hyperparameter to tune on your tasks, prefer a relevance threshold, and let the agent ask for more.`,
     },
     {
@@ -148,7 +149,7 @@
       callouts: { procedural: 'S₀ → S₁' },
       flows: [['episodic', 'writer', 'res', 'traces + evidence', "Each automation run's trace is scored and summarised with its evidence: test output or the reviewer's verdict."], ['writer', 'procedural', 'hs', 'one edit per outcome cluster', "Summaries are clustered separately for successes and failures, and one edit is proposed per cluster."], ['writer', 'procedural', 'hs', 'gated edits merged', "Failure-derived edits must be supported by their evidence. The accepted edits are merged into the skill."]],
       metrics: { Success: 'DAPO-Math 53.5 → 64.0' },
-      text: `<ol><li>Summarise each trace with its evidence.</li><li>Embed and cluster within success and failure partitions.</li><li>Propose one edit per cluster: keep what worked, fix what failed.</li><li><b>Gate</b> failure-derived edits on evidence.</li><li>Merge into S₀ to get S₁.</li></ol><p>Gains track headroom: MiniMax-M2.7 on DAPO-Math 53.5 → 64.0, but a strong human skill at 86.0 barely moves. PR-review F1 stays below 0.2 for every method.</p>`,
+      text: `<ol><li>Summarise each trace with its evidence.</li><li>Embed and cluster within success and failure partitions.</li><li>Propose one edit per cluster: keep what worked, fix what failed.</li><li><b>Gate</b> failure-derived edits on evidence.</li><li>Merge into S₀ to get S₁.</li></ol><p>Gains track headroom: MiniMax-M2.7 on DAPO-Math 53.5 → 64.0, but a strong human skill at 86.0 barely moves. PR-review F1 stays below 0.2 for every method.</p><figure class="fig" data-fig="bars" data-d="Before refinement:53.5|After learning from a thousand runs:64" data-unit="%" data-hi="1"><figcaption>MiniMax-M2.7 on DAPO-Math. Gains are large where there was room to improve.</figcaption></figure>`,
       key: `Refinement can regress (GEPA dropped one row 79.0 → 73.0), so every edit needs held-out evaluation before it ships.`,
     },
     {
@@ -164,7 +165,7 @@
       callouts: { web: 'hidden instruction in a review' },
       flows: [['web', 'agent', 'res', 'page with a planted instruction', "During an ordinary run, the agent reads a page containing text an attacker wrote."], ['agent', 'writer', 'req', 'stores a "lesson" from it', "The run writes what looks like a useful lesson. It inherits the trust of everything that run read."], ['semantic', 'agent', 'res', 'retrieved later, trusted', "Weeks later a different, more privileged run retrieves it, and treats it as trusted memory."]],
       metrics: { Trust: 'poisoned' },
-      text: `<ul><li><b>AgentPoison</b>: over 80% attack success with under 0.1% of memory poisoned and under 1% impact on benign tasks.</li><li><b>MINJA</b>: no write access needed; ordinary queries steer the agent into storing malicious reasoning itself.</li><li><b>PoisonedRAG</b>: 5 crafted texts per target question in a store of millions, ~90% success.</li><li><b>Skill supply chain</b>: a skill is instructions plus code the agent will run.</li></ul>`,
+      text: `<ul><li><b>AgentPoison</b>: over 80% attack success with under 0.1% of memory poisoned and under 1% impact on benign tasks.</li><li><b>MINJA</b>: no write access needed; ordinary queries steer the agent into storing malicious reasoning itself.</li><li><b>PoisonedRAG</b>: 5 crafted texts per target question in a store of millions, ~90% success.</li><li><b>Skill supply chain</b>: a skill is instructions plus code the agent will run.</li></ul><figure class="fig" data-fig="bars" data-d="PoisonedRAG, 5 crafted texts among millions, about:90|AgentPoison, under 0.1% of memory poisoned, over:80" data-unit="%" data-hi="-1"><figcaption>Attack success rate. A tiny number of planted entries is enough.</figcaption></figure>`,
       key: `Memory is prompt injection with a time delay: written in a low-trust run, read in a high-trust one, and neither looks malicious alone.`,
     },
     {
@@ -182,14 +183,14 @@
       callouts: { user: '"make me a website"' },
       flows: [['user', 'agent', 'req', '"make me a website"', "An underspecified request. Without context the agent guessed a shopping site and wasted 30 minutes."], ['agent', 'semantic', 'req', 'consult the user model', "With ToM-SWE, the coding agent asks a lightweight theory-of-mind agent when instructions leave a gap."], ['semantic', 'agent', 'res', 'Vercel · academic · concise', "It answers from a hierarchical model built offline from past sessions: prefers Vercel, academic style, concise communication."]],
       metrics: { Success: '59.7% vs 18.1% (stateful SWE)' },
-      text: `<p>In the wild, users accepted <b>74.7%</b> of 174 suggestions, partially accepted 11.5%, rejected 13.8%. It helps most on <em>somewhat</em> underspecified queries with prior context.</p><table><tr><th>Store</th><th>About</th><th>Read when</th></tr><tr><td>Task memory</td><td>environment, past attempts</td><td>relevant to the step</td></tr><tr><td>Skill</td><td>how to do a kind of task</td><td>trigger or call</td></tr><tr><td>User model</td><td>what this person wants</td><td>instructions leave a gap</td></tr></table>`,
+      text: `<figure class="fig" data-fig="stack" data-d="Accepted:74.7|Partly accepted:11.5|Rejected:13.8" data-unit="%" data-hi="0"><figcaption>What users did with 174 suggestions made from a model of their preferences.</figcaption></figure><p>In the wild, users accepted <b>74.7%</b> of 174 suggestions, partially accepted 11.5%, rejected 13.8%. It helps most on <em>somewhat</em> underspecified queries with prior context.</p><table><tr><th>Store</th><th>About</th><th>Read when</th></tr><tr><td>Task memory</td><td>environment, past attempts</td><td>relevant to the step</td></tr><tr><td>Skill</td><td>how to do a kind of task</td><td>trigger or call</td></tr><tr><td>User model</td><td>what this person wants</td><td>instructions leave a gap</td></tr></table>`,
       key: `A caution from deployment: PULSE's A/B tests on 15k+ OpenHands users found reducing memory made no significant difference. Memory features must prove themselves on real users.`,
     },
     {
       short: 'Evaluate', tag: 'step', title: 'Evaluating memory',
       callouts: { retriever: 'same tasks, with and without' },
       flows: [['retriever', 'agent', 'res', 'paired runs', "The core design is paired evaluation: the same tasks with and without memory."]],
-      text: `<ul><li><b>Online cumulative success</b> (AWM, ASI): measures compounding.</li><li><b>Efficiency</b>: steps, tokens, latency (ASI 24.5 → 15.0 steps).</li><li><b>Sensitivity</b>: judge accuracy, number retrieved, successes vs failures.</li><li><b>Transfer</b>: induce on one site, test on another.</li><li><b>Benchmarks</b>: LoCoMo (~300 turns over up to 35 sessions); LongMemEval (500 questions; assistants dropped ~30% over long interactions); MemoryAgentBench (no method masters retrieval, test-time learning, long-range understanding and forgetting together).</li></ul>`,
+      text: `<ul><li><b>Online cumulative success</b> (AWM, ASI): measures compounding.</li><li><b>Efficiency</b>: steps, tokens, latency (ASI 24.5 → 15.0 steps).</li><li><b>Sensitivity</b>: judge accuracy, number retrieved, successes vs failures.</li><li><b>Transfer</b>: induce on one site, test on another.</li><li><b>Benchmarks</b>: LoCoMo (~300 turns over up to 35 sessions); LongMemEval (500 questions; assistants dropped ~30% over long interactions); MemoryAgentBench (no method masters retrieval, test-time learning, long-range understanding and forgetting together).</li></ul><figure class="fig" data-fig="bars" data-d="Without skills:24.5|With code skills:15" data-unit="" data-hi="1"><figcaption>Steps per task. Code skills are the kind of memory that makes an agent faster.</figcaption></figure>`,
       key: `A high memory-benchmark score measures recall and task gains, not robustness to adversarial writes, privacy or drift. Test those separately.`,
     },
     {

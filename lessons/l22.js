@@ -8,11 +8,7 @@
   minutes: 35,
   summary: 'Generation is cheap; verification is expensive. The verification ladder from human labels to environments, developer tests and simulated users; why the next rung is missing for week-long work; and the two pillars, reliability and trust: continuous evaluation, pass^k, evidence with the output, attention where it matters, and earned autonomy.',
   notePath: 'Lectures/L22 - How to Trust Your AI Agents',
-  noteSections: ['1. The question: what goes between "review every line" and "YOLO"?', '2. Part 1: how evaluation shaped the field',
-    '4. WebShop (2022): a realistic environment with an automatic reward', '5. SWE-bench (2023): real tasks checked by developers\' tests (Rung 3)',
-    '6. τ-bench (2024): simulated users, final-state checks and pass^k (Rung 4)', '7. The verification ladder, assembled', '8. The current landscape (slide 13)',
-    '9. Time horizons: the next rung is missing (slide 14)', '10. Part 3: the verification problem (slide 15)', '11. Two pillars: reliability and trust (slide 16)',
-    '12. Pillar 1: reliability', '12. Pillar 1: reliability', '13. Pillar 2: trust', '13. Pillar 2: trust', '14. Closing: verification has to keep pace (slide 25)'],
+  noteSections: ["1. The question: what goes between \"review every line\" and \"YOLO\"?", "1. The question: what goes between \"review every line\" and \"YOLO\"?", "2. Part 1: how evaluation shaped the field", "4. WebShop (2022): a realistic environment with an automatic reward", "5. SWE-bench (2023): real tasks checked by developers' tests (Rung 3)", "6. τ-bench (2024): simulated users, final-state checks and pass^k (Rung 4)", "7. The verification ladder, assembled", "8. The current landscape (slide 13)", "9. Time horizons: the next rung is missing (slide 14)", "10. Part 3: the verification problem (slide 15)", "11. Two pillars: reliability and trust (slide 16)", "12. Pillar 1: reliability", "12. Pillar 1: reliability", "13. Pillar 2: trust", "13. Pillar 2: trust", "14. Closing: verification has to keep pace (slide 25)"],
   glossary: {
     'Calibrated trust': 'Trust that matches the automation\'s actual capability (Lee and See, 2004); avoids misuse and disuse.',
     'Earned autonomy': 'Per-task-type freedom that grows with track record and shrinks after failures, like driving-automation levels.',
@@ -24,12 +20,12 @@
   },
   metrics: [['Rung', '▲'], ['pass@1', '✓'], ['pass^k', '⟲'], ['Autonomy', '◔']],
   learn: [
-    ['Generation is cheap; verification is expensive', 0],
-    ['Four rungs: labels, environments, tests, simulated users', 1],
-    ['Why the fifth rung is missing', 7],
-    ['Reliability vs trust, and the 2 × 2', 9],
-    ['Continuous evaluation, pass^k and trajectory scoring', 10],
-    ['Evidence, attention and earned autonomy', 12],
+    ["Generation is cheap; verification is expensive", 1],
+    ["Four rungs: labels, environments, tests, simulated users", 2],
+    ["Why the fifth rung is missing", 8],
+    ["Reliability vs trust, and the 2 × 2", 10],
+    ["Continuous evaluation, pass^k and trajectory scoring", 11],
+    ["Evidence, attention and earned autonomy", 13],
   ],
   // From the note's Self-check.
   quiz: [
@@ -82,6 +78,13 @@
   links: [['human', 'agent'], ['labels', 'env'], ['env', 'tests'], ['tests', 'sim'], ['sim', 'rung5'], ['agent', 'record'], ['agent', 'evidence'], ['evidence', 'human']],
   steps: [
     {
+      short: 'Start', tag: 'step', title: 'In plain words: who checks the agent\'s work?',
+      show: ['human', 'agent'],
+      flows: [['agent', 'human', 'res', 'here is a week of work', "An agent can produce a great deal very quickly."], ['human', 'agent', 'hs', 'is it right?', "A person now has to decide whether to trust it. Reading all of it may take longer than doing it."]],
+      text: `<p>Agents have made <b>producing</b> work cheap. They have not made <b>checking</b> it cheap. For a long task, deciding whether the result is right can take a person longer than the agent took to make it.</p><figure class="fig" data-fig="flow" data-d="Read every line;safe, and no faster than doing it yourself>Something in between;the subject of this lesson>Trust it blindly;fast, until it is wrong"></figure><p>The history of AI can be read as a search for cheaper checking: first people labelled every answer, then programs scored the results, then existing software tests did, then simulated users. Each step checked more, and each had blind spots.</p><p>For work that takes days there is no ready-made check yet. The lesson ends with what to do in the meantime: measure reliability, ask the agent to show evidence, point reviewers at the risky parts, and give autonomy only as it is earned.</p>`,
+      key: `The limit on using agents is no longer what they can produce. It is what we can verify.`,
+    },
+    {
       short: 'YOLO?', tag: 'problem', title: 'Between "review every line" and YOLO',
       show: ['human', 'agent'],
       callouts: { agent: 'generation is cheap' },
@@ -96,7 +99,7 @@
       callouts: { labels: 'pay once, check free' },
       flows: [['labels', 'agent', 'res', 'gold labels', "The task era: define a narrow task, pay humans for gold labels, train, report accuracy."]],
       metrics: { Rung: '1' },
-      text: `<p>Demo era: "success = impressive demo" (SHRDLU, ELIZA), each in its own small world.</p><table><tr><th>Benchmark</th><th>Years to human level</th></tr><tr><td>MNIST (1998)</td><td>~18</td></tr><tr><td>ImageNet (2009)</td><td>~6</td></tr><tr><td>GLUE (2018)</td><td>~1</td></tr></table>`,
+      text: `<p>Demo era: "success = impressive demo" (SHRDLU, ELIZA), each in its own small world.</p><table><tr><th>Benchmark</th><th>Years to human level</th></tr><tr><td>MNIST (1998)</td><td>~18</td></tr><tr><td>ImageNet (2009)</td><td>~6</td></tr><tr><td>GLUE (2018)</td><td>~1</td></tr></table><figure class="fig" data-fig="bars" data-d="MNIST, 1998:18|ImageNet, 2009:6|GLUE, 2018:1" data-unit=" yr" data-hi="2"><figcaption>Years from a benchmark's release until models matched people on it.</figcaption></figure>`,
       key: `"Human-level" on a saturated benchmark means it can no longer tell models apart, not human-level skill.`,
     },
     {
@@ -123,14 +126,14 @@
       callouts: { sim: 'reservations DB correct?' },
       flows: [['agent', 'sim', 'req', 'converse + call tools', "τ-bench: an LLM user, a policy document and tools; success is judged on the final database state, not the wording."], ['sim', 'agent', 'res', 'pass^k', "The agent must solve the same task on all k tries."]],
       metrics: { Rung: '4', 'pass^k': 'falls fast with k' },
-      text: `<span class="formula">pass@k = E[1 − (1 − p)<sup>k</sup>],  pass^k = E[p<sup>k</sup>]</span><p>A task with p = 0.6 contributes 0.6⁸ ≈ 0.017 to pass^8 but ≈ 0.999 to pass@8.</p>`,
+      text: `<span class="formula">pass@k = E[1 − (1 − p)<sup>k</sup>],  pass^k = E[p<sup>k</sup>]</span><p>A task with p = 0.6 contributes 0.6⁸ ≈ 0.017 to pass^8 but ≈ 0.999 to pass@8.</p><figure class="fig" data-fig="bars" data-d="At least one of 8 runs works:99.9|All 8 runs work:1.7" data-unit="%" data-hi="1"><figcaption>A task the agent gets right 60% of the time. Capable and reliable are different things.</figcaption></figure>`,
       key: `Capability (pass@1) and reliability (pass^k) come apart.`,
     },
     {
       short: 'Ladder', tag: 'insight', title: 'More automation, narrower tasks',
       callouts: { labels: 'paid per label', sim: 'model calls per run' },
       flows: [['labels', 'env', 'hs', 'automate more…', "Each step automates more of the checking."], ['tests', 'sim', 'hs', '…for fewer tasks', "…but for a narrower set of tasks."]],
-      text: `<table><tr><th>Rung</th><th>Who decides</th><th>Falls short</th></tr><tr><td>1 Human labels</td><td>annotators, once</td><td>saturates</td></tr><tr><td>2 Environment reward</td><td>a program</td><td>proxy</td></tr><tr><td>3 Developer tests</td><td>existing tests</td><td>incomplete</td></tr><tr><td>4 Simulated user + state</td><td>LLM user + DB check</td><td>one pass ≠ reliability</td></tr><tr><td>5 ?</td><td>—</td><td>long tasks, no ready check</td></tr></table>`,
+      text: `<figure class="fig" data-fig="flow" data-d="1 People label answers;accurate, slow>2 The environment scores it;scales, but a proxy>3 Existing tests decide;free, but incomplete>4 A simulated user and a final check;realistic, one pass only>5 Still missing;long work with no ready check" data-hi="4"><figcaption>The verification ladder. Each rung automates more and covers less.</figcaption></figure><table><tr><th>Rung</th><th>Who decides</th><th>Falls short</th></tr><tr><td>1 Human labels</td><td>annotators, once</td><td>saturates</td></tr><tr><td>2 Environment reward</td><td>a program</td><td>proxy</td></tr><tr><td>3 Developer tests</td><td>existing tests</td><td>incomplete</td></tr><tr><td>4 Simulated user + state</td><td>LLM user + DB check</td><td>one pass ≠ reliability</td></tr><tr><td>5 ?</td><td>—</td><td>long tasks, no ready check</td></tr></table>`,
       key: `Higher isn't better: pick the highest rung that still measures what you care about.`,
     },
     {
@@ -161,7 +164,7 @@
       state: {},
       callouts: { human: 'delegate · blind faith · spot-check · don\'t use' },
       flows: [['agent', 'human', 'res', 'which cell?', "Reliability is a property of the agent; trust is a property of the person and agent together."]],
-      text: `<table><tr><th></th><th>Easy to verify</th><th>Hard to verify</th></tr><tr><td>Reliable</td><td><b>Delegate</b></td><td>Blind faith</td></tr><tr><td>Unreliable</td><td>Spot-check</td><td>Don't use</td></tr></table><p>Lee and See (2004): trust should be <b>calibrated</b> to actual capability. Over-trust leads to misuse; under-trust to disuse.</p>`,
+      text: `<table><tr><th></th><th>Easy to verify</th><th>Hard to verify</th></tr><tr><td>Reliable</td><td><b>Delegate</b></td><td>Blind faith</td></tr><tr><td>Unreliable</td><td>Spot-check</td><td>Don't use</td></tr></table><p>Lee and See (2004): trust should be <b>calibrated</b> to actual capability. Over-trust leads to misuse; under-trust to disuse.</p><figure class="fig" data-fig="flow" data-d="Reliable and easy to verify;delegate>Unreliable but easy to verify;spot-check>Reliable but hard to verify;you are trusting blindly>Unreliable and hard to verify;do not use" data-hi="-1"><figcaption>Where a task sits decides how to use an agent for it.</figcaption></figure>`,
       key: `Two levers: move the agent up a row (more reliable) or the task left a column (easier to verify).`,
     },
     {
@@ -177,7 +180,7 @@
       short: 'Scale', tag: 'technique', title: 'Rare failures, whole trajectories',
       callouts: { record: '1/1000 → 100 runs: 9.5%' },
       flows: [['record', 'human', 'req', 'step 3: skipped ID check', "A refund run ends in the right database state, but the agent skipped identity verification: a policy violation a final-state check misses."]],
-      text: `<p>Thousands to millions of simulated runs; group the failures to see which kinds you have. A 1-in-1,000 failure shows up in 100 runs only 9.5% of the time, and about 10 times in 10,000.</p><p>Score each step and route it by three signals: checker confidence, stakes, and the human budget. Sure pass or fail needs no human; unsure and high-stakes goes to a person.</p>`,
+      text: `<p>Thousands to millions of simulated runs; group the failures to see which kinds you have. A 1-in-1,000 failure shows up in 100 runs only 9.5% of the time, and about 10 times in 10,000.</p><p>Score each step and route it by three signals: checker confidence, stakes, and the human budget. Sure pass or fail needs no human; unsure and high-stakes goes to a person.</p><figure class="fig" data-fig="bars" data-d="In 100 runs:9.5|In 1,000 runs:63.2|In 10,000 runs:99.9" data-unit="%" data-hi="0"><figcaption>Chance of seeing a failure that happens once in a thousand runs.</figcaption></figure>`,
       key: `Final-state checks are not enough.`,
     },
     {
@@ -201,7 +204,7 @@
       callouts: { rung5: 'measure · evidence · attention · autonomy' },
       flows: [['record', 'agent', 'hs', 'promote or demote per task type', "Freedom grows with track record on a task type, and shrinks after failures or drift."]],
       metrics: { Autonomy: 'levels 1–5, per task type' },
-      text: `<table><tr><th>Level</th><th>Who does what</th></tr><tr><td>1 Suggest</td><td>person does the work</td></tr><tr><td>2 Draft</td><td>person approves every step</td></tr><tr><td>3 Act, ask on risky steps</td><td>risky steps need approval</td></tr><tr><td>4 Act, sample audits</td><td>a sample is checked afterwards</td></tr><tr><td>5 Act alone</td><td>on this task type only</td></tr></table><p>Rung 5 isn't one benchmark: it's reliability measured at scale, evidence with the output, attention where it matters, and earned autonomy.</p>`,
+      text: `<figure class="fig" data-fig="flow" data-d="1 Suggest;the person does the work>2 Draft;the person approves every step>3 Act, but ask on risky steps>4 Act, with a sample checked afterwards>5 Act alone, on this kind of task only" data-hi="2"><figcaption>Autonomy is granted one level at a time, per kind of task, on the strength of a record.</figcaption></figure><table><tr><th>Level</th><th>Who does what</th></tr><tr><td>1 Suggest</td><td>person does the work</td></tr><tr><td>2 Draft</td><td>person approves every step</td></tr><tr><td>3 Act, ask on risky steps</td><td>risky steps need approval</td></tr><tr><td>4 Act, sample audits</td><td>a sample is checked afterwards</td></tr><tr><td>5 Act alone</td><td>on this task type only</td></tr></table><p>Rung 5 isn't one benchmark: it's reliability measured at scale, evidence with the output, attention where it matters, and earned autonomy.</p>`,
       key: `A good agent also knows when to ask.`,
     },
   ],

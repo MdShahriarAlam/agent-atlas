@@ -8,13 +8,7 @@
   minutes: 40,
   summary: 'The policy-gradient toolbox with the numbers worked: the optimal baseline, degenerate groups, GRPO vs DrGRPO, GAE as an n-step blend, credit granularity, the surrogate objective and PPO clipping cases, three sources of sampler–trainer mismatch, memory and cost, and reading the logs.',
   notePath: 'Topics/T11 - Policy-Gradient RL for Agents - REINFORCE, PPO and GRPO',
-  noteSections: ['1. The RL setting for agents: objective, trajectories and why SFT is not enough', '3. Baselines and advantages: making rewards relative',
-    '5. Group-relative advantages: GRPO, RLOO and DrGRPO', '5. Group-relative advantages: GRPO, RLOO and DrGRPO', '5. Group-relative advantages: GRPO, RLOO and DrGRPO',
-    '4. Critics, temporal-difference errors and GAE', '8. Rewards, task selection and credit assignment in multi-turn agents',
-    '6. Off-policy data: importance sampling and stale rollouts', '7. Stable updates: PPO clipping, its descendants, KL anchors and entropy',
-    '6. Off-policy data: importance sampling and stale rollouts', '11. Staleness and train–inference mismatch: keeping the gradient estimate honest',
-    '9. The RL training system: rollout workers, inference engine, rewards and trainer', '11. Staleness and train–inference mismatch: keeping the gradient estimate honest',
-    '8. Rewards, task selection and credit assignment in multi-turn agents', 'Design patterns, pitfalls and checklist'],
+  noteSections: ["1. The RL setting for agents: objective, trajectories and why SFT is not enough", "1. The RL setting for agents: objective, trajectories and why SFT is not enough", "3. Baselines and advantages: making rewards relative", "5. Group-relative advantages: GRPO, RLOO and DrGRPO", "5. Group-relative advantages: GRPO, RLOO and DrGRPO", "5. Group-relative advantages: GRPO, RLOO and DrGRPO", "4. Critics, temporal-difference errors and GAE", "8. Rewards, task selection and credit assignment in multi-turn agents", "6. Off-policy data: importance sampling and stale rollouts", "7. Stable updates: PPO clipping, its descendants, KL anchors and entropy", "6. Off-policy data: importance sampling and stale rollouts", "11. Staleness and train–inference mismatch: keeping the gradient estimate honest", "9. The RL training system: rollout workers, inference engine, rewards and trainer", "11. Staleness and train–inference mismatch: keeping the gradient estimate honest", "8. Rewards, task selection and credit assignment in multi-turn agents", "Design patterns, pitfalls and checklist"],
   glossary: {
     'Clip fraction': 'Share of tokens whose ratio fell outside [1 − ε, 1 + ε]; rises with staleness.',
     'Degenerate group': 'A group whose rewards are all equal; every advantage is zero, so it costs rollouts and teaches nothing.',
@@ -28,13 +22,13 @@
   },
   metrics: [['Advantage', '±'], ['Dead groups', '∅'], ['Ratio', '÷'], ['Memory', '▤']],
   learn: [
-    ['The optimal constant baseline', 1],
-    ['Degenerate-group odds and GRPO vs DrGRPO', 2],
-    ['GAE as a blend of n-step advantages', 5],
-    ['Credit at trajectory, turn, step and token level', 6],
-    ['The surrogate objective and PPO\'s clipping cases', 7],
-    ['Three sources of sampler–trainer mismatch', 10],
-    ['Memory, cost per step and the failure-mode table', 11],
+    ["The optimal constant baseline", 2],
+    ["Degenerate-group odds and GRPO vs DrGRPO", 3],
+    ["GAE as a blend of n-step advantages", 6],
+    ["Credit at trajectory, turn, step and token level", 7],
+    ["The surrogate objective and PPO's clipping cases", 8],
+    ["Three sources of sampler–trainer mismatch", 11],
+    ["Memory, cost per step and the failure-mode table", 12],
   ],
   // From the note's Practice questions.
   quiz: [
@@ -83,6 +77,13 @@
   links: [['tasks', 'sampler'], ['sampler', 'verifier'], ['verifier', 'group'], ['group', 'trainer'], ['critic', 'trainer'], ['sampler', 'trainer'], ['trainer', 'logs']],
   steps: [
     {
+      short: 'Start', tag: 'step', title: 'In plain words: the nudge has to be trustworthy',
+      show: ['tasks', 'sampler', 'trainer'],
+      flows: [['tasks', 'sampler', 'req', 'a task', "A task is given to the current model, which attempts it several times."], ['sampler', 'trainer', 'hs', 'attempts and scores', "The attempts and their scores go to the trainer, which adjusts the model."]],
+      text: `<p>L09 gave the recipe for reinforcement learning: let the model attempt a task, score the attempts, and nudge the model toward what scored well. That nudge is called the <b>policy gradient</b>.</p><figure class="fig" data-fig="flow" data-loop="next batch of tasks" data-d="Sample attempts>Score them>Work out the nudge>Update the model"></figure><p>The nudge is an <b>estimate</b> made from a handful of attempts, and estimates can be wrong in two ways. They can be <b>noisy</b>, jumping around from batch to batch. Or they can be <b>biased</b>, pointing steadily in a slightly wrong direction.</p><p>This lesson is a toolbox for keeping the estimate honest: comparing against a baseline, spotting batches that teach nothing, limiting how far one update can move, and reading the logs before trusting the result.</p>`,
+      key: `Reinforcement learning fails quietly. The loss goes down and the reward goes up while the model learns the wrong thing.`,
+    },
+    {
       short: 'Recipe', tag: 'step', title: 'Sample, score, nudge',
       show: ['tasks', 'sampler', 'verifier', 'trainer'],
       callouts: { trainer: 'Σ w_t ∇ log π(a_t | h_t)' },
@@ -106,7 +107,7 @@
       callouts: { group: 'p^G + (1 − p)^G' },
       flows: [['verifier', 'group', 'req', 'G binary rewards', "If all G rewards are equal, every advantage is zero."]],
       metrics: { 'Dead groups': 'p = 0.1: 43% (G = 8), 19% (G = 16)' },
-      text: `<table><tr><th>p</th><th>G</th><th>Degenerate</th></tr><tr><td>0.1</td><td>8</td><td>0.43</td></tr><tr><td>0.1</td><td>16</td><td>0.19</td></tr><tr><td>0.3</td><td>6</td><td>0.12</td></tr></table><p>Larger G gives a better baseline and fewer dead groups but costs G rollouts per task.</p>`,
+      text: `<figure class="fig" data-fig="bars" data-d="10% success, 8 tries:43|10% success, 16 tries:19|30% success, 6 tries:12" data-unit="%" data-hi="0"><figcaption>Share of groups where every try got the same score, so nothing can be learned.</figcaption></figure><table><tr><th>p</th><th>G</th><th>Degenerate</th></tr><tr><td>0.1</td><td>8</td><td>0.43</td></tr><tr><td>0.1</td><td>16</td><td>0.19</td></tr><tr><td>0.3</td><td>6</td><td>0.12</td></tr></table><p>Larger G gives a better baseline and fewer dead groups but costs G rollouts per task.</p>`,
       key: `Difficulty screening and dynamic sampling matter most for hard tasks. Log the fraction of groups with identical rewards.`,
     },
     {
@@ -154,7 +155,7 @@
       short: 'Clip cases', tag: 'step', title: 'When does PPO let a gradient through?',
       callouts: { trainer: 'min(ρÂ, clip(ρ)Â), ε = 0.2' },
       flows: [['trainer', 'sampler', 'hs', 'stop pushing past 1 ± ε', "PPO stops pushing once a change in the advantage's direction exceeds the trust region, but always lets a correction back through."]],
-      text: `<table><tr><th>Case</th><th>min(…)</th><th>Gradient?</th></tr><tr><td>ρ = 1.4, Â = +2</td><td>min(2.8, 2.4) = 2.4 (clipped)</td><td>no: already 40% more likely</td></tr><tr><td>ρ = 0.6, Â = +2</td><td>min(1.2, 1.6) = 1.2 (raw)</td><td><b>yes</b>: push a good action back up</td></tr><tr><td>ρ = 0.6, Â = −2</td><td>min(−1.2, −1.6) = −1.6 (clipped)</td><td>no: already 40% less likely</td></tr></table>`,
+      text: `<table><tr><th>Case</th><th>min(…)</th><th>Gradient?</th></tr><tr><td>ρ = 1.4, Â = +2</td><td>min(2.8, 2.4) = 2.4 (clipped)</td><td>no: already 40% more likely</td></tr><tr><td>ρ = 0.6, Â = +2</td><td>min(1.2, 1.6) = 1.2 (raw)</td><td><b>yes</b>: push a good action back up</td></tr><tr><td>ρ = 0.6, Â = −2</td><td>min(−1.2, −1.6) = −1.6 (clipped)</td><td>no: already 40% less likely</td></tr></table><figure class="fig" data-fig="flow" data-d="Good action, already much more likely;no push>Good action, became less likely;push it back up>Bad action, already much less likely;no push" data-hi="1"><figcaption>PPO clipping. It only lets a change through when the model has not already moved far enough.</figcaption></figure>`,
       key: `Watch the clip fraction: rising with version lag means your data is getting stale.`,
     },
     {
@@ -171,7 +172,7 @@
       state: { sampler: 'warn' },
       callouts: { sampler: 'ratio ≠ 1 at step 0?' },
       flows: [['sampler', 'trainer', 'req', 'same weights, different numbers', "Even a synchronous run is slightly off-policy: sampler and trainer use different kernels, batch shapes and precision."]],
-      text: `<table><tr><th>Source</th><th>Kind</th><th>Fix</th></tr><tr><td>Staleness (async)</td><td>continuous</td><td>cap lag; clipped per-token ratio</td></tr><tr><td>Kernels, precision</td><td>continuous, small</td><td>batch-invariant kernels; truncated IS</td></tr><tr><td>Re-tokenization</td><td>discrete</td><td>token-in, token-out</td></tr><tr><td>Template strips history</td><td>discrete</td><td>extension-preserving renderer</td></tr><tr><td>MoE routing flip</td><td>discrete</td><td>Rollout Routing Replay</td></tr></table>`,
+      text: `<table><tr><th>Source</th><th>Kind</th><th>Fix</th></tr><tr><td>Staleness (async)</td><td>continuous</td><td>cap lag; clipped per-token ratio</td></tr><tr><td>Kernels, precision</td><td>continuous, small</td><td>batch-invariant kernels; truncated IS</td></tr><tr><td>Re-tokenization</td><td>discrete</td><td>token-in, token-out</td></tr><tr><td>Template strips history</td><td>discrete</td><td>extension-preserving renderer</td></tr><tr><td>MoE routing flip</td><td>discrete</td><td>Rollout Routing Replay</td></tr></table><figure class="fig" data-fig="flow" data-d="Stale samples;the model changed since they were drawn>Different arithmetic;two engines, slightly different numbers>Different text;re-tokenised or re-rendered history" data-hi="-1"><figcaption>Three reasons the model that sampled is not the model being trained.</figcaption></figure>`,
       key: `Importance weights correct a distribution shift. They can't repair a sample whose tokens or computation path differ from what was sampled.`,
     },
     {
@@ -180,7 +181,7 @@
       callouts: { trainer: 'PPO ≈ 224 GB · GRPO ≈ 112 GB' },
       flows: [['sampler', 'trainer', 'res', '2N FLOPs/token vs 6N', "Generation is ~2N FLOPs per token but bandwidth-bound and sequential; training is ~6N but runs in large parallel batches."]],
       metrics: { Memory: '7B policy + Adam ≈ 112 GB' },
-      text: `<p>PPO with a learned reward model keeps four models: policy and critic (each ~16 bytes/param with Adam), plus reference and reward model (weights only). GRPO removes the critic; dropping the KL removes the reference. An inference copy lives on the rollout GPUs too.</p>`,
+      text: `<p>PPO with a learned reward model keeps four models: policy and critic (each ~16 bytes/param with Adam), plus reference and reward model (weights only). GRPO removes the critic; dropping the KL removes the reference. An inference copy lives on the rollout GPUs too.</p><figure class="fig" data-fig="bars" data-d="PPO with a learned reward model:4|GRPO with a KL term:2|GRPO alone:1" data-unit="" data-hi="2"><figcaption>Models that must fit in memory during training.</figcaption></figure>`,
       key: `PPO is still worth it when episodes are long with informative intermediate rewards, or sampling many rollouts per prompt is too expensive.`,
     },
     {

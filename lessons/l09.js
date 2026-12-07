@@ -8,13 +8,7 @@
   minutes: 40,
   summary: 'From imitation to reward: why SFT falls short for agents, trajectories and expected reward, expert iteration, the policy gradient, baselines and advantages, and group-relative advantages (GRPO, DrGRPO), all on one toy guessing game.',
   notePath: 'Lectures/L09 - RL Foundations',
-  noteSections: ['1. The running example and why SFT is not enough', '1. The running example and why SFT is not enough',
-    '1. The running example and why SFT is not enough', '2. Interactions as trajectories', '3. Expert iteration: reinforced self-training',
-    '4. From rewards to gradients: policy gradients', '4. From rewards to gradients: policy gradients', '4. From rewards to gradients: policy gradients',
-    '4. From rewards to gradients: policy gradients', '5. Better than expected: baselines and advantages', '5. Better than expected: baselines and advantages',
-    '5. Better than expected: baselines and advantages', '6. Comparing trajectories: group-relative advantages (GRPO, DrGRPO)',
-    '6. Comparing trajectories: group-relative advantages (GRPO, DrGRPO)', '6. Comparing trajectories: group-relative advantages (GRPO, DrGRPO)',
-    '7. Summary: one gradient, different weights'],
+  noteSections: ["1. The running example and why SFT is not enough", "1. The running example and why SFT is not enough", "1. The running example and why SFT is not enough", "1. The running example and why SFT is not enough", "2. Interactions as trajectories", "3. Expert iteration: reinforced self-training", "4. From rewards to gradients: policy gradients", "4. From rewards to gradients: policy gradients", "4. From rewards to gradients: policy gradients", "4. From rewards to gradients: policy gradients", "5. Better than expected: baselines and advantages", "5. Better than expected: baselines and advantages", "5. Better than expected: baselines and advantages", "6. Comparing trajectories: group-relative advantages (GRPO, DrGRPO)", "6. Comparing trajectories: group-relative advantages (GRPO, DrGRPO)", "6. Comparing trajectories: group-relative advantages (GRPO, DrGRPO)", "7. Summary: one gradient, different weights"],
   glossary: {
     'Advantage': 'A(h, a) = Q(h, a) − V(h): how much better an action is than the policy\'s average from that history.',
     'Baseline': 'A value b(h) subtracted from the reward; unbiased as long as it depends only on the history, not the action.',
@@ -31,14 +25,14 @@
   },
   metrics: [['J (success)', '✓'], ['Rollouts', '↻'], ['Advantages', '±'], ['Signal', '∇']],
   learn: [
-    ['SFT\'s three problems for agents', 1],
-    ['Trajectories, histories and expected reward', 3],
-    ['Expert iteration (ReST)', 4],
-    ['The policy gradient and why the environment drops out', 6],
-    ['Baselines, advantages and the bandit example', 9],
-    ['GRPO and DrGRPO group-relative advantages', 12],
-    ['Degenerate groups, and GRPO vs PPO', 14],
-    ['One gradient, different weights', 15],
+    ["SFT's three problems for agents", 2],
+    ["Trajectories, histories and expected reward", 4],
+    ["Expert iteration (ReST)", 5],
+    ["The policy gradient and why the environment drops out", 7],
+    ["Baselines, advantages and the bandit example", 10],
+    ["GRPO and DrGRPO group-relative advantages", 13],
+    ["Degenerate groups, and GRPO vs PPO", 15],
+    ["One gradient, different weights", 16],
   ],
   // From the note's Self-check.
   quiz: [
@@ -91,6 +85,13 @@
   links: [['task', 'env'], ['env', 'policy'], ['demo', 'policy'], ['policy', 'rollouts'], ['rollouts', 'reward'], ['rollouts', 'filter'], ['reward', 'group'], ['filter', 'update'], ['update', 'policy']],
   steps: [
     {
+      short: 'Start', tag: 'step', title: 'In plain words: learning by trying and being scored',
+      show: ['task', 'env', 'policy'],
+      flows: [['policy', 'env', 'req', 'a guess', "The agent tries something."], ['env', 'policy', 'res', 'higher or lower', "The world answers. At the end of the attempt there is a score: it worked, or it did not."]],
+      text: `<p>L08 trained a model by <b>imitation</b>: show it good runs and have it copy them. That only works if someone already has good runs to show.</p><p><b>Reinforcement learning</b> (RL) needs no examples. The agent tries the task itself, the attempt is scored, and the model is nudged so that what scored well becomes more likely.</p><figure class="fig" data-fig="flow" data-loop="thousands of times" data-d="Try the task>Score the attempt;reward>Make good choices more likely>Make bad choices less likely"></figure><p>Four words carry the lesson. The <b>policy</b> is the model deciding what to do. A <b>trajectory</b> is one whole attempt. The <b>reward</b> is its score. An <b>advantage</b> says whether an attempt did better or worse than expected.</p><p>Everything is shown on one tiny game: guess a hidden number in four tries, being told "higher" or "lower" each time.</p>`,
+      key: `Imitation copies what someone did. Reinforcement learning rewards what worked, including solutions nobody demonstrated.`,
+    },
+    {
       short: 'The game', tag: 'step', title: 'Number Search: a toy agent task',
       show: ['task', 'env', 'policy'],
       callouts: { env: 'hidden: 11' },
@@ -112,7 +113,7 @@
       state: { policy: 'warn' },
       callouts: { policy: '8 ↑ then guesses 2?!' },
       flows: [['policy', 'env', 'req', 'guess 2 after "higher"', "At generation the agent makes its own mistake, guessing 2 after 8 → higher. It has never seen this history, so it never learned to recover."]],
-      text: `<table><tr><th>Problem</th><th>Example</th><th>RL's answer</th></tr><tr><td><b>Task mismatch</b></td><td>imitating τ1 penalises equally good τ2</td><td>reinforce any success</td></tr><tr><td><b>Data mismatch</b></td><td>τ3, τ4 carry information SFT can't use</td><td>learn from all rewards</td></tr><tr><td><b>Exposure bias</b></td><td>own mistake → unseen history</td><td>train on own rollouts</td></tr></table>`,
+      text: `<table><tr><th>Problem</th><th>Example</th><th>RL's answer</th></tr><tr><td><b>Task mismatch</b></td><td>imitating τ1 penalises equally good τ2</td><td>reinforce any success</td></tr><tr><td><b>Data mismatch</b></td><td>τ3, τ4 carry information SFT can't use</td><td>learn from all rewards</td></tr><tr><td><b>Exposure bias</b></td><td>own mistake → unseen history</td><td>train on own rollouts</td></tr></table><figure class="fig" data-fig="flow" data-d="Task mismatch;a different good solution is punished>Data mismatch;failures are thrown away>Exposure bias;its own mistakes are never seen in training" data-hi="-1"><figcaption>Three things imitation cannot do. Each is something RL fixes.</figcaption></figure>`,
       key: `RL in one sentence: generate trajectories from the agent, evaluate their reward, and adjust the parameters to maximise expected reward.`,
     },
     {
@@ -131,7 +132,7 @@
       show: ['filter', 'update'],
       callouts: { filter: 'KEEP τ1 τ2 · DROP τ3 τ4' },
       flows: [['rollouts', 'filter', 'req', 'grow: sample + score', "Grow: sample trajectories from the current policy and compute rewards."], ['filter', 'update', 'req', 'improve: SFT on R = 1', "Improve: filter by reward and fine-tune. Then repeat with the updated policy."], ['update', 'policy', 'hs', 'new policy', "The filtered samples act as a slowly improving expert for the next round."]],
-      text: `<span class="formula">L<sub>ReST</sub>(θ) = −Σ<sub>τ: R(τ)=1</sub> Σ<sub>t</sub> log π<sub>θ</sub>(a<sub>t</sub> | h<sub>t</sub>)</span><p>Task mismatch shrinks (τ2 counts as much as τ1) and exposure bias shrinks (the data come from the agent itself).</p>`,
+      text: `<span class="formula">L<sub>ReST</sub>(θ) = −Σ<sub>τ: R(τ)=1</sub> Σ<sub>t</sub> log π<sub>θ</sub>(a<sub>t</sub> | h<sub>t</sub>)</span><p>Task mismatch shrinks (τ2 counts as much as τ1) and exposure bias shrinks (the data come from the agent itself).</p><figure class="fig" data-fig="flow" data-d="Run the agent many times>Keep the runs that won>Train to copy them>Repeat with the better agent" data-hi="1"><figcaption>Expert iteration. The agent becomes its own teacher.</figcaption></figure>`,
       key: `What ReST doesn't do is learn from failures: τ3 and τ4 are thrown away.`,
     },
     {
@@ -147,7 +148,7 @@
       state: {},
       callouts: { policy: '∇p / p = ∇ log p' },
       flows: [['rollouts', 'policy', 'res', 'R(τ) · Σ ∇ log π(a_t | h_t)', "The environment terms in log p(τ) don't depend on θ, so their gradient is zero. Only the policy's own log-probabilities remain."]],
-      text: `<span class="formula">∇J = Σ<sub>τ</sub> p<sub>θ</sub>(τ) R(τ) ∇ log p<sub>θ</sub>(τ) = E[R(τ) ∇ log p<sub>θ</sub>(τ)]<br>∇ log p<sub>θ</sub>(τ) = Σ<sub>t</sub> ∇ log π<sub>θ</sub>(a<sub>t</sub> | h<sub>t</sub>)</span><table><tr><th>Ingredient</th><th>Source</th></tr><tr><td>sampled trajectory</td><td>run the policy in the environment</td></tr><tr><td>reward R(τ)</td><td>test result, judge, checker</td></tr><tr><td>score ∇ log π</td><td>same backprop as SFT</td></tr></table>`,
+      text: `<span class="formula">∇J = Σ<sub>τ</sub> p<sub>θ</sub>(τ) R(τ) ∇ log p<sub>θ</sub>(τ) = E[R(τ) ∇ log p<sub>θ</sub>(τ)]<br>∇ log p<sub>θ</sub>(τ) = Σ<sub>t</sub> ∇ log π<sub>θ</sub>(a<sub>t</sub> | h<sub>t</sub>)</span><table><tr><th>Ingredient</th><th>Source</th></tr><tr><td>sampled trajectory</td><td>run the policy in the environment</td></tr><tr><td>reward R(τ)</td><td>test result, judge, checker</td></tr><tr><td>score ∇ log π</td><td>same backprop as SFT</td></tr></table><figure class="fig" data-fig="flow" data-d="A sampled attempt;from running the policy>Its reward;from a test or a judge>Which way to nudge;the same maths as imitation" data-hi="-1"><figcaption>The three ingredients of the policy gradient. None of them requires understanding how the environment works inside.</figcaption></figure>`,
       key: `The conceptual heart of the lecture: you never need a model of the environment, only the log-probabilities a language model already computes.`,
     },
     {
@@ -178,7 +179,7 @@
       callouts: { reward: 'b = 0.5' },
       flows: [['reward', 'update', 'req', 'B sampled: (0 − 0.5)(−0.25) = +0.125', "Without a baseline, sampling the losing arm gives zero gradient. With b = 0.5 it is worse than expected, so the update lowers p(B) and raises p(A)."]],
       metrics: { Signal: 'mean 0.1875 either way' },
-      text: `<p>One parameter, p(A) = σ(θ) ≈ 0.25 at θ = −1.1. A gives reward 1, B gives 0. Slopes: +0.75 for A, −0.25 for B.</p><table><tr><th>Case</th><th>Weight</th><th>Gradient</th></tr><tr><td>No baseline, A</td><td>1</td><td>+0.75</td></tr><tr><td>No baseline, B</td><td>0</td><td>0</td></tr><tr><td>b = 0.5, A</td><td>+0.5</td><td>+0.375</td></tr><tr><td>b = 0.5, B</td><td>−0.5</td><td>+0.125</td></tr></table><p>Same mean: 0.25 × 0.75 = 0.25 × 0.375 + 0.75 × 0.125 = 0.1875. After 20 samples the b = 0.5 running average hugs the truth while the no-baseline one swings.</p>`,
+      text: `<p>One parameter, p(A) = σ(θ) ≈ 0.25 at θ = −1.1. A gives reward 1, B gives 0. Slopes: +0.75 for A, −0.25 for B.</p><table><tr><th>Case</th><th>Weight</th><th>Gradient</th></tr><tr><td>No baseline, A</td><td>1</td><td>+0.75</td></tr><tr><td>No baseline, B</td><td>0</td><td>0</td></tr><tr><td>b = 0.5, A</td><td>+0.5</td><td>+0.375</td></tr><tr><td>b = 0.5, B</td><td>−0.5</td><td>+0.125</td></tr></table><p>Same mean: 0.25 × 0.75 = 0.25 × 0.375 + 0.75 × 0.125 = 0.1875. After 20 samples the b = 0.5 running average hugs the truth while the no-baseline one swings.</p><figure class="fig" data-fig="bars" data-d="Chose A, no baseline:0.75|Chose B, no baseline:0|Chose A, baseline 0.5:0.375|Chose B, baseline 0.5:0.125" data-unit="" data-hi="3" data-max="0.75"><figcaption>How hard each outcome pushes the model. With a baseline, a failure teaches something too.</figcaption></figure>`,
       key: `The baseline adds a learning signal from failure and cuts variance while preserving the expected gradient.`,
     },
     {
@@ -196,14 +197,14 @@
       callouts: { group: 'R̄ = 0.5, σ = 0.5' },
       flows: [['reward', 'group', 'req', 'G = 4 rollouts, same instance', "Instead of training a value model, sample the policy several times on one instance and use the group's mean as the baseline."], ['group', 'update', 'res', 'Â = +1, +1, −1, −1', "Failures now push probability away from their actions, which neither ReST nor plain REINFORCE did."]],
       metrics: { Advantages: '+1, +1, −1, −1' },
-      text: `<span class="formula">Â<sub>j</sub> = (R(τ<sub>j</sub>) − R̄) / σ<sub>R</sub></span><table><tr><th>Instance</th><th>Rewards</th><th>Advantages</th></tr><tr><td>hidden 11</td><td>1 1 0 0</td><td>+1 +1 −1 −1</td></tr><tr><td>hidden 3</td><td>1 0 0 0</td><td><b>+1.73</b> −0.58 ×3</td></tr><tr><td>hidden 7</td><td>1 1 1 0</td><td>+0.58 ×3 <b>−1.73</b></td></tr></table>`,
+      text: `<span class="formula">Â<sub>j</sub> = (R(τ<sub>j</sub>) − R̄) / σ<sub>R</sub></span><table><tr><th>Instance</th><th>Rewards</th><th>Advantages</th></tr><tr><td>hidden 11</td><td>1 1 0 0</td><td>+1 +1 −1 −1</td></tr><tr><td>hidden 3</td><td>1 0 0 0</td><td><b>+1.73</b> −0.58 ×3</td></tr><tr><td>hidden 7</td><td>1 1 1 0</td><td>+0.58 ×3 <b>−1.73</b></td></tr></table><figure class="fig" data-fig="bars" data-d="The one success among four:1.73|Each of the three failures:-0.58" data-unit="" data-hi="0" data-max="1.73"><figcaption>Advantages for rewards 1, 0, 0, 0. The rare outcome gets the largest push.</figcaption></figure>`,
       key: `Rare outcomes carry the most information, and normalisation amplifies them: a lone success on a hard instance gets +1.73.`,
     },
     {
       short: 'DrGRPO', tag: 'technique', title: 'DrGRPO removes two biases',
       callouts: { group: 'Â = R − R̄ · 1/C' },
       flows: [['group', 'update', 'req', 'no σ, constant C', "Drop the per-group std and replace per-response length normalisation with one global constant."]],
-      text: `<table><tr><th></th><th>GRPO</th><th>DrGRPO</th><th>Why</th></tr><tr><td>Advantage</td><td>(R − R̄) / σ</td><td>R − R̄</td><td>near-always-pass or -fail groups have small σ, so they count more</td></tr><tr><td>Aggregation</td><td>1/|y<sub>j</sub>| Σ tokens</td><td>1/C Σ tokens</td><td>long wrong answers are penalised less per token → drift to longer wrong answers</td></tr></table><p>[1, 0, 0, 0]: GRPO gives +1.73 / −0.58; DrGRPO gives +0.75 / −0.25.</p>`,
+      text: `<table><tr><th></th><th>GRPO</th><th>DrGRPO</th><th>Why</th></tr><tr><td>Advantage</td><td>(R − R̄) / σ</td><td>R − R̄</td><td>near-always-pass or -fail groups have small σ, so they count more</td></tr><tr><td>Aggregation</td><td>1/|y<sub>j</sub>| Σ tokens</td><td>1/C Σ tokens</td><td>long wrong answers are penalised less per token → drift to longer wrong answers</td></tr></table><p>[1, 0, 0, 0]: GRPO gives +1.73 / −0.58; DrGRPO gives +0.75 / −0.25.</p><figure class="fig" data-fig="bars" data-d="GRPO, the success:1.73|DrGRPO, the success:0.75" data-unit="" data-hi="1"><figcaption>Same rewards, 1, 0, 0, 0. DrGRPO stops lopsided groups from counting extra.</figcaption></figure>`,
       key: `The rewards stay fixed; only the relative weights of instances and responses change.`,
     },
     {
@@ -219,7 +220,7 @@
       short: 'Recap', tag: 'insight', title: 'One gradient, different weights',
       state: {},
       flows: [['update', 'policy', 'hs', 'Σ w_t ∇ log π(a_t | h_t)', "Every method weights the log-probabilities of the actions the agent took; they differ in the weight."]],
-      text: `<table><tr><th>Method</th><th>Weight w<sub>t</sub></th><th>Learns from failure?</th></tr><tr><td>SFT</td><td>1 on demo actions</td><td>no</td></tr><tr><td>ReST-EM</td><td>1 on successes, 0 else</td><td>no</td></tr><tr><td>REINFORCE</td><td>R(τ)</td><td>no if R = 0</td></tr><tr><td>+ baseline</td><td>R(τ) − b(h)</td><td>yes</td></tr><tr><td>GRPO / DrGRPO</td><td>Â<sub>j</sub> relative to the group</td><td>yes</td></tr></table>`,
+      text: `<figure class="fig" data-fig="flow" data-d="SFT;copy a demonstration>Expert iteration;copy your own wins>REINFORCE;weight by reward>With a baseline;weight by better or worse than expected>GRPO;compare within a group of tries" data-hi="-1"><figcaption>One idea, refined five times.</figcaption></figure><table><tr><th>Method</th><th>Weight w<sub>t</sub></th><th>Learns from failure?</th></tr><tr><td>SFT</td><td>1 on demo actions</td><td>no</td></tr><tr><td>ReST-EM</td><td>1 on successes, 0 else</td><td>no</td></tr><tr><td>REINFORCE</td><td>R(τ)</td><td>no if R = 0</td></tr><tr><td>+ baseline</td><td>R(τ) − b(h)</td><td>yes</td></tr><tr><td>GRPO / DrGRPO</td><td>Â<sub>j</sub> relative to the group</td><td>yes</td></tr></table>`,
       key: `Task mismatch → maximise expected reward. Data mismatch → learn from every trajectory by its reward. Exposure bias → train on the current policy's own rollouts.`,
     },
   ],

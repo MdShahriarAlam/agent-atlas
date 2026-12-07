@@ -8,14 +8,7 @@
   minutes: 40,
   summary: 'Why process matters as much as output: interaction guidelines from 1999 and 2019 mapped onto agents, proactive agents that model the user and time their interventions, learning from implicit feedback with prediction-powered A/B tests, and what agents do to human understanding, code quality and skills.',
   notePath: 'Lectures/L19 - Human-AI Collaboration',
-  noteSections: ['1. Why process, not just output, is the key', '1. Why process, not just output, is the key',
-    '2. Thrust 1 — Optimize interactions: old guidelines, new contexts', '2. Thrust 1 — Optimize interactions: old guidelines, new contexts',
-    '2. Thrust 1 — Optimize interactions: old guidelines, new contexts', '3. Proactive agents: deciding when and what to show',
-    '3. Proactive agents: deciding when and what to show', '4. Thrust 2 — Learn from interaction in agentic contexts',
-    '4. Thrust 2 — Learn from interaction in agentic contexts', '4. Thrust 2 — Learn from interaction in agentic contexts',
-    '4. Thrust 2 — Learn from interaction in agentic contexts', '5. Thrust 3 — Understand downstream effects of agent usage',
-    '5. Thrust 3 — Understand downstream effects of agent usage', '5. Thrust 3 — Understand downstream effects of agent usage',
-    '5. Thrust 3 — Understand downstream effects of agent usage'],
+  noteSections: ["1. Why process, not just output, is the key", "1. Why process, not just output, is the key", "1. Why process, not just output, is the key", "2. Thrust 1 — Optimize interactions: old guidelines, new contexts", "2. Thrust 1 — Optimize interactions: old guidelines, new contexts", "2. Thrust 1 — Optimize interactions: old guidelines, new contexts", "3. Proactive agents: deciding when and what to show", "3. Proactive agents: deciding when and what to show", "4. Thrust 2 — Learn from interaction in agentic contexts", "4. Thrust 2 — Learn from interaction in agentic contexts", "4. Thrust 2 — Learn from interaction in agentic contexts", "4. Thrust 2 — Learn from interaction in agentic contexts", "5. Thrust 3 — Understand downstream effects of agent usage", "5. Thrust 3 — Understand downstream effects of agent usage", "5. Thrust 3 — Understand downstream effects of agent usage", "5. Thrust 3 — Understand downstream effects of agent usage"],
   glossary: {
     'Implicit feedback': 'Satisfaction revealed by behaviour: follow-up messages, sentiment, whether code is committed.',
     'Mixed-initiative interaction': 'Each party, human or computer, contributes what it is best suited for at the most appropriate time.',
@@ -27,12 +20,12 @@
   },
   metrics: [['Completion', '✓'], ['Understanding', '◎'], ['CI width', '±'], ['Engagement', '☺']],
   learn: [
-    ['Why process matters: completion ≠ collaboration', 0],
-    ['Horvitz and Amershi guidelines mapped onto agents', 2],
-    ['Proactive agents: user models and timing', 5],
-    ['Learning from implicit feedback with PULSE', 7],
-    ['Agents, understanding and code quality', 11],
-    ['Upskilling with agents', 14],
+    ["Why process matters: completion ≠ collaboration", 1],
+    ["Horvitz and Amershi guidelines mapped onto agents", 3],
+    ["Proactive agents: user models and timing", 6],
+    ["Learning from implicit feedback with PULSE", 8],
+    ["Agents, understanding and code quality", 12],
+    ["Upskilling with agents", 15],
   ],
   // From the note's Self-check.
   quiz: [
@@ -83,6 +76,13 @@
   links: [['user', 'agent'], ['agent', 'tom'], ['tom', 'memory'], ['agent', 'ide'], ['ide', 'logs'], ['logs', 'pulse'], ['ide', 'learner']],
   steps: [
     {
+      short: 'Start', tag: 'step', title: 'In plain words: finishing the task is not the same as helping the person',
+      show: ['user', 'agent'],
+      flows: [['user', 'agent', 'req', 'analyse this data', "A person asks for help with a piece of work."], ['agent', 'user', 'res', 'here is the finished report', "The agent returns a complete result. If something in it is wrong, the person now has to dig through all of it to find out."]],
+      text: `<p>Most agent tests score one thing: was the final result correct? That misses something people care about a great deal, which is <b>how</b> the agent got there and whether they could follow and steer it.</p><figure class="fig" data-fig="flow" data-d="Works alone, hands back everything at once;hard to check, hard to steer>Shows early progress and asks;easy to correct before it goes far"><figcaption>Two ways to do the same task. Tests that look only at the end cannot tell them apart.</figcaption></figure><p>Working <i>with</i> an agent has three moments, and each one asks something of the person: saying what you want <b>before</b>, watching and steering <b>during</b>, and checking <b>after</b>.</p><p>This lesson covers what good collaboration looks like, how agents can be made more considerate partners, how to measure whether users are better off, and what relying on agents does to people's own understanding.</p>`,
+      key: `An agent is used by a person. Whether that person ends up better off is the measure that counts.`,
+    },
+    {
       short: 'Process', tag: 'problem', title: 'Completion ≠ collaboration',
       show: ['user', 'agent'],
       callouts: { agent: 'A: 270 words + 770 lines' },
@@ -116,7 +116,7 @@
       short: 'Before/after', tag: 'insight', title: 'Every phase is now a user skill',
       callouts: { user: 'specify · oversee · verify' },
       flows: [['user', 'agent', 'hs', 'interrupt or steer', "During: waiting for a prediction becomes monitoring progress and steering."]],
-      text: `<table><tr><th>Phase</th><th>2019</th><th>Agent era</th></tr><tr><td>Before</td><td>invoke a service</td><td>articulate goal and constraints</td></tr><tr><td>During</td><td>wait for a prediction</td><td>monitor, interrupt, steer</td></tr><tr><td>After</td><td>accept or override</td><td>check outcomes, request follow-up</td></tr></table><p>"Before" is hard: users rarely know all their constraints up front.</p>`,
+      text: `<table><tr><th>Phase</th><th>2019</th><th>Agent era</th></tr><tr><td>Before</td><td>invoke a service</td><td>articulate goal and constraints</td></tr><tr><td>During</td><td>wait for a prediction</td><td>monitor, interrupt, steer</td></tr><tr><td>After</td><td>accept or override</td><td>check outcomes, request follow-up</td></tr></table><p>"Before" is hard: users rarely know all their constraints up front.</p><figure class="fig" data-fig="flow" data-d="Before;say the goal and the constraints>During;watch, interrupt, steer>After;check the result, ask for changes" data-hi="1"><figcaption>Three moments of working with an agent. Skipping the middle one pushes every correction to the end, where it costs most.</figcaption></figure>`,
       key: `Pitfall: treating "during" as optional. 100 actions without a check-in force all correction into "after", where it costs most.`,
     },
     {
@@ -125,7 +125,7 @@
       callouts: { tom: '"personal site, prefers Vercel, academic"' },
       flows: [['user', 'agent', 'req', '"make me a website"', "Reactive output = LM(prompt). Proactive: when to show, what to show = LM(context)."], ['agent', 'tom', 'req', 'instructions unclear: consult', "The SWE agent asks a lightweight theory-of-mind agent."], ['memory', 'tom', 'res', 'user model', "The ToM agent answers from a hierarchical memory of previous sessions."]],
       metrics: { Completion: '59.7% vs 18.1% (stateful SWE)' },
-      text: `<p>In the wild, users accepted 74.7% of ToM suggestions, partially accepted 11.5%, rejected 13.8% (n = 174). "ToM helps me explicitly write out rules I already have in my previous conversations."</p>`,
+      text: `<figure class="fig" data-fig="stack" data-d="Accepted:74.7|Partly accepted:11.5|Rejected:13.8" data-unit="%" data-hi="0"><figcaption>What users did with 174 suggestions from an agent that modelled their preferences.</figcaption></figure><p>In the wild, users accepted 74.7% of ToM suggestions, partially accepted 11.5%, rejected 13.8% (n = 174). "ToM helps me explicitly write out rules I already have in my previous conversations."</p>`,
       key: `ToM-SWE predicts the user at run time; L18's simulator imitates the user to train the agent.`,
     },
     {
@@ -134,7 +134,7 @@
       callouts: { ide: 'commit boundary > mid-edit' },
       flows: [['agent', 'ide', 'req', 'code-quality suggestion', "A proactive feature in JetBrains Fleet: 5-day field study, 229 interactions across 5,732 intervention points."]],
       metrics: { Engagement: '~52% at boundaries · ~62% dismissed mid-task' },
-      text: `<p>Engagement shifted from mid-iteration suggestions (days 1–2) to code-review suggestions at the commit boundary. Usability: quick to learn 93%, easy to use 87%, would use often 86%.</p>`,
+      text: `<p>Engagement shifted from mid-iteration suggestions (days 1–2) to code-review suggestions at the commit boundary. Usability: quick to learn 93%, easy to use 87%, would use often 86%.</p><figure class="fig" data-fig="bars" data-d="Quick to learn:93|Easy to use:87|Would use often:86" data-unit="%" data-hi="-1"><figcaption>Users on a proactive assistant that waited for natural breakpoints.</figcaption></figure>`,
       key: `Proactivity needs careful design, above all of timing: interrupt at natural breakpoints.`,
     },
     {
@@ -160,7 +160,7 @@
       callouts: { pulse: 'CIs up to 40% tighter' },
       flows: [['pulse', 'ide', 'res', 'pick the better design', "Over 15k OpenHands users across months."]],
       metrics: { 'CI width': 'up to −40%' },
-      text: `<table><tr><th>Comparison</th><th>Naive</th><th>PULSE</th></tr><tr><td>Claude 3.7 → 4</td><td>+0.04, n.s.</td><td>+0.05, significant</td></tr><tr><td>Claude 4 → GPT-5</td><td>−0.075, sig.</td><td>−0.07, sig.</td></tr><tr><td>No plan → show plan</td><td>+0.05, n.s.</td><td>+0.03, significant</td></tr></table><p>LLM choice mattered most (6–8%), reasoning strategy 3%, reducing memory nothing significant.</p>`,
+      text: `<table><tr><th>Comparison</th><th>Naive</th><th>PULSE</th></tr><tr><td>Claude 3.7 → 4</td><td>+0.04, n.s.</td><td>+0.05, significant</td></tr><tr><td>Claude 4 → GPT-5</td><td>−0.075, sig.</td><td>−0.07, sig.</td></tr><tr><td>No plan → show plan</td><td>+0.05, n.s.</td><td>+0.03, significant</td></tr></table><p>LLM choice mattered most (6–8%), reasoning strategy 3%, reducing memory nothing significant.</p><figure class="fig" data-fig="bars" data-d="Which model is used, up to:8|How it reasons:3" data-unit="%" data-hi="0"><figcaption>Effect on user satisfaction. Reducing memory made no measurable difference.</figcaption></figure>`,
       key: `Point estimates agree with the naive baseline; only the intervals tighten.`,
     },
     {
@@ -185,7 +185,7 @@
       callouts: { learner: 'quiz on your own code' },
       flows: [['ide', 'learner', 'req', 'personalised AST-based quiz', "An agent generates comprehension questions about each user's own code, then everyone extends it without the agent."]],
       metrics: { Completion: 'agent 0.95 vs chat 0.55', Understanding: 'agent 0.67 vs chat 0.82' },
-      text: `<table><tr><th>n = 27 per group</th><th>Chat</th><th>Agent</th></tr><tr><td>Initial task</td><td>0.55</td><td><b>0.95</b> (d = 1.4)</td></tr><tr><td>Comprehension</td><td><b>0.82</b></td><td>0.67 (d = 0.9)</td></tr><tr><td>Extension, all</td><td>0.45</td><td>0.53 (n.s.)</td></tr><tr><td>Extension, strong starters</td><td>0.69</td><td>0.53 (n.s.)</td></tr></table>`,
+      text: `<figure class="fig" data-fig="bars" data-d="Agent writes the code:95|Person writes with chat help:55" data-unit="%" data-hi="0"><figcaption>Finished the task.</figcaption></figure><figure class="fig" data-fig="bars" data-d="Person writes with chat help:82|Agent writes the code:67" data-unit="%" data-hi="0"><figcaption>Understood what was built.</figcaption></figure><table><tr><th>n = 27 per group</th><th>Chat</th><th>Agent</th></tr><tr><td>Initial task</td><td>0.55</td><td><b>0.95</b> (d = 1.4)</td></tr><tr><td>Comprehension</td><td><b>0.82</b></td><td>0.67 (d = 0.9)</td></tr><tr><td>Extension, all</td><td>0.45</td><td>0.53 (n.s.)</td></tr><tr><td>Extension, strong starters</td><td>0.69</td><td>0.53 (n.s.)</td></tr></table>`,
       key: `Agent users look slightly better at extension mostly because they started from more complete code.`,
     },
     {
@@ -194,14 +194,14 @@
       callouts: { learner: 'accept each change: 0.777' },
       flows: [['learner', 'ide', 'req', 'technical prompts, read diffs', "Behaviours linked to comprehension scores."]],
       metrics: { Understanding: 'auto-accept 0.615 → per-change 0.777' },
-      text: `<ol><li><b>Prompt in technical terms</b>: turning criteria into syntax 0.743 vs "explain the whole project" 0.635.</li><li><b>Actually read your code</b>: auto-accept 0.615 · accept all 0.664 · accept each change 0.777.</li><li><b>Prefer simpler code</b>: more lines, volume and comment share all predict lower comprehension.</li></ol><p>Verbose agent code hurts agents too: follow-on tasks built on agent code resolve less often (up to −13.1%); agent edits add more lines (p = 0.04) and unhandled validation code (p = 0.01).</p>`,
+      text: `<ol><li><b>Prompt in technical terms</b>: turning criteria into syntax 0.743 vs "explain the whole project" 0.635.</li><li><b>Actually read your code</b>: auto-accept 0.615 · accept all 0.664 · accept each change 0.777.</li><li><b>Prefer simpler code</b>: more lines, volume and comment share all predict lower comprehension.</li></ol><p>Verbose agent code hurts agents too: follow-on tasks built on agent code resolve less often (up to −13.1%); agent edits add more lines (p = 0.04) and unhandled validation code (p = 0.01).</p><figure class="fig" data-fig="bars" data-d="Read and accept each change:77.7|Accept everything at the end:66.4|Auto-accept:61.5" data-unit="%" data-hi="0"><figcaption>Comprehension score by how users reviewed the agent's code.</figcaption></figure>`,
       key: `"Comments hurt" is about agent verbosity, not a rule to never comment.`,
     },
     {
       short: 'Upskill', tag: 'insight', title: 'Learning to work with agents',
       callouts: { learner: 'delegated more AND reviewed more' },
       flows: [['learner', 'agent', 'req', 'week 1 → week 4', "Students training for a forward-deployed-engineer role delegated more and oversaw more."]],
-      text: `<table><tr><th>Skill gain</th><th>Claude Code</th><th>Codex</th></tr><tr><td>Requirements elicitation</td><td>+0.23</td><td>+0.18</td></tr><tr><td>Prototyping</td><td>+0.38</td><td>+0.28</td></tr><tr><td>Slides</td><td>+0.21</td><td>+0.09</td></tr></table><p>Human-only work fell 35% → 22%; shared human-led rose 41% → 48%; agent-led 24% → 30%. Reviewing AI output +13 pp, editing +13 pp.</p>`,
+      text: `<table><tr><th>Skill gain</th><th>Claude Code</th><th>Codex</th></tr><tr><td>Requirements elicitation</td><td>+0.23</td><td>+0.18</td></tr><tr><td>Prototyping</td><td>+0.38</td><td>+0.28</td></tr><tr><td>Slides</td><td>+0.21</td><td>+0.09</td></tr></table><p>Human-only work fell 35% → 22%; shared human-led rose 41% → 48%; agent-led 24% → 30%. Reviewing AI output +13 pp, editing +13 pp.</p><figure class="fig" data-fig="bars" data-d="Human only, before:35|Human only, after:22|Agent-led, before:24|Agent-led, after:30" data-unit="%" data-hi="-1"><figcaption>How the split of work changed as people learned to work with agents.</figcaption></figure>`,
       key: `Evaluate agents with user-centric metrics: understanding, ability to build on the code, and skills, not just completion.`,
     },
   ],

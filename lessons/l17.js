@@ -8,12 +8,7 @@
   minutes: 40,
   summary: 'What agents can and cannot do at real work: exponential time horizons vs real projects, benchmarks misaligned with the economy, the task / environment / evaluation triad, construct validity, workplace environments, rubrics and judges, human agency levels, and what the future of work may look like.',
   notePath: 'Lectures/L17 - AI Agents for Human Work',
-  noteSections: ['1. The reality check: what agents can and cannot do', '1. The reality check: what agents can and cannot do',
-    '1. The reality check: what agents can and cannot do', '1. The reality check: what agents can and cannot do', '1. The reality check: what agents can and cannot do',
-    '2. How we made agents capable: the task / environment / evaluation triad', '3. Tasks: where do realistic work tasks come from?',
-    '3. Tasks: where do realistic work tasks come from?', '4. Environments: giving the agent a realistic workplace', '4. Environments: giving the agent a realistic workplace',
-    '5. Evaluation: from execution tests to evolving rubrics', '5. Evaluation: from execution tests to evolving rubrics',
-    '6. Capable agents are not enough for human work', '6. Capable agents are not enough for human work', '7. The future of work with AI agents'],
+  noteSections: ["1. The reality check: what agents can and cannot do", "1. The reality check: what agents can and cannot do", "1. The reality check: what agents can and cannot do", "1. The reality check: what agents can and cannot do", "1. The reality check: what agents can and cannot do", "1. The reality check: what agents can and cannot do", "2. How we made agents capable: the task / environment / evaluation triad", "3. Tasks: where do realistic work tasks come from?", "3. Tasks: where do realistic work tasks come from?", "4. Environments: giving the agent a realistic workplace", "4. Environments: giving the agent a realistic workplace", "5. Evaluation: from execution tests to evolving rubrics", "5. Evaluation: from execution tests to evolving rubrics", "6. Capable agents are not enough for human work", "6. Capable agents are not enough for human work", "7. The future of work with AI agents"],
   glossary: {
     '50% time horizon': 'The human-expert length of tasks a model completes half the time (METR); doubling about every 7 months.',
     'Construct validity': 'How far a benchmark score supports claims about the phenomenon it is meant to measure.',
@@ -28,13 +23,13 @@
   },
   metrics: [['Horizon', '⏱'], ['Real projects', '✓'], ['Coverage', '◔'], ['Human role', '☺']],
   learn: [
-    ['Fast capability growth vs failure on real projects', 0],
-    ['Benchmarks misaligned with the economy', 3],
-    ['The task / environment / evaluation triad', 5],
-    ['Where tasks come from, and construct validity', 6],
-    ['Workplace environments and their open problems', 8],
-    ['From execution tests to rubrics and judges', 10],
-    ['Human agency, user modes and the future of work', 12],
+    ["Fast capability growth vs failure on real projects", 1],
+    ["Benchmarks misaligned with the economy", 4],
+    ["The task / environment / evaluation triad", 6],
+    ["Where tasks come from, and construct validity", 7],
+    ["Workplace environments and their open problems", 9],
+    ["From execution tests to rubrics and judges", 11],
+    ["Human agency, user modes and the future of work", 13],
   ],
   // From the note's Self-check.
   quiz: [
@@ -83,6 +78,13 @@
   links: [['worker', 'agent'], ['task', 'agent'], ['agent', 'env'], ['env', 'judge'], ['bench', 'judge'], ['judge', 'economy']],
   steps: [
     {
+      short: 'Start', tag: 'step', title: 'In plain words: can agents do real jobs yet?',
+      show: ['worker', 'agent'],
+      flows: [['worker', 'agent', 'req', 'here, do this for me', "A person hands a piece of their work to an agent."]],
+      text: `<p>Headlines say agents are about to do people's jobs. This lesson looks at the evidence, and at why the evidence is hard to read.</p><p>Two facts are both true. Agents score very highly on some tests. And when given whole freelance projects, the kind a client pays for, only about <b>one in five</b> comes back good enough to accept.</p><figure class="fig" data-fig="flow" data-d="A task;what is the agent asked to do>An environment;where does it do it>An evaluation;who says it was done well"><figcaption>Every claim about agents and work depends on these three. If any one is unrealistic, a high score means little.</figcaption></figure><p>The gap comes from what the tests measure. Most test short, tidy, software-shaped tasks that a program can grade. Most real work is longer, messier, and judged by a person.</p>`,
+      key: `Tests measure parts of jobs. Clients pay for finished work.`,
+    },
+    {
       short: 'Horizon', tag: 'step', title: 'Adoption is real; horizons double',
       show: ['worker', 'agent'],
       callouts: { agent: '50% horizon ×2 every ~7 months' },
@@ -95,7 +97,7 @@
       short: 'Can do', tag: 'step', title: 'What agents can do',
       callouts: { agent: 'SWE-Bench Pro 80.3% · OSWorld 85.0%' },
       flows: [['agent', 'worker', 'res', 'strong benchmark scores', "SWE-bench Verified went from about 30% (GPT-4o, Nov 2024) to about 72% (GPT-5) within a year."]],
-      text: `<table><tr><th>Benchmark</th><th>Best frontier</th></tr><tr><td>SWE-Bench Pro (coding)</td><td>80.3%</td></tr><tr><td>FrontierCode Diamond</td><td>29.3%</td></tr><tr><td>GDP.pdf (knowledge work, vision)</td><td>29.8%</td></tr><tr><td>AutomationBench (tool use)</td><td>17.4%</td></tr><tr><td>OSWorld-Verified</td><td>85.4%</td></tr></table>`,
+      text: `<figure class="fig" data-fig="bars" data-d="OSWorld-Verified:85.4|SWE-Bench Pro, coding:80.3|GDP.pdf, knowledge work:29.8|FrontierCode Diamond:29.3|AutomationBench, tool use:17.4" data-unit="%" data-hi="-1"><figcaption>Best scores by benchmark. Strong where the task is software-shaped and checkable, much weaker elsewhere.</figcaption></figure><table><tr><th>Benchmark</th><th>Best frontier</th></tr><tr><td>SWE-Bench Pro (coding)</td><td>80.3%</td></tr><tr><td>FrontierCode Diamond</td><td>29.3%</td></tr><tr><td>GDP.pdf (knowledge work, vision)</td><td>29.8%</td></tr><tr><td>AutomationBench (tool use)</td><td>17.4%</td></tr><tr><td>OSWorld-Verified</td><td>85.4%</td></tr></table>`,
       key: `Very strong where tasks are verifiable and software-shaped; much weaker elsewhere.`,
     },
     {
@@ -123,7 +125,7 @@
       state: {},
       callouts: { agent: 'patch bloat > 1' },
       flows: [['agent', 'worker', 'res', 'longer patch than needed', "Every model sits right of 1 on patch bloat, so humans review more code than necessary."]],
-      text: `<p><b>CollabSkill</b> ranks Claude Code, Codex, Gemini CLI for collaboration; the autonomous ranking reverses the order.</p><table><tr><th>Barrier to workflow integration (MIT NANDA)</th><th>Respondents</th></tr><tr><td>"Doesn't learn from our feedback"</td><td>~66%</td></tr><tr><td>"Too much manual context each time"</td><td>~63%</td></tr></table>`,
+      text: `<p><b>CollabSkill</b> ranks Claude Code, Codex, Gemini CLI for collaboration; the autonomous ranking reverses the order.</p><table><tr><th>Barrier to workflow integration (MIT NANDA)</th><th>Respondents</th></tr><tr><td>"Doesn't learn from our feedback"</td><td>~66%</td></tr><tr><td>"Too much manual context each time"</td><td>~63%</td></tr></table><figure class="fig" data-fig="bars" data-d="Does not learn from our feedback:66|Too much manual context each time:63" data-unit="%" data-hi="-1"><figcaption>What stops companies fitting agents into their work (MIT NANDA survey).</figcaption></figure>`,
       key: `Autonomous benchmarks don't predict usefulness to a human partner.`,
     },
     {
@@ -146,7 +148,7 @@
       state: { bench: 'warn' },
       callouts: { bench: 'stats tests: 16%' },
       flows: [['bench', 'judge', 'res', 'score ≠ claim', "Construct validity: the degree to which a score is evidence for claims about the target phenomenon."]],
-      text: `<table><tr><th>Stage (Bean et al.)</th><th>Breakdown</th></tr><tr><td>Phenomenon defined</td><td>agreed 40.9% · contested 37.4% · undefined 21.7%</td></tr><tr><td>Statistical tests</td><td>used 16.0% · not used 84.0%</td></tr><tr><td>Construct validity</td><td>discussed 53.4% · not 46.6%</td></tr></table>`,
+      text: `<figure class="fig" data-fig="stack" data-d="Agreed definition:40.9|Contested definition:37.4|No definition:21.7" data-unit="%" data-hi="2"><figcaption>Whether benchmarks define the thing they claim to measure.</figcaption></figure><figure class="fig" data-fig="stack" data-d="Used a statistical test:16|Did not:84" data-unit="%" data-hi="1"></figure><table><tr><th>Stage (Bean et al.)</th><th>Breakdown</th></tr><tr><td>Phenomenon defined</td><td>agreed 40.9% · contested 37.4% · undefined 21.7%</td></tr><tr><td>Statistical tests</td><td>used 16.0% · not used 84.0%</td></tr><tr><td>Construct validity</td><td>discussed 53.4% · not 46.6%</td></tr></table>`,
       key: `A fifth don't define what they measure; nearly half never ask whether the score means what they claim.`,
     },
     {
@@ -154,7 +156,7 @@
       state: {},
       callouts: { env: 'CUA-World: 200 apps · 22 SOC groups' },
       flows: [['env', 'agent', 'res', 'self-hosted tools + data', "TheAgentCompany self-hosts Rocket.Chat and GitLab; Gym-Anything has coding agents install and configure software automatically."]],
-      text: `<table><tr><th>Benchmark</th><th>Software</th><th>Tasks</th><th>SOC groups</th></tr><tr><td>CUA-World</td><td>200</td><td>10,000</td><td>22</td></tr><tr><td>OSWorld</td><td>9</td><td>369</td><td>3</td></tr><tr><td>WebArena</td><td>6</td><td>812</td><td>5</td></tr><tr><td>TheAgentCompany</td><td>5</td><td>175</td><td>4</td></tr></table><p>Gym-Anything: 894 O*NET occupations → ~16,600 software products → ~3,400 sandbox-ready → ~500 selected → 200 built. Terminal-Bench packages each task as a Docker container.</p>`,
+      text: `<figure class="fig" data-fig="bars" data-d="CUA-World:200|OSWorld:9|WebArena:6|TheAgentCompany:5" data-unit="" data-hi="0"><figcaption>Number of different software products in each benchmark environment.</figcaption></figure><table><tr><th>Benchmark</th><th>Software</th><th>Tasks</th><th>SOC groups</th></tr><tr><td>CUA-World</td><td>200</td><td>10,000</td><td>22</td></tr><tr><td>OSWorld</td><td>9</td><td>369</td><td>3</td></tr><tr><td>WebArena</td><td>6</td><td>812</td><td>5</td></tr><tr><td>TheAgentCompany</td><td>5</td><td>175</td><td>4</td></tr></table><p>Gym-Anything: 894 O*NET occupations → ~16,600 software products → ~3,400 sandbox-ready → ~500 selected → 200 built. Terminal-Bench packages each task as a Docker container.</p>`,
       key: `Pitfall: a large task count isn't realism. 10,000 tasks came from 5 seeds per app amplified 75×.`,
     },
     {
@@ -187,7 +189,7 @@
       callouts: { worker: 'takeover · hands-on · hands-off · collaborative' },
       flows: [['worker', 'agent', 'hs', 'pause and take over', "CowPilot lets the user pause a web agent and take over mid-task."]],
       metrics: { 'Human role': 'most benchmarks: H1 only' },
-      text: `<table><tr><th>Level</th><th>Meaning</th></tr><tr><td>H1</td><td>agent does it alone</td></tr><tr><td>H2</td><td>agent needs input at a few key points</td></tr><tr><td>H3</td><td>equal partnership beats either alone</td></tr><tr><td>H4</td><td>agent needs human input to finish</td></tr><tr><td>H5</td><td>completion relies on the human</td></tr></table><p>Users cluster into takeover, hands-on, hands-off and collaborative modes. Agents should recognise the mode: offer control early to a takeover user, don't interrupt a hands-off one.</p>`,
+      text: `<figure class="fig" data-fig="flow" data-d="H1;the agent does it alone>H2;needs input at a few points>H3;an equal partnership>H4;needs a person to finish>H5;the person does it, with help" data-hi="0"><figcaption>Five levels of human involvement. Most benchmarks only test the first.</figcaption></figure><table><tr><th>Level</th><th>Meaning</th></tr><tr><td>H1</td><td>agent does it alone</td></tr><tr><td>H2</td><td>agent needs input at a few key points</td></tr><tr><td>H3</td><td>equal partnership beats either alone</td></tr><tr><td>H4</td><td>agent needs human input to finish</td></tr><tr><td>H5</td><td>completion relies on the human</td></tr></table><p>Users cluster into takeover, hands-on, hands-off and collaborative modes. Agents should recognise the mode: offer control early to a takeover user, don't interrupt a hands-off one.</p>`,
       key: `Real work spans all five levels; benchmarks mostly test H1.`,
     },
     {
@@ -201,7 +203,7 @@
       short: 'Future', tag: 'insight', title: 'The future of work',
       callouts: { economy: '22–25 in exposed jobs: ~0.93' },
       flows: [['economy', 'worker', 'res', 'tasks change, new tasks appear', "Automation displaces tasks; historically new technologies also create new tasks where labour has a comparative advantage."]],
-      text: `<ul><li><b>Exposure is broad</b>: ~80% of U.S. workers could have ≥10% of tasks affected.</li><li><b>Not all replacement</b>: workers wanted automation for 46% of tasks; WORKBank splits desire × capability into green-light, red-light, R&amp;D-opportunity and low-priority zones.</li><li><b>Reinstatement</b>: work isn't a fixed set.</li><li><b>Early-career "canaries"</b>: 22–25-year-olds in the most exposed jobs fell to ~0.93 of their late-2022 headcount while the least exposed grew.</li><li><b>Work is learning</b>: "There is no learning without the cognitive sweat."</li></ul>`,
+      text: `<ul><li><b>Exposure is broad</b>: ~80% of U.S. workers could have ≥10% of tasks affected.</li><li><b>Not all replacement</b>: workers wanted automation for 46% of tasks; WORKBank splits desire × capability into green-light, red-light, R&amp;D-opportunity and low-priority zones.</li><li><b>Reinstatement</b>: work isn't a fixed set.</li><li><b>Early-career "canaries"</b>: 22–25-year-olds in the most exposed jobs fell to ~0.93 of their late-2022 headcount while the least exposed grew.</li><li><b>Work is learning</b>: "There is no learning without the cognitive sweat."</li></ul><figure class="fig" data-fig="bars" data-d="U.S. workers with at least a tenth of their tasks affected:80|Tasks workers themselves want automated:46" data-unit="%" data-hi="-1"></figure>`,
       key: `Use AI to increase, not decrease, your cognitive load: to learn deeper, not faster.`,
     },
   ],

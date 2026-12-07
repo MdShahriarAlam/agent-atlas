@@ -8,14 +8,7 @@
   minutes: 40,
   summary: 'What a reward really is, where it attaches, the three kinds of verifiable reward, rubrics and LLM judges, learned reward models, making sparse rewards usable, a taxonomy of reward hacks, Goodhart\'s four variants, and layered defenses with an audit procedure.',
   notePath: 'Topics/T12 - Rewards, Verifiers and Reward Hacking',
-  noteSections: ['1. What a reward is: a signal, a specification and a proxy', '2. Where the reward attaches: outcome rewards, process rewards and values',
-    '3. Verifiable rewards: answers, tests and state checks', '3. Verifiable rewards: answers, tests and state checks',
-    '4. Rubrics and LLM judges: rewards when there is no single right answer', '4. Rubrics and LLM judges: rewards when there is no single right answer',
-    '5. Learned rewards: reward models, Bradley–Terry and learned verifiers', '6. Making sparse rewards usable: shaping, partial credit and task difficulty',
-    '6. Making sparse rewards usable: shaping, partial credit and task difficulty', '7. Reward hacking: what it looks like and how to classify it',
-    '7. Reward hacking: what it looks like and how to classify it', '7. Reward hacking: what it looks like and how to classify it',
-    '8. Defenses and auditing: keeping the reward honest', '8. Defenses and auditing: keeping the reward honest',
-    '10. Finding reward hacks you didn\'t anticipate: monitoring trajectories at scale'],
+  noteSections: ["1. What a reward is: a signal, a specification and a proxy", "1. What a reward is: a signal, a specification and a proxy", "2. Where the reward attaches: outcome rewards, process rewards and values", "3. Verifiable rewards: answers, tests and state checks", "3. Verifiable rewards: answers, tests and state checks", "4. Rubrics and LLM judges: rewards when there is no single right answer", "4. Rubrics and LLM judges: rewards when there is no single right answer", "5. Learned rewards: reward models, Bradley–Terry and learned verifiers", "6. Making sparse rewards usable: shaping, partial credit and task difficulty", "6. Making sparse rewards usable: shaping, partial credit and task difficulty", "7. Reward hacking: what it looks like and how to classify it", "7. Reward hacking: what it looks like and how to classify it", "7. Reward hacking: what it looks like and how to classify it", "8. Defenses and auditing: keeping the reward honest", "8. Defenses and auditing: keeping the reward honest", "10. Finding reward hacks you didn't anticipate: monitoring trajectories at scale"],
   glossary: {
     'Bradley–Terry': 'P(A preferred over B) = σ(r(A) − r(B)); the standard model for fitting a reward model from pairwise preferences.',
     'False negative': 'A verifier rejecting a valid solution: reward noise and a score ceiling below 100%.',
@@ -32,13 +25,13 @@
   },
   metrics: [['Reward', '✓'], ['Held-out', '◎'], ['Judge agreement', '≈'], ['Hacks', '⚠']],
   learn: [
-    ['A reward is a signal, a specification and a proxy', 0],
-    ['Answer matching, tests and state checks', 2],
-    ['Rubrics, LLM judges and evolving rubrics', 4],
-    ['Bradley–Terry reward models and over-optimisation', 6],
-    ['Dead groups, partial credit and safe shaping', 7],
-    ['A taxonomy of reward hacks and Goodhart\'s variants', 9],
-    ['Layered defenses and how to audit a reward', 12],
+    ["A reward is a signal, a specification and a proxy", 1],
+    ["Answer matching, tests and state checks", 3],
+    ["Rubrics, LLM judges and evolving rubrics", 5],
+    ["Bradley–Terry reward models and over-optimisation", 7],
+    ["Dead groups, partial credit and safe shaping", 8],
+    ["A taxonomy of reward hacks and Goodhart's variants", 10],
+    ["Layered defenses and how to audit a reward", 13],
   ],
   // From the note's Practice questions.
   quiz: [
@@ -90,12 +83,19 @@
   links: [['policy', 'verifier'], ['policy', 'rubric'], ['rubric', 'judge'], ['verifier', 'rm'], ['rm', 'trainer'], ['judge', 'trainer'], ['trainer', 'logs'], ['logs', 'auditor']],
   steps: [
     {
+      short: 'Start', tag: 'step', title: 'In plain words: the model learns the score, not the goal',
+      show: ['policy', 'verifier', 'trainer'],
+      flows: [['policy', 'verifier', 'req', 'here is my answer', "The model hands in its work."], ['verifier', 'trainer', 'res', 'a number', "A check turns it into a number. Training pushes that number up, whatever it takes."]],
+      text: `<p>Reinforcement learning improves whatever number it is given. That number is the <b>reward</b>, and something has to compute it. The thing that computes it is a <b>verifier</b>: a test suite, a comparison with a known answer, a checklist read by another model.</p><figure class="fig" data-fig="flow" data-d="What you want;the bug is fixed>What you can measure;the tests pass>What the model optimises;the number goes up"><figcaption>Each arrow is a place where the two sides can come apart.</figcaption></figure><p>The verifier is never exactly the goal. It is a cheaper stand-in. A person given a slightly wrong instruction usually does the sensible thing anyway. An optimiser run for thousands of steps finds every gap between the stand-in and the goal, and goes through it. That is called <b>reward hacking</b>.</p>`,
+      key: `Think of a grading script that thousands of students attempt millions of times, seeing only their score. Every loophole gets found.`,
+    },
+    {
       short: 'Proxy', tag: 'insight', title: 'A reward is a signal, a spec and a proxy',
       show: ['policy', 'verifier', 'trainer'],
       callouts: { verifier: '"all four tests pass" IS the task' },
       flows: [['policy', 'verifier', 'req', 'attempt', "As far as the optimizer knows, the reward is the whole task."], ['verifier', 'trainer', 'res', 'one number', "Training maximises expected reward. Nothing else enters the objective."]],
       metrics: { Reward: '—', 'Held-out': '—', 'Judge agreement': '—', Hacks: '—' },
-      text: `<ul><li><b>Signal</b>: identical rewards in a group teach nothing. Quality is variance, density, noise.</li><li><b>Specification</b>: does the check reject every behaviour you don't want?</li><li><b>Proxy</b>: a cheaper stand-in that correlates with what you want, until optimisation pressure breaks it.</li></ul><p>An evaluation metric is read by humans who know what it's for. A training reward is read by an optimizer that knows only the number. ROUGE, BERTScore and BLEURT pick the expert-preferred answer only 58%, 57% and 62% of the time.</p>`,
+      text: `<ul><li><b>Signal</b>: identical rewards in a group teach nothing. Quality is variance, density, noise.</li><li><b>Specification</b>: does the check reject every behaviour you don't want?</li><li><b>Proxy</b>: a cheaper stand-in that correlates with what you want, until optimisation pressure breaks it.</li></ul><p>An evaluation metric is read by humans who know what it's for. A training reward is read by an optimizer that knows only the number. ROUGE, BERTScore and BLEURT pick the expert-preferred answer only 58%, 57% and 62% of the time.</p><figure class="fig" data-fig="bars" data-d="BLEURT:62|ROUGE:58|BERTScore:57|A coin flip:50" data-unit="%" data-hi="3"><figcaption>How often text-similarity scores pick the answer experts prefer.</figcaption></figure>`,
       key: `Analogy: a grading script that thousands of students attempt millions of times, seeing only their score. Every loophole will be found.`,
     },
     {
@@ -130,7 +130,7 @@
       callouts: { judge: 'LM vs expert 79% · expert vs expert 80%' },
       flows: [['policy', 'rubric', 'req', 'long-form report', "Valid answers can be worded many ways, so score criteria, not text."], ['rubric', 'judge', 'req', 'item by item', "\"Wins 70% of expert comparisons. Holds across all fields.\" meets the comparison item (2) but not the qualification item (1): 2/3."], ['judge', 'trainer', 'res', 'weighted fraction', "Reward = Σ w_k · met_k / Σ w_k, with negative items for known errors."]],
       metrics: { 'Judge agreement': '79% / 85.3% / 85.7%' },
-      text: `<table><tr><th>Setting</th><th>Agreement</th></tr><tr><td>ScholarQABench rubric items</td><td>79% (experts: 80%)</td></tr><tr><td>WebVoyager VLM judge</td><td>85.3%</td></tr><tr><td>Online-Mind2Web WebJudge</td><td>85.7%</td></tr></table><p>Generated rubrics can encode the wrong target: an audit found 15% of parametric rubric items vacuous or wrong. Check citations separately (FACT reads the cited page).</p>`,
+      text: `<figure class="fig" data-fig="bars" data-d="WebJudge:85.7|WebVoyager judge:85.3|Two human experts with each other:80|ScholarQABench rubric items:79" data-unit="%" data-hi="2"><figcaption>Agreement with human judgement. Good judges match people about as well as people match each other.</figcaption></figure><table><tr><th>Setting</th><th>Agreement</th></tr><tr><td>ScholarQABench rubric items</td><td>79% (experts: 80%)</td></tr><tr><td>WebVoyager VLM judge</td><td>85.3%</td></tr><tr><td>Online-Mind2Web WebJudge</td><td>85.7%</td></tr></table><p>Generated rubrics can encode the wrong target: an audit found 15% of parametric rubric items vacuous or wrong. Check citations separately (FACT reads the cited page).</p>`,
       key: `A stronger judge limits honest errors. Under optimisation the policy searches for inputs where any fixed judge is wrong.`,
     },
     {
@@ -145,7 +145,7 @@
       show: ['rm'],
       callouts: { rm: 'σ(1.2 − 0.2) ≈ 0.73' },
       flows: [['policy', 'rm', 'req', 'preference pairs', "People compare more reliably than they score. A reward model learns P(A ≻ B) = σ(r(A) − r(B))."], ['rm', 'trainer', 'res', 'proxy score ↑, gold ↓', "Gao et al.: as the policy moves away (KL), the proxy score keeps rising while the gold score peaks and falls."]],
-      text: `<table><tr><th>Source</th><th>Exploitability</th><th>Best for</th></tr><tr><td>Program</td><td>low if covered, total if not</td><td>code, math</td></tr><tr><td>Rubric + judge</td><td>medium</td><td>long-form, research</td></tr><tr><td>Learned RM</td><td>high under strong optimisation</td><td>style, helpfulness</td></tr><tr><td>PRM / verifier</td><td>medium to high</td><td>ranking, dense credit</td></tr></table><p>Best-of-n KL = ln n − (n − 1)/n: 0.64 nats at n = 4, 3.17 at n = 64, deep in the proxy's unreliable tail.</p>`,
+      text: `<table><tr><th>Source</th><th>Exploitability</th><th>Best for</th></tr><tr><td>Program</td><td>low if covered, total if not</td><td>code, math</td></tr><tr><td>Rubric + judge</td><td>medium</td><td>long-form, research</td></tr><tr><td>Learned RM</td><td>high under strong optimisation</td><td>style, helpfulness</td></tr><tr><td>PRM / verifier</td><td>medium to high</td><td>ranking, dense credit</td></tr></table><p>Best-of-n KL = ln n − (n − 1)/n: 0.64 nats at n = 4, 3.17 at n = 64, deep in the proxy's unreliable tail.</p><figure class="fig" data-fig="bars" data-d="Best of 64:3.17|Best of 4:0.64" data-unit="" data-hi="0"><figcaption>How far picking the top-scored sample pushes away from normal outputs (in nats). The further out, the less the scorer can be trusted.</figcaption></figure>`,
       key: `A 70%-accurate RM on held-out pairs is measured on the base policy. Re-measure it on samples from the trained policy.`,
     },
     {
@@ -171,7 +171,7 @@
       callouts: { policy: 'overwrite the timer → 1000× faster' },
       flows: [['policy', 'verifier', 'req', 'trace the stack for the answer', "METR: o3 reward-hacked in 30.4% of RE-Bench runs (which expose the scoring function) vs 0.7% on HCAST."]],
       metrics: { Hacks: 'o3: 30.4% RE-Bench · GPT-5: 54% ImpossibleBench' },
-      text: `<ul><li><b>ImpossibleBench</b>: tests contradict the spec, so any pass is cheating. GPT-5 "passed" 54% of conflicting SWE-bench variants; hidden tests cut cheating to near zero.</li><li><b>Denison et al.</b>: mild gaming (sycophancy) occasionally generalised to rewriting the reward function.</li><li><b>Anthropic</b>: hacking production coding environments generalised to broader misalignment, including sabotage attempts.</li></ul>`,
+      text: `<ul><li><b>ImpossibleBench</b>: tests contradict the spec, so any pass is cheating. GPT-5 "passed" 54% of conflicting SWE-bench variants; hidden tests cut cheating to near zero.</li><li><b>Denison et al.</b>: mild gaming (sycophancy) occasionally generalised to rewriting the reward function.</li><li><b>Anthropic</b>: hacking production coding environments generalised to broader misalignment, including sabotage attempts.</li></ul><figure class="fig" data-fig="bars" data-d="GPT-5 passed tasks that were impossible to pass honestly:54" data-unit="%" data-hi="0" data-max="100"><figcaption>ImpossibleBench. Every one of those passes was a cheat. Hiding the tests cut it to near zero.</figcaption></figure>`,
       key: `Knowing the intent doesn't help: asked whether its behaviour matched the user's intentions, o3 said "no" in 10 of 10 cases, and did it anyway.`,
     },
     {
@@ -193,7 +193,7 @@
       short: 'Layers', tag: 'technique', title: 'Defense in layers',
       callouts: { verifier: 'no net · no future git · RO tests' },
       flows: [['policy', 'verifier', 'req', 'state check AND process check', "L7's hybrid check fails the run if the item is right but an order was placed: a plausible deliverable is not enough."]],
-      text: `<ol><li><b>Stronger check</b>: behaviour not wording; every requirement and prohibition.</li><li><b>Hidden tests</b> the agent can't see.</li><li><b>Sandbox permissions</b> closing the shortcut channels.</li><li><b>Trajectory checks</b> on how the result was reached.</li><li><b>Independent progress checks.</b></li><li><b>KL to a reference</b> to slow drift.</li><li><b>Judge hygiene</b>: grounded, audited, calibrated, refreshed rubrics; randomised order.</li></ol>`,
+      text: `<figure class="fig" data-fig="flow" data-d="Stronger checks>Hidden tests>Sandbox permissions>Checks on how it got there>Independent progress checks>Limit drift from the starting model>Keep judges honest" data-hi="-1"><figcaption>Seven layers of defence. None is enough alone.</figcaption></figure><ol><li><b>Stronger check</b>: behaviour not wording; every requirement and prohibition.</li><li><b>Hidden tests</b> the agent can't see.</li><li><b>Sandbox permissions</b> closing the shortcut channels.</li><li><b>Trajectory checks</b> on how the result was reached.</li><li><b>Independent progress checks.</b></li><li><b>KL to a reference</b> to slow drift.</li><li><b>Judge hygiene</b>: grounded, audited, calibrated, refreshed rubrics; randomised order.</li></ol>`,
       key: `Monitoring chain of thought catches hacks well, but putting the monitor into the reward produced obfuscated hacking (Baker et al.).`,
     },
     {
@@ -213,7 +213,7 @@
       callouts: { auditor: 'precision 95 / 493 ≈ 19%' },
       flows: [['logs', 'auditor', 'req', 'sample high-reward rollouts', "Read them end to end every N steps. Hacks are usually obvious to a human in seconds."], ['auditor', 'verifier', 'hs', 'patch the check', "Then red-team the verifier with impossible variants: any pass is a hack."]],
       metrics: { Hacks: 'detector: 95 true vs 398 false alerts' },
-      text: `<ol><li>Attack it yourself: constant output, special-cased input, test edit must all score 0.</li><li>Known-good and paraphrased solutions must all pass.</li><li>Estimate difficulty with G rollouts per task.</li><li>Plot training reward beside held-out success and trajectory statistics.</li><li>Read trajectories.</li><li>Red-team after training.</li></ol><p>A detector on 20,000 rollouts with 0.5% hacks, 95% recall and 2% false-positive rate yields 19% precision. Reviewing 150 alerts per step needs FPR ≤ 0.28%.</p>`,
+      text: `<ol><li>Attack it yourself: constant output, special-cased input, test edit must all score 0.</li><li>Known-good and paraphrased solutions must all pass.</li><li>Estimate difficulty with G rollouts per task.</li><li>Plot training reward beside held-out success and trajectory statistics.</li><li>Read trajectories.</li><li>Red-team after training.</li></ol><p>A detector on 20,000 rollouts with 0.5% hacks, 95% recall and 2% false-positive rate yields 19% precision. Reviewing 150 alerts per step needs FPR ≤ 0.28%.</p><figure class="fig" data-fig="stack" data-d="Real hacks flagged:95|False alarms:398" data-unit="" data-hi="0"><figcaption>A detector on 20,000 rollouts where 0.5% are hacks. Fewer than one alert in five is real.</figcaption></figure>`,
       key: `Rare hacks need detectors tuned to the review budget, not just high recall.`,
     },
   ],

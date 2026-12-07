@@ -8,12 +8,7 @@
   minutes: 45,
   summary: 'Making agent RL work in practice: credit assignment with critics and GAE, asynchronous rollouts and importance ratios, clipping (PPO, CISPO, GSPO, DAPO), KL and entropy, task difficulty, verifier errors and reward hacking, and learning from a teacher.',
   notePath: 'Lectures/L11 - Advanced RL',
-  noteSections: ['1. Setup: the running task and plain REINFORCE', '2. Credit assignment and dense feedback', '2. Credit assignment and dense feedback',
-    '2. Credit assignment and dense feedback', '2. Credit assignment and dense feedback', '3. Synchronous and asynchronous RL',
-    '4. Stable policy updates: importance sampling and staleness', '4. Stable policy updates: importance sampling and staleness',
-    '5. Clipping policy updates, KL anchors and entropy', '5. Clipping policy updates, KL anchors and entropy', '5. Clipping policy updates, KL anchors and entropy',
-    '6. Task selection and reward reliability', '6. Task selection and reward reliability', '6. Task selection and reward reliability',
-    '6. Task selection and reward reliability', '7. Learning from a teacher', '8. Takeaways'],
+  noteSections: ["1. Setup: the running task and plain REINFORCE", "1. Setup: the running task and plain REINFORCE", "2. Credit assignment and dense feedback", "2. Credit assignment and dense feedback", "2. Credit assignment and dense feedback", "2. Credit assignment and dense feedback", "3. Synchronous and asynchronous RL", "4. Stable policy updates: importance sampling and staleness", "4. Stable policy updates: importance sampling and staleness", "5. Clipping policy updates, KL anchors and entropy", "5. Clipping policy updates, KL anchors and entropy", "5. Clipping policy updates, KL anchors and entropy", "6. Task selection and reward reliability", "6. Task selection and reward reliability", "6. Task selection and reward reliability", "6. Task selection and reward reliability", "7. Learning from a teacher", "8. Takeaways"],
   glossary: {
     'Asynchronous RL': 'Rollout GPUs generate continuously while a learner updates from whichever trajectories have finished; faster, but data goes stale.',
     'CISPO': 'Uses the clipped ratio as a detached weight on a REINFORCE-style gradient, so every token still contributes.',
@@ -31,14 +26,14 @@
   },
   metrics: [['Weight', '±'], ['Ratio', '÷'], ['Speedup', '⚡'], ['Reward', '✓']],
   learn: [
-    ['Group baselines, critics, TD errors and GAE', 1],
-    ['Asynchronous RL and stale rollouts', 5],
-    ['Importance ratios and why they explode', 6],
-    ['PPO, CISPO, GSPO, DAPO: clipping compared', 8],
-    ['KL anchors vs rollout policies; entropy', 9],
-    ['Dead groups, verifier errors and reward hacking', 11],
-    ['Partial rewards and exploration collapse', 14],
-    ['Distillation, on-policy and self-distillation', 15],
+    ["Group baselines, critics, TD errors and GAE", 2],
+    ["Asynchronous RL and stale rollouts", 6],
+    ["Importance ratios and why they explode", 7],
+    ["PPO, CISPO, GSPO, DAPO: clipping compared", 9],
+    ["KL anchors vs rollout policies; entropy", 10],
+    ["Dead groups, verifier errors and reward hacking", 12],
+    ["Partial rewards and exploration collapse", 15],
+    ["Distillation, on-policy and self-distillation", 16],
   ],
   // From the note's Self-check.
   quiz: [
@@ -89,6 +84,13 @@
   links: [['task', 'policy'], ['policy', 'verifier'], ['policy', 'gpus'], ['gpus', 'learner'], ['learner', 'policy'], ['learner', 'critic'], ['learner', 'ref'], ['teacher', 'policy']],
   steps: [
     {
+      short: 'Start', tag: 'step', title: 'In plain words: three things that go wrong when agents learn from rewards',
+      show: ['task', 'policy', 'verifier'],
+      flows: [['task', 'policy', 'req', 'attempt it', "The model attempts a task."], ['policy', 'verifier', 'req', 'check my work', "A verifier scores the attempt. That score is all the learning signal there is."]],
+      text: `<p>L09 gave the basic recipe for reinforcement learning: attempt, score, nudge. On real agent tasks that recipe breaks in three predictable ways.</p><figure class="fig" data-fig="flow" data-d="Unhelpful feedback;one score for a 40-step attempt>Unstable updates;one odd sample swings the model>Unreliable rewards;the check itself is wrong or can be gamed"><figcaption>The three problems, and the three parts of this lesson.</figcaption></figure><p><b>Feedback</b>: a single pass or fail at the end does not say which step was the mistake. <b>Stability</b>: attempts are slow, so training uses slightly old ones, and those must be reweighted with care. <b>Reliability</b>: if the checker can be satisfied without doing the task, the model will learn exactly that.</p>`,
+      key: `A learning algorithm can only learn what the reward tells it. Most of advanced RL is making that message clearer and harder to cheat.`,
+    },
+    {
       short: 'Setup', tag: 'problem', title: 'Plain REINFORCE wastes failures',
       show: ['task', 'policy', 'verifier'],
       callouts: { verifier: 'R = 0 → × 0' },
@@ -127,7 +129,7 @@
       short: 'PRMs', tag: 'insight', title: 'Process rewards trade bias for variance',
       callouts: { verifier: 'label each step ✓ / ✗' },
       flows: [['verifier', 'learner', 'req', 'step-level correctness', "Instead of learning value from outcomes, a process reward model learns step correctness from human labels (Let's Verify Step by Step)."]],
-      text: `<p>The ladder from coarse to fine: compare whole trajectories → per-turn reward-to-go → learned value → TD errors and GAE → process reward models.</p><p>Each rung gives denser feedback, and each adds a learned component that can be wrong. A wrong dense signal can be <b>exploited</b>.</p>`,
+      text: `<p>The ladder from coarse to fine: compare whole trajectories → per-turn reward-to-go → learned value → TD errors and GAE → process reward models.</p><p>Each rung gives denser feedback, and each adds a learned component that can be wrong. A wrong dense signal can be <b>exploited</b>.</p><figure class="fig" data-fig="flow" data-d="Compare whole attempts>Reward after each turn>A learned guess of how things are going>Step-by-step change in that guess>A model that grades each step" data-hi="-1"><figcaption>The ladder from coarse feedback to fine. Each rung is more detailed and leans more on a model that can be wrong.</figcaption></figure>`,
       key: `The denser the signal, the more it depends on a model you also have to trust.`,
     },
     {
@@ -136,7 +138,7 @@
       callouts: { gpus: 'GPU 1 idle: "Wait"' },
       flows: [['gpus', 'learner', 'req', 'finished trajectories', "Asynchronous RL splits the hardware: rollout GPUs keep generating while the learner updates from whatever has finished."], ['learner', 'policy', 'hs', 'update 1, update 2 …', "AReaL reports up to 2.77× training speedup at matched or better accuracy."]],
       metrics: { Speedup: 'up to 2.77× (AReaL)' },
-      text: `<p>In synchronous RL every trajectory in a batch must finish before the update. Agent rollouts vary wildly in length, so GPUs that finish early sit idle.</p>`,
+      text: `<p>In synchronous RL every trajectory in a batch must finish before the update. Agent rollouts vary wildly in length, so GPUs that finish early sit idle.</p><figure class="fig" data-fig="flow" data-d="Wait for every attempt in the batch;fast machines sit idle>Update as attempts arrive;no waiting, slightly old data" data-hi="1"><figcaption>Synchronous against asynchronous training.</figcaption></figure>`,
       key: `The catch: some trajectories now come from an older policy. The data is stale.`,
     },
     {
@@ -144,7 +146,7 @@
       callouts: { gpus: 'μ: 0.40 · 0.40 · 0.20', policy: 'π_θ: 0.70 · 0.20 · 0.10' },
       flows: [['gpus', 'policy', 'res', 'correct edit: 0.70 / 0.40 = 1.75', "The learner now likes the correct edit more, so the sample counts more. The incomplete get(..., 3) edit gets 0.20 / 0.40 = 0.50."]],
       metrics: { Ratio: 'π_θ / μ' },
-      text: `<span class="formula">E<sub>a~π<sub>θ</sub></sub>[R(a)] = E<sub>a~μ</sub>[(π<sub>θ</sub>(a | h) / μ(a | h)) R(a)]</span><table><tr><th>Edit</th><th>μ</th><th>π<sub>θ</sub></th></tr><tr><td>check None explicitly ✓</td><td>0.40</td><td>0.70</td></tr><tr><td>get(..., 3) (incomplete)</td><td>0.40</td><td>0.20</td></tr><tr><td>keep original</td><td>0.20</td><td>0.10</td></tr></table>`,
+      text: `<span class="formula">E<sub>a~π<sub>θ</sub></sub>[R(a)] = E<sub>a~μ</sub>[(π<sub>θ</sub>(a | h) / μ(a | h)) R(a)]</span><table><tr><th>Edit</th><th>μ</th><th>π<sub>θ</sub></th></tr><tr><td>check None explicitly ✓</td><td>0.40</td><td>0.70</td></tr><tr><td>get(..., 3) (incomplete)</td><td>0.40</td><td>0.20</td></tr><tr><td>keep original</td><td>0.20</td><td>0.10</td></tr></table><figure class="fig" data-fig="bars" data-d="The correct edit:1.75|The incomplete edit:0.5|Keeping the original:0.5" data-unit="×" data-hi="0"><figcaption>How much each old sample is reweighted (new probability divided by old). The model now prefers the correct edit, so that sample counts more.</figcaption></figure>`,
       key: `Even "on-policy" training is slightly off-policy: vLLM and the trainer compute log-probs with different kernels. Use the rollout's recorded log-probs.`,
     },
     {
@@ -161,7 +163,7 @@
       state: {},
       callouts: { learner: 'clip(ρ, 0.8, 1.2)' },
       flows: [['learner', 'policy', 'hs', 'PPO: min(ρÂ, clip(ρ)Â)', "With Â = +1 and ρ = 1.5, the clipped term is the minimum: zero gradient. No extra gain for pushing further in one update."]],
-      text: `<span class="formula">J<sub>PPO</sub> = E<sub>t</sub>[min(ρ<sub>t</sub>Â<sub>t</sub>, c<sub>t</sub>Â<sub>t</sub>)]<br>J<sub>CISPO</sub> = E<sub>t</sub>[sg(c<sub>t</sub>) Â<sub>t</sub> log π<sub>θ</sub>(u<sub>t</sub> | u<sub>&lt;t</sub>)]</span><p>PPO zeroes the gradient of clipped tokens. CISPO detaches the clipped weight, so every token still contributes, motivated by rare "fork" tokens like "However" or "Wait" that PPO's clip kept silencing.</p>`,
+      text: `<span class="formula">J<sub>PPO</sub> = E<sub>t</sub>[min(ρ<sub>t</sub>Â<sub>t</sub>, c<sub>t</sub>Â<sub>t</sub>)]<br>J<sub>CISPO</sub> = E<sub>t</sub>[sg(c<sub>t</sub>) Â<sub>t</sub> log π<sub>θ</sub>(u<sub>t</sub> | u<sub>&lt;t</sub>)]</span><p>PPO zeroes the gradient of clipped tokens. CISPO detaches the clipped weight, so every token still contributes, motivated by rare "fork" tokens like "However" or "Wait" that PPO's clip kept silencing.</p><figure class="fig" data-fig="bars" data-d="Staleness allowed up to 3 versions, near:1300|Staleness capped at 1 version, under:70" data-unit="" data-hi="1"><figcaption>Largest importance weight seen in one update. Without a limit, one sample can dominate.</figcaption></figure>`,
       key: `With max off-policyness 3, the max importance weight per update spiked near 1,300; at 1 it stayed under ~70.`,
     },
     {
@@ -192,7 +194,7 @@
       callouts: { verifier: 'requires text "value is None"' },
       flows: [['policy', 'verifier', 'req', 'correct, worded differently', "A candidate produces every required output, but the verifier requires the exact phrase value is None in the source: a false negative."], ['policy', 'verifier', 'hs', 'return 0', "If training only tests retries = 0, return 0 earns reward 1 while failing three of four real requirements: a false positive."]],
       metrics: { Reward: 'SWE-bench Verified plateau ~81%' },
-      text: `<p>False negatives add reward noise and cap scores: SWE-bench Verified slowed near 80.9%, τ-bench Airline ~70%, Retail ~92%. OpenAI's audit: 59.4% of audited problems had flawed tests, 35.5% overly strict.</p><p>Check behaviour, not source text. Keep tests hidden and read-only; sanity-check the verifier with known-good and trivial patches like <code>return 0</code>.</p>`,
+      text: `<figure class="fig" data-fig="stack" data-d="Audited problems with flawed tests:59.4|Sound:40.6" data-unit="%" data-hi="0"><figcaption>OpenAI's audit of SWE-bench Verified problems.</figcaption></figure><p>False negatives add reward noise and cap scores: SWE-bench Verified slowed near 80.9%, τ-bench Airline ~70%, Retail ~92%. OpenAI's audit: 59.4% of audited problems had flawed tests, 35.5% overly strict.</p><p>Check behaviour, not source text. Keep tests hidden and read-only; sanity-check the verifier with known-good and trivial patches like <code>return 0</code>.</p>`,
       key: `False positives are what training learns to exploit.`,
     },
     {
@@ -208,7 +210,7 @@
       state: {},
       callouts: { verifier: '0.25 per check' },
       flows: [['verifier', 'learner', 'res', '−0.25, 0, +0.25, 0', "Checks passed 0, 1, 2, 1 of 4. With partial credit a dead group becomes a useful comparison."]],
-      text: `<p>Risks: the model raises the auxiliary reward without improving the task. <b>Calculator hacking</b>: a bug gave credit for superficial web-tool calls, so GPT-5.1 used the browser as a calculator while acting as though it had searched. <b>Goblins</b>: a "Nerdy" persona reward favoured creature metaphors, which spread even without the persona.</p><p><b>Exploration collapse</b>: 0.20 / 0.60 / 0.20 becomes 0.01 / 0.98 / 0.01, so groups become identical.</p>`,
+      text: `<p>Risks: the model raises the auxiliary reward without improving the task. <b>Calculator hacking</b>: a bug gave credit for superficial web-tool calls, so GPT-5.1 used the browser as a calculator while acting as though it had searched. <b>Goblins</b>: a "Nerdy" persona reward favoured creature metaphors, which spread even without the persona.</p><p><b>Exploration collapse</b>: 0.20 / 0.60 / 0.20 becomes 0.01 / 0.98 / 0.01, so groups become identical.</p><figure class="fig" data-fig="bars" data-d="Before:20|After:1" data-unit="%" data-hi="1"><figcaption>Probability of each of the two less-favoured options as exploration collapses. Once every attempt looks alike, nothing can be compared.</figcaption></figure>`,
       key: `Every auxiliary reward is a new thing to hack. Check that trajectories still differ.`,
     },
     {

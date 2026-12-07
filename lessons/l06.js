@@ -8,11 +8,7 @@
   minutes: 40,
   summary: 'How coding agents are built and judged: code-model training, execution-based evaluation, the localize–edit–verify loop, edit formats, SWE-bench, synthetic tasks, frontend checks and code world models.',
   notePath: 'Lectures/L06 - Coding Agents',
-  noteSections: ['1. Models that write code', '1. Models that write code', '2. Evaluating generated code', '2. Evaluating generated code',
-    '3. Agentic coding and coding toolsets', '3. Agentic coding and coding toolsets', '3. Agentic coding and coding toolsets',
-    '3. Agentic coding and coding toolsets', '3. Agentic coding and coding toolsets', '4. Evaluating and training coding agents',
-    '4. Evaluating and training coding agents', '4. Evaluating and training coding agents', '5. Frontend and broader software development',
-    '5. Frontend and broader software development', '6. Models that predict code behavior', '7. Conclusion: designing a coding agent'],
+  noteSections: ["1. Models that write code", "1. Models that write code", "1. Models that write code", "2. Evaluating generated code", "2. Evaluating generated code", "3. Agentic coding and coding toolsets", "3. Agentic coding and coding toolsets", "3. Agentic coding and coding toolsets", "3. Agentic coding and coding toolsets", "3. Agentic coding and coding toolsets", "4. Evaluating and training coding agents", "4. Evaluating and training coding agents", "4. Evaluating and training coding agents", "5. Frontend and broader software development", "5. Frontend and broader software development", "6. Models that predict code behavior", "7. Conclusion: designing a coding agent"],
   // from the note's Key terms table
   glossary: {
     'Agentless': 'A fixed, non-agentic repair pipeline (localize → repair → validate) where the workflow, not the LLM, decides the next step.',
@@ -32,14 +28,14 @@
   },
   metrics: [['Resolve rate', '✓'], ['Steps', '↻'], ['Output tokens', '≡'], ['Tests', '⚑']],
   learn: [
-    ['How code models are trained, and fill-in-the-middle', 0],
-    ['Why execution beats text similarity, and pass@k', 2],
-    ['RL from test rewards', 3],
-    ['The localize–edit–verify loop vs a fixed workflow', 4],
-    ['Edit formats and navigating a repository', 7],
-    ['SWE-bench grading and synthetic training tasks', 9],
-    ['Frontend checks and the wider lifecycle', 12],
-    ['Code world models: predict or execute?', 14],
+    ["How code models are trained, and fill-in-the-middle", 1],
+    ["Why execution beats text similarity, and pass@k", 3],
+    ["RL from test rewards", 4],
+    ["The localize–edit–verify loop vs a fixed workflow", 5],
+    ["Edit formats and navigating a repository", 8],
+    ["SWE-bench grading and synthetic training tasks", 10],
+    ["Frontend checks and the wider lifecycle", 13],
+    ["Code world models: predict or execute?", 15],
   ],
   // From the note's Self-check.
   quiz: [
@@ -89,12 +85,19 @@
   links: [['issue', 'agent'], ['agent', 'repo'], ['agent', 'tests'], ['tests', 'grader'], ['trainer', 'agent'], ['agent', 'browser']],
   steps: [
     {
+      short: 'Start', tag: 'step', title: 'In plain words: a coding agent fixes a bug the way you would',
+      show: ['issue', 'agent'],
+      flows: [['issue', 'agent', 'req', 'a bug report', "The agent is handed a description of a problem in an existing project."]],
+      text: `<p>A <b>coding agent</b> is an agent whose environment is a software project. It is given a bug report or a feature request, and it has to change the code so that it works.</p><p>It does what a careful programmer does:</p><figure class="fig" data-fig="flow" data-loop="if the tests still fail, look again" data-d="Find the right place;localise>Change the code;edit>Run the tests;verify"><figcaption>The loop at the centre of every coding agent.</figcaption></figure><p>What makes code a good first domain for agents is the last box. A program can be <b>run</b>, and tests give a clear yes or no. Most of this lesson follows from that one fact: how the models are trained, how agents are scored, and what still goes wrong.</p>`,
+      key: `Coding agents work because code can be checked by running it. Where checking is weak, they are weak.`,
+    },
+    {
       short: 'Levels', tag: 'step', title: 'Three levels, three ingredients',
       show: ['issue', 'agent'],
       callouts: { agent: 'prompt · tools · LLM' },
       flows: [['issue', 'agent', 'req', 'issue + repository', "Level 2 work: modify an existing repository to fix an issue, discovering the context along the way."]],
       metrics: { 'Resolve rate': '—', Steps: '—', 'Output tokens': '—', Tests: '—' },
-      text: `<p>Level 1 writes code in one completion. Level 2 modifies repositories. Level 3 works across the whole software lifecycle. Writing code demands <b>language</b> (syntax, APIs), <b>editing</b> (conditioning on code before and after the change) and <b>reasoning</b> (spec → correct behaviour).</p><table><tr><th>Stage</th><th>Data</th><th>Goal</th></tr><tr><td>Pre-training</td><td>large mixed corpora</td><td>broad knowledge</td></tr><tr><td>Mid-training</td><td>code-heavy, longer contexts</td><td>repository-scale skill</td></tr><tr><td>RL post-training</td><td>problems with executable checks</td><td>verified correctness</td></tr></table><p>Pure code is a mistake: Qwen2.5-Coder at 70/20/10 code/text/math lost 1.5 points on code but went from 10.3 to 33.2 on MATH and 23.8 to 62.9 on MMLU.</p>`,
+      text: `<p>Level 1 writes code in one completion. Level 2 modifies repositories. Level 3 works across the whole software lifecycle. Writing code demands <b>language</b> (syntax, APIs), <b>editing</b> (conditioning on code before and after the change) and <b>reasoning</b> (spec → correct behaviour).</p><table><tr><th>Stage</th><th>Data</th><th>Goal</th></tr><tr><td>Pre-training</td><td>large mixed corpora</td><td>broad knowledge</td></tr><tr><td>Mid-training</td><td>code-heavy, longer contexts</td><td>repository-scale skill</td></tr><tr><td>RL post-training</td><td>problems with executable checks</td><td>verified correctness</td></tr></table><p>Pure code is a mistake: Qwen2.5-Coder at 70/20/10 code/text/math lost 1.5 points on code but went from 10.3 to 33.2 on MATH and 23.8 to 62.9 on MMLU.</p><figure class="fig" data-fig="bars" data-d="MATH, code plus text and math:33.2|MATH, pure code:10.3" data-unit="%" data-hi="0"><figcaption>Qwen2.5-Coder. Training on code alone cost almost nothing on code and a great deal on reasoning.</figcaption></figure>`,
       key: `Clean the data: filter, deduplicate forks, track licences, and decontaminate evaluation tasks, or benchmark scores measure memory, not skill.`,
     },
     {
@@ -102,7 +105,7 @@
       show: ['repo'],
       callouts: { repo: 'def is_positive(x) -> ____:' },
       flows: [['repo', 'agent', 'res', 'prefix + suffix', "The model sees code on both sides of the gap: the signature before it, and the body return x > 0 after it."], ['agent', 'repo', 'req', 'fill the middle: bool', "Trained with causal masking, it generates the span after reading the suffix, so it infers the return type is bool."]],
-      text: `<p><b>Tokenising code</b>: indentation is syntax, so runs of whitespace merge into single tokens. StarCoder2 splits <code>if·ready:↵····return·value↵</code> as <code>if | ·ready | : | ↵··· | ·return | ·value | ↵</code>.</p><span class="formula">train: prefix [M0] suffix [M0] span [END]<br>infer: prefix [M0] suffix [M0] → generate span</span><table><tr><th>HumanEval infilling</th><th>Single-line</th><th>Multi-line</th></tr><tr><td>Left-to-right</td><td>48.2%</td><td>24.9%</td></tr><tr><td>L-to-R, rerank 10 by suffix</td><td>54.9%</td><td>28.2%</td></tr><tr><td>Causal-masked infilling</td><td>69.0%</td><td>38.6%</td></tr></table>`,
+      text: `<p><b>Tokenising code</b>: indentation is syntax, so runs of whitespace merge into single tokens. StarCoder2 splits <code>if·ready:↵····return·value↵</code> as <code>if | ·ready | : | ↵··· | ·return | ·value | ↵</code>.</p><span class="formula">train: prefix [M0] suffix [M0] span [END]<br>infer: prefix [M0] suffix [M0] → generate span</span><table><tr><th>HumanEval infilling</th><th>Single-line</th><th>Multi-line</th></tr><tr><td>Left-to-right</td><td>48.2%</td><td>24.9%</td></tr><tr><td>L-to-R, rerank 10 by suffix</td><td>54.9%</td><td>28.2%</td></tr><tr><td>Causal-masked infilling</td><td>69.0%</td><td>38.6%</td></tr></table><figure class="fig" data-fig="bars" data-d="Trained to fill in the middle:69|Left to right, then rerank by what follows:54.9|Left to right only:48.2" data-unit="%" data-hi="0"><figcaption>Single-line infilling on HumanEval. Seeing the code after the gap while writing helps most.</figcaption></figure>`,
       key: `Using the suffix during generation beats using it only to rerank. And infilling comes "for free": it doesn't hurt ordinary completion.`,
     },
     {
@@ -111,7 +114,7 @@
       callouts: { tests: 'inputs −1, 0, 1 → F, F, T' },
       flows: [['agent', 'tests', 'req', 'return x >= 0', "A candidate one character away from the reference, so BLEU loves it."], ['tests', 'agent', 'res', 'fails at x = 0', "Run in an isolated sandbox against −1, 0, 1 it returns F, T, T: zero is not positive. Execution catches what text overlap can't."]],
       metrics: { Tests: '3 per function' },
-      text: `<p>Exact match, BLEU, CodeBLEU and CodeBERTScore all measure similarity, not correctness. <code>return not (x &lt;= 0)</code> looks different but is equivalent; <code>return x &gt;= 0</code> looks close but is wrong.</p><span class="formula">pass@k = E[1 − C(n−c, k) / C(n, k)]</span><p>Codex: pass@1 ~0.2, ~0.45 picking one of 100 by log-probability, ~0.8 with an oracle. The reranking-to-oracle gap shows <b>choosing</b> among samples is a large lever.</p>`,
+      text: `<p>Exact match, BLEU, CodeBLEU and CodeBERTScore all measure similarity, not correctness. <code>return not (x &lt;= 0)</code> looks different but is equivalent; <code>return x &gt;= 0</code> looks close but is wrong.</p><span class="formula">pass@k = E[1 − C(n−c, k) / C(n, k)]</span><p>Codex: pass@1 ~0.2, ~0.45 picking one of 100 by log-probability, ~0.8 with an oracle. The reranking-to-oracle gap shows <b>choosing</b> among samples is a large lever.</p><figure class="fig" data-fig="bars" data-d="Best of 100, picked by an oracle:80|One of 100, picked by the model's own confidence:45|One sample:20" data-unit="%" data-hi="0"><figcaption>Codex. The right answer is usually among the samples; choosing it is the hard part.</figcaption></figure>`,
       key: `Execution accepts any correct implementation, but finite tests miss bugs: EvalPlus added tests to HumanEval and many models' scores fell.`,
     },
     {
@@ -120,7 +123,7 @@
       callouts: { trainer: 'A_i = (r_i − mean) / std' },
       flows: [['agent', 'tests', 'req', 'group of 8 attempts', "DeepCoder samples a group of 8 responses for one problem and runs each against the tests."], ['tests', 'trainer', 'res', '3 pass, 5 fail', "Each gets a binary reward: 1 only if it passes all sampled tests."], ['trainer', 'agent', 'hs', 'passing ≈ +1.29, failing ≈ −0.77', "Advantages relative to the group push passing responses up and failing ones down."]],
       metrics: { 'Resolve rate': 'LiveCodeBench 0.48 → 0.61' },
-      text: `<p>Why reasoning wins: summing the integers 1 to n for n up to 10¹²: iterating is correct but too slow; recalling a formula and mistyping it gives <code>n*(n−1)//2</code>, wrong at n = 1; deriving and checking small cases gives <code>n*(n+1)//2</code>. Only that passes both correctness and time limits.</p><p>DeepCoder rose from ~0.48 to ~0.58 on LiveCodeBench, and to ~0.61 with a 64K inference budget, matching o3-mini.</p>`,
+      text: `<p>Why reasoning wins: summing the integers 1 to n for n up to 10¹²: iterating is correct but too slow; recalling a formula and mistyping it gives <code>n*(n−1)//2</code>, wrong at n = 1; deriving and checking small cases gives <code>n*(n+1)//2</code>. Only that passes both correctness and time limits.</p><p>DeepCoder rose from ~0.48 to ~0.58 on LiveCodeBench, and to ~0.61 with a 64K inference budget, matching o3-mini.</p><figure class="fig" data-fig="bars" data-d="After RL, 64K thinking budget:61|After RL:58|Before RL:48" data-unit="%" data-hi="0"><figcaption>DeepCoder on LiveCodeBench, rewarded only by whether tests pass.</figcaption></figure>`,
       key: `If all 8 attempts pass or all fail, every advantage is zero and the problem teaches nothing, so RL data is filtered to medium difficulty. Require at least 5 tests, or wrong programs pass by luck.`,
     },
     {
@@ -152,7 +155,7 @@
       callouts: { repo: '*** Begin Patch / *** Update File:' },
       flows: [['agent', 'repo', 'req', 'search/replace: ~50 tokens', "Changing one line of a 400-line file with search/replace costs the old line, the new line and markers."], ['agent', 'repo', 'req', 'whole file: ~4,000 tokens', "Rewriting the whole file costs ~4,000 output tokens, and risks \"rest unchanged\" elisions that silently delete code."]],
       metrics: { 'Output tokens': '~50 vs ~4,000 per edit', 'Resolve rate': 'Aider: 20% → 61% by format' },
-      text: `<table><tr><th>Format</th><th>Strength</th><th>Failure</th></tr><tr><td>Whole file</td><td>trivial to apply</td><td>lazy elisions delete code</td></tr><tr><td>Search / replace</td><td>compact</td><td>zero or multiple matches</td></tr><tr><td>Unified diff</td><td>familiar from git</td><td>wrong line numbers</td></tr><tr><td>File-operation patch</td><td>no line counts</td><td>custom syntax to learn</td></tr></table><p>Aider's 89 refactoring tasks: GPT-4 Turbo scored <b>20%</b> with search/replace and <b>61%</b> with a simplified unified diff.</p>`,
+      text: `<table><tr><th>Format</th><th>Strength</th><th>Failure</th></tr><tr><td>Whole file</td><td>trivial to apply</td><td>lazy elisions delete code</td></tr><tr><td>Search / replace</td><td>compact</td><td>zero or multiple matches</td></tr><tr><td>Unified diff</td><td>familiar from git</td><td>wrong line numbers</td></tr><tr><td>File-operation patch</td><td>no line counts</td><td>custom syntax to learn</td></tr></table><p>Aider's 89 refactoring tasks: GPT-4 Turbo scored <b>20%</b> with search/replace and <b>61%</b> with a simplified unified diff.</p><figure class="fig" data-fig="bars" data-d="Simplified unified diff:61|Search and replace:20" data-unit="%" data-hi="0"><figcaption>GPT-4 Turbo on 89 refactoring tasks. Only the way it had to write its edits changed.</figcaption></figure>`,
       key: `Make each failure loud and specific ("SEARCH block matched 0 times; closest at line 212") so the agent retries instead of corrupting the file.`,
     },
     {
@@ -167,7 +170,7 @@
       show: ['grader'],
       callouts: { grader: 'fail→pass AND pass→pass' },
       flows: [['agent', 'grader', 'req', 'patch', "The model sees only the codebase snapshot and the issue text, and outputs a patch."], ['grader', 'tests', 'req', 'apply hidden PR tests', "The harness applies the patch, then the test files from the real fixing pull request, which the model never saw."], ['tests', 'grader', 'res', 'resolved only if both sets pass', "Fail→pass tests must now pass (the repair); pass→pass tests must still pass (no regressions)."]],
-      text: `<p>Each task is a real GitHub issue plus the PR that fixed it, e.g. astropy's "vstack'ing structured array tables fails with casting error".</p><ul><li><b>Fail → pass</b>: failed before the real fix, must pass now.</li><li><b>Pass → pass</b>: passed before, must still pass.</li></ul><p>Without pass→pass, a patch could "fix" the issue by deleting the feature.</p>`,
+      text: `<p>Each task is a real GitHub issue plus the PR that fixed it, e.g. astropy's "vstack'ing structured array tables fails with casting error".</p><ul><li><b>Fail → pass</b>: failed before the real fix, must pass now.</li><li><b>Pass → pass</b>: passed before, must still pass.</li></ul><p>Without pass→pass, a patch could "fix" the issue by deleting the feature.</p><figure class="fig" data-fig="flow" data-d="A real GitHub issue>Agent writes a patch>Tests that failed must now pass>Tests that passed must still pass" data-hi="3"><figcaption>How one SWE-bench task is graded. The last box stops a patch that fixes the bug by deleting the feature.</figcaption></figure>`,
       key: `The model must infer the fix from the issue text alone, including names the hidden tests call, which makes some tasks unfair (T06 covers the audits).`,
     },
     {
@@ -175,7 +178,7 @@
       callouts: { repo: 'mutate: 3 if not value' },
       flows: [['trainer', 'repo', 'req', 'inject a bug', "SWE-smith mutates working source code, never the tests: \"3 if value is None\" becomes \"3 if not value\"."], ['tests', 'trainer', 'res', '3 pass, 1 fail → a task', "Kept only if some existing test now fails. The failing test becomes fail→pass; the rest become pass→pass."]],
       metrics: { 'Resolve rate': 'SWE-Gym: 10.8 → 20.6% (more trajectories)' },
-      text: `<p><b>SWE-Gym</b> packages each task as starting state + issue + checks; validate the environment first, or rewards are garbage. <b>R2E-Gym</b> trains on whole trajectories with a terminal reward, masking observations out of the loss.</p><p>Scaling, 32B model: 10.8% → 16.8% → 20.6% Verified as successful training trajectories grow from ~120 to ~490; 20.6% → ~32% with 16 rollouts and a learned verifier.</p>`,
+      text: `<p><b>SWE-Gym</b> packages each task as starting state + issue + checks; validate the environment first, or rewards are garbage. <b>R2E-Gym</b> trains on whole trajectories with a terminal reward, masking observations out of the loss.</p><p>Scaling, 32B model: 10.8% → 16.8% → 20.6% Verified as successful training trajectories grow from ~120 to ~490; 20.6% → ~32% with 16 rollouts and a learned verifier.</p><figure class="fig" data-fig="bars" data-d="16 tries and a learned picker, about:32|490 training runs:20.6|Fewer training runs:16.8|120 training runs:10.8" data-unit="%" data-hi="0"><figcaption>SWE-bench Verified score of a 32B model as it trains on more successful runs.</figcaption></figure>`,
       key: `Credit assignment is the core difficulty: a late failure doesn't say which earlier decision was wrong. Fixes: imitate successes only, dense sub-rewards (localisation F1), learned step judges, group comparison.`,
     },
     {
@@ -197,14 +200,14 @@
       short: 'Lifecycle', tag: 'step', title: 'Coding is 15% of the job',
       callouts: { issue: 'Node 16 vs engines ≥ 18' },
       flows: [['agent', 'tests', 'req', 'npm ci → EBADENGINE', "CI repair: the build fails because the runtime is Node 16 and the package needs Node 18 or later."], ['agent', 'repo', 'req', "node-version: '20'", "The fix is configuration, not code, then rerun install, build and tests."]],
-      text: `<p>Meyer et al. (5,928 Microsoft workdays): coding was <b>15%</b>, meetings and email 25%, debugging 14%, tests 8%, review 5%.</p><table><tr><th>Task</th><th>Artifact</th><th>Verifier</th></tr><tr><td>Repair</td><td>patch</td><td>regression tests</td></tr><tr><td>Library creation (Commit0)</td><td>implementation</td><td>package tests</td></tr><tr><td>Test generation (SWT-Bench)</td><td>new test</td><td>fails before, passes after</td></tr><tr><td>CI repair</td><td>code or config</td><td>required checks</td></tr><tr><td>Evolution (SWE-Milestone)</td><td>accumulated changes</td><td>milestones + regressions</td></tr></table><p>Hybrid-Gym transfer (32B): repair 7 → 32.4, test generation 9.01 → 16.86, library building 8.34 → 13.45.</p>`,
+      text: `<figure class="fig" data-fig="stack" data-d="Writing code:15|Meetings and email:25|Debugging:14|Tests:8|Review:5|Everything else:33" data-unit="%" data-hi="0"><figcaption>Where a developer's day goes (5,928 Microsoft workdays).</figcaption></figure><p>Meyer et al. (5,928 Microsoft workdays): coding was <b>15%</b>, meetings and email 25%, debugging 14%, tests 8%, review 5%.</p><table><tr><th>Task</th><th>Artifact</th><th>Verifier</th></tr><tr><td>Repair</td><td>patch</td><td>regression tests</td></tr><tr><td>Library creation (Commit0)</td><td>implementation</td><td>package tests</td></tr><tr><td>Test generation (SWT-Bench)</td><td>new test</td><td>fails before, passes after</td></tr><tr><td>CI repair</td><td>code or config</td><td>required checks</td></tr><tr><td>Evolution (SWE-Milestone)</td><td>accumulated changes</td><td>milestones + regressions</td></tr></table><p>Hybrid-Gym transfer (32B): repair 7 → 32.4, test generation 9.01 → 16.86, library building 8.34 → 13.45.</p>`,
       key: `"A test pass is one step, not the release decision." Review, deploy, monitor and maintain are where most engineering time goes.`,
     },
     {
       short: 'World model', tag: 'technique', title: 'Predict, or just run the code?',
       callouts: { agent: 'alias = items (same list!)' },
       flows: [['trainer', 'agent', 'hs', 'world model predicts: 1', "A world model predicts the observation without executing. A model treating alias as a copy predicts 1."], ['agent', 'tests', 'req', 'execute: len(items) == 2', "Running it shows 2: alias refers to the same list. Aliasing and mutation are exactly where predictions slip."]],
-      text: `<p>The policy π(a | h) chooses actions; a <b>world model</b> p(o | h, a) predicts their results. Meta's CWM adds 5T tokens of execution-trace mid-training at 131K context. Code World Models (Dainese et al.) have the LLM <em>write</em> a simulator and validate it against recorded trajectories.</p><span class="formula">predict when c_pred + q·L &lt; c_exec</span><p>60 s suite, 3 s prediction, 600 s cost of a wrong decision: predict only if the error rate q &lt; 9.5%.</p>`,
+      text: `<p>The policy π(a | h) chooses actions; a <b>world model</b> p(o | h, a) predicts their results. Meta's CWM adds 5T tokens of execution-trace mid-training at 131K context. Code World Models (Dainese et al.) have the LLM <em>write</em> a simulator and validate it against recorded trajectories.</p><span class="formula">predict when c_pred + q·L &lt; c_exec</span><p>60 s suite, 3 s prediction, 600 s cost of a wrong decision: predict only if the error rate q &lt; 9.5%.</p><figure class="fig" data-fig="bars" data-d="Running the tests:60|Predicting the result:3" data-unit=" s" data-hi="1"><figcaption>Seconds. Predicting is 20 times faster, and pays only if it is wrong less than 9.5% of the time.</figcaption></figure>`,
       key: `World models support execution; they don't replace it. Measure prediction error and task success together, and fall back to running the code below a confidence threshold.`,
     },
     {

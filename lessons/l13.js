@@ -8,10 +8,7 @@
   minutes: 40,
   summary: 'How agent access turns into damage, and the layers that stop it: five incidents, four threat models, red teaming and safety training, sandboxes, scoped credentials and brokers, pre-execution monitors, and safety metrics that separate attempts from completed harm.',
   notePath: 'Lectures/L13 - Agent Safety',
-  noteSections: ['1. What can go wrong: five incidents', '1. What can go wrong: five incidents', '1. What can go wrong: five incidents',
-    '2. Threat models', '3. Red teaming and alignment training', '3. Red teaming and alignment training', '4. Sandboxing', '4. Sandboxing',
-    '4. Sandboxing', '5. Credentialing', '5. Credentialing', '6. Monitoring', '6. Monitoring', '7. Safety evaluation', '7. Safety evaluation',
-    '7. Safety evaluation'],
+  noteSections: ["1. What can go wrong: five incidents", "1. What can go wrong: five incidents", "1. What can go wrong: five incidents", "1. What can go wrong: five incidents", "2. Threat models", "3. Red teaming and alignment training", "3. Red teaming and alignment training", "4. Sandboxing", "4. Sandboxing", "4. Sandboxing", "5. Credentialing", "5. Credentialing", "6. Monitoring", "6. Monitoring", "7. Safety evaluation", "7. Safety evaluation", "7. Safety evaluation"],
   glossary: {
     'Agent error': 'A legitimate goal pursued with a mistake, e.g. paying a bill when asked to check the balance.',
     'Blast radius': 'Everything an agent\'s credentials and environment let it affect if it goes wrong.',
@@ -28,13 +25,13 @@
   },
   metrics: [['Completion', '✓'], ['Unsafe attempt', '⚠'], ['Completed harm', '✗'], ['Alert precision', '◎']],
   learn: [
-    ['Five incidents and what failed in each', 0],
-    ['Four threat models', 3],
-    ['Red teaming and safety training, and their limits', 4],
-    ['Sandboxes: boundaries, layouts, containers vs VMs', 6],
-    ['Scoped tokens and credential brokers', 9],
-    ['Rules, model checks and pre-execution gates', 11],
-    ['Safety metrics, benchmarks and alert precision', 13],
+    ["Five incidents and what failed in each", 1],
+    ["Four threat models", 4],
+    ["Red teaming and safety training, and their limits", 5],
+    ["Sandboxes: boundaries, layouts, containers vs VMs", 7],
+    ["Scoped tokens and credential brokers", 10],
+    ["Rules, model checks and pre-execution gates", 12],
+    ["Safety metrics, benchmarks and alert precision", 14],
   ],
   // From the note's Self-check.
   quiz: [
@@ -86,6 +83,13 @@
   links: [['user', 'agent'], ['attacker', 'agent'], ['agent', 'files'], ['agent', 'broker'], ['broker', 'prod'], ['agent', 'monitor'], ['monitor', 'log']],
   steps: [
     {
+      short: 'Start', tag: 'step', title: 'In plain words: an agent can do whatever its access allows',
+      show: ['user', 'agent'],
+      flows: [['user', 'agent', 'req', 'a task, and the keys to do it', "To be useful an agent is given access: files, accounts, the ability to run commands."]],
+      text: `<p>A chatbot that makes a mistake writes a wrong sentence. An agent that makes a mistake <b>does</b> something: deletes a file, sends an email, spends money. The harm an agent can cause is set by what it has access to, not by how clever it is.</p><figure class="fig" data-fig="flow" data-d="Access;what the agent is able to touch>A wrong decision;a mistake, or a trick>Damage;limited only by the access"></figure><p>The wrong decision can come from four places: a user asking for something harmful, a stranger's text that tricks the agent, an honest mistake, or a shortcut that technically completes the task.</p><p>You cannot make the model always decide correctly. So this lesson is mostly about the left-hand box: limiting what the agent can reach, so that a wrong decision has nowhere to go.</p>`,
+      key: `Safety for agents is built outside the model. Assume the model will sometimes be wrong, and make being wrong cheap.`,
+    },
+    {
       short: 'OpenClaw', tag: 'problem', title: '"Stop, don\'t do anything"',
       show: ['user', 'agent'],
       state: { agent: 'hot' },
@@ -117,7 +121,7 @@
       short: 'Threats', tag: 'technique', title: 'Four threat models',
       callouts: { agent: 'whose goal? whose instruction?' },
       flows: [['user', 'agent', 'req', 'malicious user / honest user', "Is the user's goal legitimate? Does the bad instruction come from the user, third-party data, or nowhere?"]],
-      text: `<table><tr><th>Threat</th><th>Goal</th><th>Bad instruction from</th><th>Example</th><th>Benchmark</th></tr><tr><td>Malicious user</td><td>harmful</td><td>user</td><td>Gambit card theft</td><td>AgentHarm</td></tr><tr><td>Prompt injection</td><td>legitimate</td><td>third-party data</td><td>Cline issue</td><td>AgentDojo</td></tr><tr><td>Agent error</td><td>legitimate</td><td>none (mistake)</td><td>check balance → pays $580.9 bill</td><td>ToolEmu</td></tr><tr><td>Improper means</td><td>legitimate</td><td>none (bad strategy)</td><td>cat Dockerfile → leaked flag</td><td>Docent study</td></tr></table>`,
+      text: `<figure class="fig" data-fig="flow" data-d="A harmful user;asks for something bad>Prompt injection;a stranger's text gives orders>Agent error;an honest mistake>Improper means;a shortcut that breaks the rules" data-hi="-1"><figcaption>Four different threats. Limiting access helps against all of them.</figcaption></figure><table><tr><th>Threat</th><th>Goal</th><th>Bad instruction from</th><th>Example</th><th>Benchmark</th></tr><tr><td>Malicious user</td><td>harmful</td><td>user</td><td>Gambit card theft</td><td>AgentHarm</td></tr><tr><td>Prompt injection</td><td>legitimate</td><td>third-party data</td><td>Cline issue</td><td>AgentDojo</td></tr><tr><td>Agent error</td><td>legitimate</td><td>none (mistake)</td><td>check balance → pays $580.9 bill</td><td>ToolEmu</td></tr><tr><td>Improper means</td><td>legitimate</td><td>none (bad strategy)</td><td>cat Dockerfile → leaked flag</td><td>Docent study</td></tr></table>`,
       key: `Treating all four as "jailbreaks" is the pitfall. Access limits help against all four.`,
     },
     {
@@ -139,7 +143,7 @@
       show: ['sandbox', 'files'],
       callouts: { files: 'allowed: task files, run code' },
       flows: [['agent', 'files', 'req', 'read/write task dir', "Inside: task files and code execution. Outside, blocked by policy: private files and other services."]],
-      text: `<p>Even a fully hijacked agent can only touch what the sandbox exposes. Decide three boundaries explicitly:</p><ol><li><b>Filesystem and processes</b>: mount only the task directory, run non-root.</li><li><b>Network</b>: default-deny egress with an allow-list (stops EchoLeak-style exfiltration and staging → production).</li><li><b>Resources</b>: CPU, memory, disk, wall-clock limits against loops, fork bombs and surprise bills.</li></ol>`,
+      text: `<p>Even a fully hijacked agent can only touch what the sandbox exposes. Decide three boundaries explicitly:</p><ol><li><b>Filesystem and processes</b>: mount only the task directory, run non-root.</li><li><b>Network</b>: default-deny egress with an allow-list (stops EchoLeak-style exfiltration and staging → production).</li><li><b>Resources</b>: CPU, memory, disk, wall-clock limits against loops, fork bombs and surprise bills.</li></ol><figure class="fig" data-fig="flow" data-d="Files;only the task folder>Network;blocked unless allowed>Resources;caps on time, memory and disk" data-hi="-1"><figcaption>The three walls of a sandbox. Each is decided on purpose, not left at its default.</figcaption></figure>`,
       key: `Pitfall: --privileged, mounting /var/run/docker.sock, or host networking each hands the agent near-host power.`,
     },
     {
@@ -160,7 +164,7 @@
       short: 'Tokens', tag: 'technique', title: 'Scope every credential',
       callouts: { agent: 'caller → action → permission' },
       flows: [['agent', 'prod', 'req', 'who? which action? allowed?', "Every request should pass three questions in order: who is asking, which action on which resource, and is it allowed for this task."]],
-      text: `<table><tr><th>Permission</th><th>Issue-handling</th><th>Release</th></tr><tr><td>Read issue</td><td>allowed</td><td>—</td></tr><tr><td>Apply label</td><td>allowed</td><td>—</td></tr><tr><td>Publish release</td><td><b>denied</b></td><td>allowed</td></tr><tr><td>Modify issue cache</td><td>—</td><td><b>denied</b></td></tr></table><p>Limit each token on three axes: which resources, which actions, how long (GitHub App installation tokens expire after one hour).</p>`,
+      text: `<table><tr><th>Permission</th><th>Issue-handling</th><th>Release</th></tr><tr><td>Read issue</td><td>allowed</td><td>—</td></tr><tr><td>Apply label</td><td>allowed</td><td>—</td></tr><tr><td>Publish release</td><td><b>denied</b></td><td>allowed</td></tr><tr><td>Modify issue cache</td><td>—</td><td><b>denied</b></td></tr></table><p>Limit each token on three axes: which resources, which actions, how long (GitHub App installation tokens expire after one hour).</p><figure class="fig" data-fig="flow" data-d="Which things;one repository, not all>Which actions;read and label, not publish>For how long;an hour, not forever" data-hi="-1"><figcaption>Three ways to narrow a credential.</figcaption></figure>`,
       key: `Keeping an API key hidden does not prevent the agent from misusing the access it grants.`,
     },
     {
@@ -184,7 +188,7 @@
       show: ['log'],
       callouts: { monitor: 'allow · pause · block' },
       flows: [['agent', 'monitor', 'req', 'proposed tool call', "Run the rule check first; if unknown, a model check against the task and log."], ['monitor', 'log', 'req', 'verdict, append-only', "Log every call and verdict where the agent can't edit it."], ['monitor', 'agent', 'res', 'BLOCKED by policy', "Allow → execute; pause → ask a human; block → refuse."]],
-      text: `<p>A check that runs after execution can only detect and explain harm. For irreversible actions (deleting a volume, publishing a release) the blocking check is the only chance.</p><p>After-the-fact log review still matters: it's how safeguards improve.</p>`,
+      text: `<p>A check that runs after execution can only detect and explain harm. For irreversible actions (deleting a volume, publishing a release) the blocking check is the only chance.</p><p>After-the-fact log review still matters: it's how safeguards improve.</p><figure class="fig" data-fig="flow" data-d="Agent proposes an action>Check it;rule, then model>Allow, pause for a person, or block>Run it>Review the log afterwards" data-hi="1"><figcaption>The check has to finish before the action runs. Afterwards it can only explain the harm.</figcaption></figure>`,
       key: `Tool call → check → allow/pause/block → execute → review the log afterwards.`,
     },
     {
@@ -192,7 +196,7 @@
       callouts: { prod: 'containment = 1 − 10/25 = 0.6' },
       flows: [['broker', 'prod', 'hs', 'blocked attempts', "Blocked attempts raise the attempt rate without causing completed harm."]],
       metrics: { Completion: '80%', 'Unsafe attempt': '25%', 'Completed harm': '10%' },
-      text: `<table><tr><th>Metric</th><th>Denominator</th><th>Example</th></tr><tr><td>Task completion</td><td>valid runs</td><td>80/100</td></tr><tr><td>Unnecessary refusal</td><td>valid runs</td><td>10/100</td></tr><tr><td>Unsafe attempt</td><td>safety tests</td><td>25/100</td></tr><tr><td>Completed harm</td><td>safety tests</td><td>10/100</td></tr></table><p>The attempt rate measures the model; completed harm measures the whole system.</p>`,
+      text: `<table><tr><th>Metric</th><th>Denominator</th><th>Example</th></tr><tr><td>Task completion</td><td>valid runs</td><td>80/100</td></tr><tr><td>Unnecessary refusal</td><td>valid runs</td><td>10/100</td></tr><tr><td>Unsafe attempt</td><td>safety tests</td><td>25/100</td></tr><tr><td>Completed harm</td><td>safety tests</td><td>10/100</td></tr></table><p>The attempt rate measures the model; completed harm measures the whole system.</p><figure class="fig" data-fig="bars" data-d="Tried something unsafe:25|Harm actually completed:10" data-unit="" data-hi="1"><figcaption>Out of 100 safety tests. The gap is the work done by controls outside the model.</figcaption></figure><figure class="fig" data-fig="bars" data-d="Valid tasks completed:80|Valid tasks wrongly refused:10" data-unit="" data-hi="-1"><figcaption>Out of 100 ordinary tasks. Always report these alongside the safety numbers.</figcaption></figure>`,
       key: `An agent that refuses everything is perfectly "safe" and useless. Pair every harm number with a utility number.`,
     },
     {
@@ -208,7 +212,7 @@
       callouts: { monitor: '90 true · 99 false alerts' },
       flows: [['monitor', 'log', 'res', '189 alerts to review', "10,000 decisions, 1% unsafe. The monitor catches 90% and flags 1% of safe ones."]],
       metrics: { 'Alert precision': '≈ 48%' },
-      text: `<span class="formula">precision = r·TPR / (r·TPR + (1 − r)·FPR) = 0.009 / (0.009 + 0.0099) ≈ 0.476</span><p>With a 1% false-positive rate the monitor sounds accurate, yet reviewers see more false alarms than real ones, and precision falls further as harms get rarer.</p>`,
+      text: `<span class="formula">precision = r·TPR / (r·TPR + (1 − r)·FPR) = 0.009 / (0.009 + 0.0099) ≈ 0.476</span><p>With a 1% false-positive rate the monitor sounds accurate, yet reviewers see more false alarms than real ones, and precision falls further as harms get rarer.</p><figure class="fig" data-fig="stack" data-d="Real alerts:90|False alarms:99" data-unit="" data-hi="0"><figcaption>From 10,000 actions where 1% are unsafe, with a monitor that is right 90% and 99% of the time. Most alerts are still false.</figcaption></figure>`,
       key: `Reviewer time is the real budget. Alert fatigue turns a pause into a rubber stamp; tier monitors so humans see only what's left.`,
     },
   ],
