@@ -8,7 +8,7 @@
   minutes: 45,
   summary: 'Searching over partial solutions: frontiers, MCTS and PUCT, AlphaZero\'s search-and-learn loop, Tree and Graph of Thoughts, Stream of Search, tree search in real environments and its side effects, world models, and decomposing work across parallel agents up to the critical path.',
   notePath: 'Lectures/L21 - Search and Planning',
-  noteSections: ["1. From sampling to structured search (slides 1–3)", "1. From sampling to structured search (slides 1–3)", "2. Search and learning (slides 4–15, appendix 96–99)", "2. Search and learning (slides 4–15, appendix 96–99)", "2. Search and learning (slides 4–15, appendix 96–99)", "2. Search and learning (slides 4–15, appendix 96–99)", "2. Search and learning (slides 4–15, appendix 96–99)", "3. Search over language (slides 16–32, appendix 83–88, 100)", "3. Search over language (slides 16–32, appendix 83–88, 100)", "4. Search within environments (slides 33–42)", "4. Search within environments (slides 33–42)", "5. World models (slides 43–54, appendix 89)", "5. World models (slides 43–54, appendix 89)", "6. Decomposition and parallelism (slides 55–74, appendix 90, 94–95)", "6. Decomposition and parallelism (slides 55–74, appendix 90, 94–95)", "7. Summary (slides 75–80)"],
+  noteSections: ["1. From sampling to structured search (slides 1–3)", "1. From sampling to structured search (slides 1–3)", "2. Search and learning (slides 4–15, appendix 96–99)", "2. Search and learning (slides 4–15, appendix 96–99)", "2. Search and learning (slides 4–15, appendix 96–99)", "2. Search and learning (slides 4–15, appendix 96–99)", "2. Search and learning (slides 4–15, appendix 96–99)", "2. Search and learning (slides 4–15, appendix 96–99)", "2. Search and learning (slides 4–15, appendix 96–99)", "3. Search over language (slides 16–32, appendix 83–88, 100)", "3. Search over language (slides 16–32, appendix 83–88, 100)", "4. Search within environments (slides 33–42)", "4. Search within environments (slides 33–42)", "5. World models (slides 43–54, appendix 89)", "5. World models (slides 43–54, appendix 89)", "6. Decomposition and parallelism (slides 55–74, appendix 90, 94–95)", "6. Decomposition and parallelism (slides 55–74, appendix 90, 94–95)", "7. Summary (slides 75–80)"],
   glossary: {
     'Best-first search': 'Take the highest-scoring node from a priority-queue frontier.',
     'Critical path': 'The longest dependency path in a task DAG; parallel time can\'t beat it plus coordination.',
@@ -24,13 +24,13 @@
   },
   metrics: [['Success', '✓'], ['Nodes', '⌥'], ['Horizon', '→'], ['Time', '⏱']],
   learn: [
-    ["Frontiers: DFS, BFS and best-first", 2],
-    ["MCTS, PUCT and the AlphaZero loop", 3],
-    ["Why games transfer poorly to language", 6],
-    ["Tree of Thoughts, Graph of Thoughts, Stream of Search", 7],
-    ["Searching real environments and their side effects", 10],
-    ["World models and planning horizons", 12],
-    ["Decomposition, delegation and the critical path", 14],
+    ["Frontiers: DFS, BFS and best-first", 3],
+    ["MCTS, PUCT and the AlphaZero loop", 5],
+    ["Why games transfer poorly to language", 8],
+    ["Tree of Thoughts, Graph of Thoughts, Stream of Search", 9],
+    ["Searching real environments and their side effects", 12],
+    ["World models and planning horizons", 14],
+    ["Decomposition, delegation and the critical path", 16],
   ],
   // From the note's Self-check.
   quiz: [
@@ -97,11 +97,23 @@
       key: `Every method in this lecture is a different rule for ordering the frontier.`,
     },
     {
+      short: "Trees", tag: "step", title: "First: what a search tree is",
+      flows: [["agent", "tree", 'hs', "where next?", "At each point the agent has several possible next steps to choose between."]],
+      text: `<p>Picture solving a maze. At each junction there are several ways to go. Draw every junction as a dot and every choice as a line, and you get a branching diagram: a <b>tree</b>.</p><figure class="fig" data-fig="flow" data-d="Start>Several possible first steps>Each leads to several second steps>Some paths reach the goal" data-hi="-1"><figcaption>The tree of everything you could try.</figcaption></figure><p>Each dot is a <b>partial solution</b>: some steps taken, more to go. The dots you have reached and not yet explored further are called the <b>frontier</b>.</p><p>You can never explore the whole tree; it grows too fast. Searching well means choosing which frontier dot to extend next.</p>`,
+      key: `A search tree is every route you might take. A search method is a rule for which unfinished route to continue.`,
+    },
+    {
       short: 'Frontier', tag: 'technique', title: 'DFS, BFS and best-first',
       callouts: { tree: 'A → B, C → D…G' },
       flows: [['tree', 'agent', 'res', 'next node to expand', "The frontier holds nodes waiting to be visited; its data structure decides the order."]],
       text: `<table><tr><th>Algorithm</th><th>Frontier</th><th>Behaviour</th></tr><tr><td>Depth-first</td><td>stack (LIFO)</td><td>one branch deep, then backtrack</td></tr><tr><td>Breadth-first</td><td>queue (FIFO)</td><td>a level at a time</td></tr><tr><td>Best-first</td><td>priority queue</td><td>wherever the value estimate is best</td></tr></table><p>History: heuristic lookahead (A*), alpha–beta (Deep Blue, 1997), MCTS, then search plus learning (AlphaGo).</p><figure class="fig" data-fig="flow" data-d="Depth-first;follow one path to the end, then back up>Breadth-first;try every option one level at a time>Best-first;always extend whichever path looks best so far" data-hi="2"><figcaption>Three orders in which to explore the same tree.</figcaption></figure>`,
       key: `Same tree, same nodes; only the order changes.`,
+    },
+    {
+      short: "Trade-off", tag: "step", title: "First: explore or exploit?",
+      flows: [["agent", "tree", 'hs', "the best so far, or something new?", "Each expansion is a choice between a known good path and an untested one."]],
+      text: `<p>You have found a restaurant you like. Tonight, do you go back to it, or try the new place down the road?</p><p>Going back is <b>exploiting</b> what you know. Trying the new place is <b>exploring</b>: it might be worse, or it might become your new favourite. Only exploit and you never find anything better. Only explore and you never benefit from what you found.</p><figure class="fig" data-fig="flow" data-d="Exploit;extend the path that looks best so far>Explore;try a path you know little about" data-hi="-1"></figure><p>Search faces this at every step. The methods that follow are different ways of balancing the two, usually by favouring promising paths while giving a bonus to rarely tried ones.</p>`,
+      key: `Good search spends most effort on what looks best and reserves some for what has barely been tried.`,
     },
     {
       short: 'MCTS', tag: 'technique', title: 'Monte Carlo tree search',

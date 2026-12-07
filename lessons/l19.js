@@ -8,7 +8,7 @@
   minutes: 40,
   summary: 'Why process matters as much as output: interaction guidelines from 1999 and 2019 mapped onto agents, proactive agents that model the user and time their interventions, learning from implicit feedback with prediction-powered A/B tests, and what agents do to human understanding, code quality and skills.',
   notePath: 'Lectures/L19 - Human-AI Collaboration',
-  noteSections: ["1. Why process, not just output, is the key", "1. Why process, not just output, is the key", "1. Why process, not just output, is the key", "2. Thrust 1 — Optimize interactions: old guidelines, new contexts", "2. Thrust 1 — Optimize interactions: old guidelines, new contexts", "2. Thrust 1 — Optimize interactions: old guidelines, new contexts", "3. Proactive agents: deciding when and what to show", "3. Proactive agents: deciding when and what to show", "4. Thrust 2 — Learn from interaction in agentic contexts", "4. Thrust 2 — Learn from interaction in agentic contexts", "4. Thrust 2 — Learn from interaction in agentic contexts", "4. Thrust 2 — Learn from interaction in agentic contexts", "5. Thrust 3 — Understand downstream effects of agent usage", "5. Thrust 3 — Understand downstream effects of agent usage", "5. Thrust 3 — Understand downstream effects of agent usage", "5. Thrust 3 — Understand downstream effects of agent usage"],
+  noteSections: ["1. Why process, not just output, is the key", "1. Why process, not just output, is the key", "1. Why process, not just output, is the key", "2. Thrust 1 — Optimize interactions: old guidelines, new contexts", "2. Thrust 1 — Optimize interactions: old guidelines, new contexts", "2. Thrust 1 — Optimize interactions: old guidelines, new contexts", "3. Proactive agents: deciding when and what to show", "3. Proactive agents: deciding when and what to show", "3. Proactive agents: deciding when and what to show", "4. Thrust 2 — Learn from interaction in agentic contexts", "4. Thrust 2 — Learn from interaction in agentic contexts", "4. Thrust 2 — Learn from interaction in agentic contexts", "4. Thrust 2 — Learn from interaction in agentic contexts", "4. Thrust 2 — Learn from interaction in agentic contexts", "5. Thrust 3 — Understand downstream effects of agent usage", "5. Thrust 3 — Understand downstream effects of agent usage", "5. Thrust 3 — Understand downstream effects of agent usage", "5. Thrust 3 — Understand downstream effects of agent usage"],
   glossary: {
     'Implicit feedback': 'Satisfaction revealed by behaviour: follow-up messages, sentiment, whether code is committed.',
     'Mixed-initiative interaction': 'Each party, human or computer, contributes what it is best suited for at the most appropriate time.',
@@ -22,10 +22,10 @@
   learn: [
     ["Why process matters: completion ≠ collaboration", 1],
     ["Horvitz and Amershi guidelines mapped onto agents", 3],
-    ["Proactive agents: user models and timing", 6],
-    ["Learning from implicit feedback with PULSE", 8],
-    ["Agents, understanding and code quality", 12],
-    ["Upskilling with agents", 15],
+    ["Proactive agents: user models and timing", 7],
+    ["Learning from implicit feedback with PULSE", 9],
+    ["Agents, understanding and code quality", 14],
+    ["Upskilling with agents", 17],
   ],
   // From the note's Self-check.
   quiz: [
@@ -120,6 +120,12 @@
       key: `Pitfall: treating "during" as optional. 100 actions without a check-in force all correction into "after", where it costs most.`,
     },
     {
+      short: "Reading people", tag: "step", title: "First: what \"theory of mind\" means",
+      flows: [["user", "agent", 'hs', "what they did not say", "Every request leaves things out that the person assumes are understood."]],
+      text: `<p>When a colleague says "can you look at the login page?", you do not ask what they mean. You know they are worried about last week's bug, that they like small changes, and that they will want tests.</p><p>That ability to model what someone else knows, wants and expects is called <b>theory of mind</b>.</p><figure class="fig" data-fig="flow" data-d="What the person said;look at the login page>What they meant;fix the bug, change little, add tests" data-hi="-1"></figure><p>An agent without it takes instructions literally and fills the gaps with generic defaults. An agent with it keeps a picture of this particular user, built from earlier sessions, and uses it to guess the parts they left unsaid.</p>`,
+      key: `Much of an instruction is unstated. A helpful agent models the person well enough to fill in the missing part correctly.`,
+    },
+    {
       short: 'ToM-SWE', tag: 'technique', title: 'Proactive: model the user',
       show: ['tom', 'memory'],
       callouts: { tom: '"personal site, prefers Vercel, academic"' },
@@ -145,6 +151,12 @@
       flows: [['ide', 'logs', 'res', 'follow-ups, sentiment, commits', "Users reveal satisfaction through what they do, even without a rating."]],
       text: `<p>RLHF compared single short responses. Agent trajectories are long, multi-turn and costly to read, and most real sessions get no explicit feedback.</p><p>Proxies so far: environment signals (fail-to-pass tests) and model judges. Chen's insight: use the <b>unlabelled</b> interactions themselves.</p>`,
       key: `Collaboration requires learning from multi-turn interactions.`,
+    },
+    {
+      short: "Comparisons", tag: "step", title: "First: what an A/B test is",
+      flows: [["user", "agent", 'hs', "which version is better?", "Two versions of the agent are given to different users to see which works out better."]],
+      text: `<p>You have two versions of an agent and want to know which one users prefer. The standard method is an <b>A/B test</b>.</p><figure class="fig" data-fig="flow" data-d="Split users at random into two groups>Group A gets version A>Group B gets version B>Compare how satisfied each group was" data-hi="-1"></figure><p>Random assignment is what makes it fair: the groups differ only in which version they got.</p><p>The difficulty is the last box. Very few users rate a session, so each group yields only a handful of ratings, and a handful gives a noisy answer. The next step is a way to get a sharper answer from the same few ratings.</p>`,
+      key: `An A/B test is a fair comparison, and its precision depends on how many ratings you collect. Ratings are scarce.`,
     },
     {
       short: 'PULSE', tag: 'technique', title: 'A/B tests powered by predictions',

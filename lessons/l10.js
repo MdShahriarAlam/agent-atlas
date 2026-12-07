@@ -8,7 +8,7 @@
   minutes: 40,
   summary: 'Agents that plan, search many times, read, reflect and write cited syntheses: how they are evaluated (BrowseComp, rubrics, citation checks), trained (knowledge-graph questions, SFT, mid-training, RLVR, evolving rubrics) and given better retrieval (AgentIR).',
   notePath: 'Lectures/L10 - Deep Research Agents',
-  noteSections: ["1. What is a deep research agent?", "1. What is a deep research agent?", "1. What is a deep research agent?", "2. Benchmarks: from classical QA to deep research", "2.1 Search complexity: BrowseComp and BrowseComp-Plus", "2.2 Domain expertise: FinSearchComp, MedBrowseComp and scholarly search", "2.3 Answer quality: rubrics for long-form answers", "2.4 Evidence support: checking the citations", "3.1 How a deep research agent runs", "3.3 Data creation: questions from knowledge graphs", "3.5 Agentic mid-training", "3.6 RL with verifiable rewards (RLVR)", "3.9 Open-ended reports need richer rewards: DR Tulu and RLER", "4.2 Dense (embedding) retrieval", "4.3 The retriever only sees the query", "4.5 AgentIR results", "5. Summary"],
+  noteSections: ["1. What is a deep research agent?", "1. What is a deep research agent?", "1. What is a deep research agent?", "2. Benchmarks: from classical QA to deep research", "2.1 Search complexity: BrowseComp and BrowseComp-Plus", "2.1 Search complexity: BrowseComp and BrowseComp-Plus", "2.2 Domain expertise: FinSearchComp, MedBrowseComp and scholarly search", "2.3 Answer quality: rubrics for long-form answers", "2.4 Evidence support: checking the citations", "3.1 How a deep research agent runs", "3.3 Data creation: questions from knowledge graphs", "3.5 Agentic mid-training", "3.6 RL with verifiable rewards (RLVR)", "3.9 Open-ended reports need richer rewards: DR Tulu and RLER", "4.2 Dense (embedding) retrieval", "4.2 Dense (embedding) retrieval", "4.3 The retriever only sees the query", "4.5 AgentIR results", "5. Summary"],
   glossary: {
     'AgentIR': 'Reasoning-aware retrieval: embed the agent\'s current reasoning with its query, trained on DR-Synth labels.',
     'BrowseComp': '1,266 questions built from a hidden answer plus several clues: hard to find, easy to verify.',
@@ -25,11 +25,11 @@
   learn: [
     ["One search vs a research trajectory", 1],
     ["Four ways classical QA falls short", 3],
-    ["BrowseComp, frozen corpora and domain benchmarks", 4],
-    ["Rubrics and citation checks", 6],
-    ["The inference loop and three-stage training recipe", 8],
-    ["RLVR and evolving rubrics (DR Tulu)", 11],
-    ["Reasoning-aware retrieval (AgentIR)", 13],
+    ["BrowseComp, frozen corpora and domain benchmarks", 5],
+    ["Rubrics and citation checks", 7],
+    ["The inference loop and three-stage training recipe", 9],
+    ["RLVR and evolving rubrics (DR Tulu)", 12],
+    ["Reasoning-aware retrieval (AgentIR)", 15],
   ],
   // From the note's Self-check.
   quiz: [
@@ -114,6 +114,12 @@
       key: `Each cell gets its own benchmark family.`,
     },
     {
+      short: "Benchmarks", tag: "step", title: "First: what a benchmark is",
+      flows: [["user", "agent", 'hs', "the same question for everyone", "Every system is asked the same questions, so the scores can be compared."]],
+      text: `<p>A <b>benchmark</b> is a fixed set of tasks with a fixed way of scoring them. Everyone runs the same tasks, so their results can be compared.</p><figure class="fig" data-fig="flow" data-d="A set of questions>Each with a known correct answer>Run the system on all of them>Count how many it gets right" data-hi="-1"></figure><p>A good benchmark has three properties. The tasks resemble what you care about. The scoring is something a program can do. And the best systems are not yet near 100%, so there is room to tell them apart.</p><p>The benchmark in the next step was built around the second property: questions that are very hard to answer and trivial to check.</p>`,
+      key: `A benchmark is a shared measuring stick. What it measures depends entirely on which tasks it contains and how it scores them.`,
+    },
+    {
       short: 'BrowseComp', tag: 'technique', title: 'Hard to find, easy to verify',
       callouts: { corpus: 'answer: Plastic Man' },
       flows: [['agent', 'search', 'req', 'combine 4 clues', "Breaks the fourth wall, ascetic backstory, humour, a 1960s–80s show with under 50 episodes. Each clue alone matches thousands."], ['search', 'corpus', 'req', 'intersect candidates', "Built backwards: start from the answer, hide its name, verify that models and five Google searches fail."]],
@@ -185,6 +191,12 @@
       metrics: { Accuracy: 'DR Tulu-8B ~65% at < $0.01/query' },
       text: `<figure class="fig" data-fig="bars" data-d="Evolving rubrics:61|Static rubrics:59.5|Random rewards:51|No RL:50" data-unit="%" data-hi="0"><figcaption>Score after about 2,500 training steps under four reward designs.</figcaption></figure><table><tr><th>Reward</th><th>Score after ~2,500 steps</th></tr><tr><td>No RL</td><td>~50%</td></tr><tr><td>Random rewards</td><td>~51%</td></tr><tr><td>Static rubrics</td><td>~59.5%</td></tr><tr><td>Evolving rubrics</td><td><b>~61%</b></td></tr></table><p>SFT as warm start: no SFT, RL climbs 27% → 38%; full SFT starts ~50% and reaches ~62%.</p>`,
       key: `Rubrics become on-policy: they track what the model actually writes and stay discriminative.`,
+    },
+    {
+      short: "Meaning", tag: "step", title: "First: searching by meaning",
+      flows: [["agent", "search", 'hs', "find what I mean", "The agent's query has to be matched against passages that may word things differently."]],
+      text: `<p>Ordinary search matches <b>words</b>. Ask for "car repair" and it finds pages containing "car" and "repair". It misses a page about "fixing your vehicle", which says the same thing with different words.</p><p><b>Dense retrieval</b> matches <b>meaning</b>. A model turns each passage into a list of numbers, an <b>embedding</b>, placed so that passages about similar things sit close together. The query gets an embedding too, and the search returns its nearest neighbours.</p><figure class="fig" data-fig="flow" data-d="Query;turned into numbers>Every passage;already turned into numbers>Return the passages closest to the query" data-hi="-1"></figure>`,
+      key: `Dense retrieval finds text that means the same as the query, even when it shares no words with it.`,
     },
     {
       short: 'Dense', tag: 'technique', title: 'Dense retrieval',

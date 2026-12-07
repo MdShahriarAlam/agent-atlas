@@ -8,7 +8,7 @@
   minutes: 40,
   summary: 'Agents that see screens and click: the observe–reason–act loop, how to judge success (action, outcome, process), the VLM policy, and pre-training → SFT → RL in resettable replica apps.',
   notePath: 'Lectures/L07 - Computer Use Agents',
-  noteSections: ["1. What a computer use agent is", "1. What a computer use agent is", "2. A brief history: from toy pages to real software", "3. Benchmarks: what should count as success?", "3A. Static evaluations: was this action correct?", "3B. End-to-end evaluations on the web", "3B. End-to-end evaluations on the web", "3D. Long-horizon computer use", "4. Modeling: a VLM predicts actions from visual history", "Frontier CUAs: similar observations, different actions", "5. Training: pre-training, SFT, then RL", "Post-training with RL: learn from scored rollouts", "CUA-Gym (Wang et al., 2026)", "Gym-Anything and CUA-World (Aggarwal et al., 2026)", "6. Summary and what is still open", "6. Summary and what is still open"],
+  noteSections: ["1. What a computer use agent is", "1. What a computer use agent is", "2. A brief history: from toy pages to real software", "3. Benchmarks: what should count as success?", "3A. Static evaluations: was this action correct?", "3B. End-to-end evaluations on the web", "3B. End-to-end evaluations on the web", "3D. Long-horizon computer use", "4. Modeling: a VLM predicts actions from visual history", "4. Modeling: a VLM predicts actions from visual history", "Frontier CUAs: similar observations, different actions", "5. Training: pre-training, SFT, then RL", "5. Training: pre-training, SFT, then RL", "Post-training with RL: learn from scored rollouts", "CUA-Gym (Wang et al., 2026)", "Gym-Anything and CUA-World (Aggarwal et al., 2026)", "6. Summary and what is still open", "6. Summary and what is still open"],
   glossary: {
     'Computer use agent': 'A vision-language model that operates software through rendered screens, emitting clicks, keystrokes and scrolls.',
     'Grounding': 'Mapping a description of a target ("the Add to cart button") to a location the executor can act on.',
@@ -28,10 +28,10 @@
     ["Action, outcome and process: three levels of success", 3],
     ["Static evaluations and why step accuracy overstates success", 4],
     ["State checks, judges and long-horizon grading", 5],
-    ["The VLM policy, visual tokens and action formats", 8],
-    ["Pre-training, SFT and why RL needs replicas", 10],
-    ["Building gyms with verifiable rewards", 12],
-    ["Speed, cost and open problems", 14],
+    ["The VLM policy, visual tokens and action formats", 9],
+    ["Pre-training, SFT and why RL needs replicas", 12],
+    ["Building gyms with verifiable rewards", 14],
+    ["Speed, cost and open problems", 16],
   ],
   quiz: [
     { q: 'An agent has 99% step accuracy on a static benchmark. Roughly what is its chance of finishing an OSWorld 2.0 task (318 calls) with no recovery?',
@@ -146,6 +146,12 @@
       deep: `<p>If each of R rubric items is met with probability q, the rubric average is q but a perfect run is q^R: 0.875⁸ ≈ 0.34. For automation that runs daily, report pass^k: at p = 0.6, pass@3 = 0.936 but pass^3 = 0.216.</p>`,
     },
     {
+      short: "Seeing", tag: "step", title: "First: how a model reads an image",
+      flows: [["user", "model", 'hs', "a picture, as tokens", "The screen reaches the model as a grid of patches."]],
+      text: `<p>A language model reads tokens. To read a picture, the picture has to be turned into tokens too.</p><p>The image is cut into a grid of small squares called <b>patches</b>. Each patch becomes one token. The model then reads those tokens alongside the text.</p><figure class="fig" data-fig="flow" data-d="Screenshot>Cut into a grid of patches>Each patch becomes a token>Read together with the text" data-hi="-1"><figcaption>A model that does this is called a vision-language model, or VLM.</figcaption></figure><p>Two consequences follow. A screenshot costs a lot of tokens, over a thousand for an ordinary one. And anything smaller than a patch is easy to miss.</p>`,
+      key: `To a model, a screenshot is a long row of tokens. That is why screens are expensive to read and small buttons are hard to find.`,
+    },
+    {
       short: 'VLM', tag: 'technique', title: 'A VLM predicts actions from visual history',
       callouts: { model: 'goal + every past screenshot and action' },
       flows: [['screen', 'model', 'res', 'visual tokens for oₜ', "Each screenshot becomes ~1,200 continuous visual tokens from a vision encoder and projector, not vocabulary IDs."], ['model', 'infra', 'req', 'click ( xₜ , yₜ ) as text', "A causal transformer reads goal, screenshots and past actions interleaved, and writes the next action as ordinary text tokens, coordinates included."]],
@@ -160,6 +166,12 @@
       text: `<table><tr><th>Model</th><th>Action interface</th></tr><tr><td>GPT-6 Astra</td><td>PyAutoGUI or a native computer tool</td></tr><tr><td>Fable / Opus 5</td><td>native tool calls, one or more per response</td></tr><tr><td>Gemini 3.8 Flash</td><td>function calls, coordinates 0–999</td></tr><tr><td>Qwen 3.8</td><td>XML-style tool calls, app-defined schema</td></tr><tr><td>Muse Spark</td><td>scripts + GUI actions, action batches</td></tr><tr><td>Kimi K3</td><td>JSON function calls</td></tr></table>`,
       key: `"Reproducibility is a nightmare." Comparing models on one benchmark also compares harnesses. Convert every format to real pixels in one place and log both coordinates.`,
       deep: `<p>The Blender target's centre (496.5, 142) on 2560 × 1440 is (248, 71) on a downscaled 1280 × 720 image, (194, 99) on a 0–999 grid, (19.4, 9.9) in percent and (0.194, 0.099) as fractions. Grid rounding costs at most ~1.3 pixels; downscaling is the real danger, leaving a 10-pixel-tall target.</p>`,
+    },
+    {
+      short: "Two ways", tag: "step", title: "First: two ways to train an agent",
+      flows: [["user", "model", 'hs', "learn from examples", "A model first learns what good runs look like, then learns from its own attempts."]],
+      text: `<p>The rest of this lesson uses two training methods. Each has a full lesson later; this is the short version.</p><figure class="fig" data-fig="flow" data-d="Supervised fine-tuning;show recorded good runs, train the model to copy them>Reinforcement learning;let it try, score the result, reinforce what worked" data-hi="-1"></figure><p><b>Supervised fine-tuning</b> (SFT) needs demonstrations: someone, or some stronger model, has to have done the task well. <b>Reinforcement learning</b> (RL) needs a way to score attempts, and a place where trying and failing is safe.</p>`,
+      key: `SFT teaches by example and RL teaches by outcome. Agents are usually trained with the first, then improved with the second.`,
     },
     {
       short: 'SFT', tag: 'technique', title: 'Pre-training and SFT',

@@ -6,7 +6,10 @@ Each lesson is an animated isometric diagram with a step-by-step explanation: me
 
 ## Study features
 
-- **Figures in the text**: 339 charts and diagrams across the lessons (bar, line, stacked and flow figures), drawn from the numbers each step quotes. Every lesson opens with a plain-language step that assumes no background.
+- **Labs** (`#/labs`): eight hands-on exercises that run in the browser with a scripted stand-in for the model. Be the agent and fix a bug, repair broken tool calls, arrange a prompt so the cache stays hot, mark the training mask, set a permission policy, search with BM25, and judge two agents from noisy benchmark results. Each is linked from the lesson step it belongs to.
+- **Reference**: a course-wide glossary (`#/glossary`), a formula sheet (`#/formulas`) and a reading list of every source the notes cite (`#/reading`). The search box also searches the notes by section.
+- **Formula legends**: every real formula has a plain-language description of each symbol under it.
+- **Figures in the text**: 339 charts and diagrams across the lessons (bar, line, stacked and flow figures), drawn from the numbers each step quotes. Every lesson opens with a plain-language step that assumes no background. Each also has two short background steps, placed just before the ideas a beginner is least likely to know.
 - **Home dashboard** (`#/home`): continue where you left off, overall progress, study streak, reviews due, learning paths and every lesson as a filterable card.
 - **Practice** for every lesson (`#/practice/l08`): match glossary terms to their meanings, then put the lesson's steps back in order.
 - **Live calculators and simulations** inside 85 lesson steps: pass@k vs pass^k, verifier caps, alert precision, reliable time horizons, GRPO advantages, PPO clipping, KV-cache memory, BM25, error bars, cost per deliverable, Wilson bounds, majority-vote simulation, verifier ceilings, prompt-cache savings, parallel makespan, paired and z tests and more; plus a Number Search rollout sampler, a token-mask explorer, a DFS/BFS/best-first frontier and a what-if panel for safety defenses.
@@ -45,6 +48,9 @@ vercel deploy --prod --project ai-agents
 | Path | What it is |
 | --- | --- |
 | `index.html`, `styles.css` | Page shell and the paper theme. Text is set in IBM Plex Sans and Mono, loaded from Google Fonts; without a connection the site falls back to system fonts |
+| `labs.js` | The labs: each is a small self-contained exercise with its own logic check |
+| `vars.js` | Formula legends: what each symbol means, per lesson step |
+| `scripts/build-notes.js` | Run after the notes change: regenerates `notes/manifest.js`, the reading list (`notes/refs.js`) and the notes search index (`notes/search.js`) |
 | `icons.js` | The one line-icon set used across the interface: `icon('check')` |
 | `figs.js` | Charts and diagrams inside step text (bars, intervals, stacked bar, line chart, flow). A step writes `<figure class="fig" data-fig="bars" data-d="…">`; the file header lists the types |
 | `app.js` | Routing, isometric renderer, animation timeline, quiz, glossary, autoplay, and zoom, pan and hover-trace on the diagram |
@@ -68,7 +74,7 @@ The page loads only the index, so the first paint stays the same size however ma
 
 ## Status
 
-Done (37 lessons, 598 steps, 296 quiz questions):
+Done (37 lessons, 670 steps, 296 quiz questions):
 
 - L01 What Are Agents? · T01 The Agent Loop & Harness Design
 - L02 Tool Use · T02 Tools at Scale & Under Attack

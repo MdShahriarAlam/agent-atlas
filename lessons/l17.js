@@ -8,7 +8,7 @@
   minutes: 40,
   summary: 'What agents can and cannot do at real work: exponential time horizons vs real projects, benchmarks misaligned with the economy, the task / environment / evaluation triad, construct validity, workplace environments, rubrics and judges, human agency levels, and what the future of work may look like.',
   notePath: 'Lectures/L17 - AI Agents for Human Work',
-  noteSections: ["1. The reality check: what agents can and cannot do", "1. The reality check: what agents can and cannot do", "1. The reality check: what agents can and cannot do", "1. The reality check: what agents can and cannot do", "1. The reality check: what agents can and cannot do", "1. The reality check: what agents can and cannot do", "2. How we made agents capable: the task / environment / evaluation triad", "3. Tasks: where do realistic work tasks come from?", "3. Tasks: where do realistic work tasks come from?", "4. Environments: giving the agent a realistic workplace", "4. Environments: giving the agent a realistic workplace", "5. Evaluation: from execution tests to evolving rubrics", "5. Evaluation: from execution tests to evolving rubrics", "6. Capable agents are not enough for human work", "6. Capable agents are not enough for human work", "7. The future of work with AI agents"],
+  noteSections: ["1. The reality check: what agents can and cannot do", "1. The reality check: what agents can and cannot do", "1. The reality check: what agents can and cannot do", "1. The reality check: what agents can and cannot do", "1. The reality check: what agents can and cannot do", "1. The reality check: what agents can and cannot do", "2. How we made agents capable: the task / environment / evaluation triad", "3. Tasks: where do realistic work tasks come from?", "3. Tasks: where do realistic work tasks come from?", "3. Tasks: where do realistic work tasks come from?", "4. Environments: giving the agent a realistic workplace", "4. Environments: giving the agent a realistic workplace", "5. Evaluation: from execution tests to evolving rubrics", "5. Evaluation: from execution tests to evolving rubrics", "5. Evaluation: from execution tests to evolving rubrics", "6. Capable agents are not enough for human work", "6. Capable agents are not enough for human work", "7. The future of work with AI agents"],
   glossary: {
     '50% time horizon': 'The human-expert length of tasks a model completes half the time (METR); doubling about every 7 months.',
     'Construct validity': 'How far a benchmark score supports claims about the phenomenon it is meant to measure.',
@@ -27,9 +27,9 @@
     ["Benchmarks misaligned with the economy", 4],
     ["The task / environment / evaluation triad", 6],
     ["Where tasks come from, and construct validity", 7],
-    ["Workplace environments and their open problems", 9],
-    ["From execution tests to rubrics and judges", 11],
-    ["Human agency, user modes and the future of work", 13],
+    ["Workplace environments and their open problems", 10],
+    ["From execution tests to rubrics and judges", 13],
+    ["Human agency, user modes and the future of work", 15],
   ],
   // From the note's Self-check.
   quiz: [
@@ -144,6 +144,12 @@
       key: `Ask what people want automated, not just what's easy to grade.`,
     },
     {
+      short: "Measuring", tag: "step", title: "First: is the test measuring the right thing?",
+      flows: [["worker", "agent", 'hs', "can it really do my job?", "What a worker wants to know and what a benchmark tested are different questions."]],
+      text: `<p>A driving theory exam measures whether you know the rules. It does not measure whether you can park. Scoring 100% on it tells you something real, and not what most people mean by "can drive".</p><p>The question of whether a test measures the thing its name claims is called <b>construct validity</b>.</p><figure class="fig" data-fig="flow" data-d="What we want to know;can it do the job>What the benchmark tests;can it do these tasks>The gap between them" data-hi="2"></figure><p>For agents the gap is wide. "Can do office work" becomes "can complete these 300 short tasks in these 9 apps". A high score is true and may say little about the original question.</p>`,
+      key: `A benchmark score is only as meaningful as the match between its tasks and the ability you actually care about.`,
+    },
+    {
       short: 'Validity', tag: 'problem', title: 'Most benchmarks don\'t measure what matters',
       state: { bench: 'warn' },
       callouts: { bench: 'stats tests: 16%' },
@@ -166,6 +172,12 @@
       flows: [['env', 'agent', 'res', '12-line synthetic CSV', "TheAgentCompany's tax-credit task uses a made-up 12-line CSV; a real finance worker faces messy, sprawling records."]],
       text: `<p><b>Open problem 1</b>: much real work happens in proprietary, cloud-only tools. Open-source substitutes look and behave differently, so skills may not transfer.</p><p><b>Open problem 2</b>: realistic data is hard to get. Environments need data that is realistic, diverse and difficult (long horizons, distracting data).</p>`,
       key: `The environment sets the ceiling on how much a benchmark tells you about real work.`,
+    },
+    {
+      short: "Checklists", tag: "step", title: "First: what a rubric is",
+      flows: [["agent", "worker", 'hs', "is this good enough?", "The worker has to decide whether to accept what the agent produced."]],
+      text: `<p>Some work has a right answer a program can check. Most does not. Is this report good? There is no test to run.</p><p>A <b>rubric</b> is the usual answer: a checklist of specific things a good piece of work should have, each scored separately.</p><div class="chat"><div><b>Item 1</b><span>States the sample size and how it was chosen</span></div><div><b>Item 2</b><span>Every figure in the summary matches the table</span></div><div><b>Item 3</b><span>Explains the largest variance in plain language</span></div></div><p>Breaking "is it good?" into small yes-or-no questions makes judging more consistent, whether the judge is a person or a model.</p>`,
+      key: `A rubric turns a vague judgement into a list of checkable points. It is how open-ended work gets scored at all.`,
     },
     {
       short: 'Rubrics', tag: 'technique', title: 'From tests to rubrics',

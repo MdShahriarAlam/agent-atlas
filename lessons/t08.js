@@ -8,7 +8,7 @@
   minutes: 35,
   summary: 'The engineering under a deep research agent: iterative queries, BM25 worked by hand, dense retrieval and hard negatives, hybrid fusion and rerankers, attribution vs citation accuracy, claim checks, the quadratic cost of long runs, and the failure-mode table.',
   notePath: 'Topics/T08 - Deep Research Agents - Search, Retrieval and Synthesis',
-  noteSections: ["3. From RAG to agentic search: iterative query formulation and browsing", "3. From RAG to agentic search: iterative query formulation and browsing", "3. From RAG to agentic search: iterative query formulation and browsing", "BM25", "Dense retrieval and its contrastive loss", "Reciprocal rank fusion", "3. From RAG to agentic search: iterative query formulation and browsing", "5. Citation, attribution and faithfulness", "5. Citation, attribution and faithfulness", "5. Citation, attribution and faithfulness", "6. Evaluating long-form answers: rubrics and LLM judges", "9. Reasoning-aware retrieval: AgentIR and DR-Synth", "A cost model for a research run", "10. Cost, latency and the budget view", "Failure modes, symptoms and fixes", "Builder's checklist"],
+  noteSections: ["3. From RAG to agentic search: iterative query formulation and browsing", "3. From RAG to agentic search: iterative query formulation and browsing", "3. From RAG to agentic search: iterative query formulation and browsing", "BM25", "BM25", "Dense retrieval and its contrastive loss", "Dense retrieval and its contrastive loss", "Reciprocal rank fusion", "3. From RAG to agentic search: iterative query formulation and browsing", "5. Citation, attribution and faithfulness", "5. Citation, attribution and faithfulness", "5. Citation, attribution and faithfulness", "6. Evaluating long-form answers: rubrics and LLM judges", "9. Reasoning-aware retrieval: AgentIR and DR-Synth", "A cost model for a research run", "10. Cost, latency and the budget view", "Failure modes, symptoms and fixes", "Builder's checklist"],
   glossary: {
     'Attribution': 'A claim is attributable to a source if a reasonable reader of that source would agree it says so.',
     'BM25': 'Lexical scoring: IDF-weighted, saturating term frequency, normalised by document length.',
@@ -24,11 +24,11 @@
   metrics: [['Score', '∑'], ['Citations', '❝'], ['Input tokens', '≡'], ['Searches', '⌕']],
   learn: [
     ["From one-shot RAG to iterative queries", 1],
-    ["BM25 and dense retrieval, with the maths", 3],
-    ["Hybrid fusion and rerankers", 5],
-    ["Attribution, citation accuracy and claim checks", 7],
-    ["Why long runs cost O(T²) input tokens", 12],
-    ["Failure modes and a design for internal documents", 14],
+    ["BM25 and dense retrieval, with the maths", 4],
+    ["Hybrid fusion and rerankers", 7],
+    ["Attribution, citation accuracy and claim checks", 9],
+    ["Why long runs cost O(T²) input tokens", 14],
+    ["Failure modes and a design for internal documents", 16],
   ],
   // From the note's Practice questions.
   quiz: [
@@ -104,12 +104,24 @@
       key: `Query drift (later queries answer an easier, related question) is fixed by pinning the original task and reflecting against it each turn.`,
     },
     {
+      short: "Rarity", tag: "step", title: "First: why rare words matter more",
+      flows: [["agent", "bm25", 'hs', "which words matter?", "The ranker weighs each word of the query by how rare it is."]],
+      text: `<p>Suppose you search a library for "the turing award". Three words, and they are not equally useful.</p><figure class="fig" data-fig="bars" data-d="the, in nearly every document:1|award, in some:40|turing, in very few:100" data-unit="" data-hi="2"><figcaption>How much each word helps narrow the search (illustrative).</figcaption></figure><p>"The" is in almost every document, so finding it tells you nothing. "Turing" is in very few, so a document containing it is probably what you want.</p><p>Keyword rankers are built on that intuition. A word counts for more the <b>rarer</b> it is across the collection, and for more the <b>more often</b> it appears in a document, though with diminishing returns.</p>`,
+      key: `A match on a rare word is strong evidence. A match on a common word is almost none. BM25 is that idea written as a formula.`,
+    },
+    {
       short: 'BM25', tag: 'step', title: 'BM25 by hand',
       callouts: { bm25: '"newell" = half the score' },
       flows: [['agent', 'bm25', 'req', 'Turing Award Newell', "N = 1,000 docs, avgdl 120, doc length 100, k₁ = 1.2, b = 0.75."], ['bm25', 'agent', 'res', 'score 11.11', "The rare name contributes 5.59 from one occurrence; \"award\" appears twice but is common."]],
       metrics: { Score: 'BM25 = 11.11' },
       text: `<span class="formula">BM25 = Σ<sub>t</sub> IDF(t) · f(k₁ + 1) / (f + k₁(1 − b + b·|d|/avgdl))</span><table><tr><th>Term</th><th>n<sub>t</sub></th><th>f</th><th>IDF</th><th>Contribution</th></tr><tr><td>turing</td><td>50</td><td>1</td><td>2.987</td><td>3.205</td></tr><tr><td>award</td><td>200</td><td>2</td><td>1.608</td><td>2.320</td></tr><tr><td>newell</td><td>5</td><td>1</td><td>5.204</td><td><b>5.585</b></td></tr></table><figure class="fig" data-fig="bars" data-d="newell, in 5 documents:5.585|turing, in 50 documents:3.205|award, in 200 documents:2.32" data-unit="" data-hi="0"><figcaption>How much each query word adds to one document's score. Rare words count for more, even though "award" appears twice.</figcaption></figure>`,
       key: `Term frequency saturates toward k₁ + 1, so repeating a word can't dominate. Cost scales with posting lists, not with N.`,
+    },
+    {
+      short: "Embeddings", tag: "step", title: "First: what an embedding is",
+      flows: [["agent", "bm25", 'hs', "beyond exact words", "Word matching alone misses passages that say the same thing differently."]],
+      text: `<p>Keyword search fails when the query and the document use different words for the same thing. The fix is to compare <b>meanings</b>.</p><p>An <b>embedding</b> is a list of numbers that a model produces for a piece of text. The model is trained so that texts with similar meaning get similar lists. You can picture each text as a point on a map, with related texts close together.</p><figure class="fig" data-fig="flow" data-d="Text>A model turns it into a list of numbers>Texts with similar meaning land close together>Search means: find the nearest points" data-hi="-1"></figure>`,
+      key: `An embedding is a position on a map of meaning. Searching becomes finding neighbours.`,
     },
     {
       short: 'Dense', tag: 'technique', title: 'Dense retrieval and hard negatives',

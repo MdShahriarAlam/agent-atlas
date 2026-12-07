@@ -177,6 +177,7 @@ P.text = id => {
     ${l.quiz?.length ? `<section class="tstep"><h2>Quiz</h2><ol>${l.quiz.map(q => `<li><p>${q.q}</p><ol type="A">${window.qOrder(q).map(k => `<li>${q.options[k]}</li>`).join('')}</ol><details><summary>Answer</summary><p><b>${'ABCD'[window.qOrder(q).indexOf(q.answer)]}.</b> ${q.why}</p></details></li>`).join('')}</ol></section>` : ''}`,
     esc(l.summary));
   window.drawFigs($('page'));
+  $('page').querySelectorAll('.tstep').forEach((sec, i) => l.steps[i] && addVars(sec, l.id, l.steps[i].short));
   linkLessons([$('page')], l.code);
 };
 P.notes = () => {
@@ -204,7 +205,6 @@ P.home = () => {
   const taken = Object.entries(best).filter(([id]) => byId(id)), avg = taken.length ? Math.round(taken.reduce((a, [id, sc]) => a + sc / byId(id).nQuiz, 0) / taken.length * 100) : null;
   const next = L.find(l => !d.has(l.id)) || L[0], st = streak(), pct = d.size / L.length;
   const show = L.filter(l => f === 'all' || (f === 'todo' ? !d.has(l.id) : l.track === f));
-  const R = 34, C = 2 * Math.PI * R;
   $('page').innerHTML = `<div class="page-inner home">
     <section class="hero">
       <div class="hero-text"><p class="step-no">CMU 11-768 · AI Agents</p><h1>Learn how AI agents work, one step at a time</h1>
@@ -213,23 +213,26 @@ P.home = () => {
           ? `<a class="primary" href="#/${ll.id}/${last[1]}">Continue ${ll.code}: ${esc(ll.title)} <span aria-hidden="true">→</span></a>`
           : `<a class="primary" href="#/${next.id}/1">Start with ${next.code}: ${esc(next.title)} <span aria-hidden="true">→</span></a>`}<a href="#/paths">Choose a path</a></div>
         ${ll ? `<p class="cnote">You were on step ${last[1]} of ${ll.nSteps}.${d.size < L.length && next !== ll ? ` Next unfinished lesson: <a href="#/${next.id}/1">${next.code} ${esc(next.title)}</a>.` : ''}</p>` : ''}</div>
-      <div class="ring" role="img" aria-label="${d.size} of ${L.length} lessons done"><svg viewBox="0 0 84 84"><circle cx="42" cy="42" r="${R}" class="ring-bg"/><circle cx="42" cy="42" r="${R}" class="ring-fg" stroke-dasharray="${(pct * C).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 42 42)"/></svg><b>${Math.round(pct * 100)}%</b><span>${d.size} / ${L.length} lessons</span></div>
+      <a class="hero-scene" href="#/${(ll || next).id}/${ll ? last[1] : 1}" aria-label="Open ${(ll || next).code} ${esc((ll || next).title)}">${thumb((ll || next).scene)}<small>${(ll || next).code} · ${esc((ll || next).title)}</small></a>
     </section>
     <div class="stats">
+      <a href="#/progress"><b>${d.size} / ${L.length}</b><span>lessons done</span><div class="bar"><i style="width:${pct * 100}%"></i></div></a>
       <a href="#/progress"><b>${st} day${st === 1 ? '' : 's'}</b><span>study streak</span></a>
       <a href="#/review" class="${nDue ? 'hot' : ''}"><b>${nDue}</b><span>review${nDue === 1 ? '' : 's'} due today</span></a>
       <a href="#/progress"><b>${avg === null ? '—' : avg + '%'}</b><span>${taken.length} quiz${taken.length === 1 ? '' : 'zes'} taken, best scores</span></a>
-      <a href="#/notes"><b>${Object.values(S.get('atlas-notes', {})).filter(x => x.trim()).length}</b><span>notes written</span></a>
+      <a href="#/labs"><b>${labsDone().size} / ${window.LABS.length}</b><span>labs completed</span></a>
     </div>
     <h2 class="sec">Learning paths</h2>
     <div class="hpaths">${PATHS.map(([t, sub, ids]) => { const n = ids.filter(id => d.has(id)).length, nx = byId(ids.find(id => !d.has(id)) || ids[0]);
       return `<a class="hpath" href="#/${nx.id}/1"><b>${esc(t)}</b><span>${esc(sub)}</span><div class="bar"><i style="width:${n / ids.length * 100}%"></i></div><small>${n} / ${ids.length} done · ${n === ids.length ? 'revisit' : n ? 'continue' : 'start'} with ${nx.code}</small></a>`; }).join('')}</div>
+    <div class="sec-row"><h2 class="sec">Hands-on labs</h2><a class="more" href="#/labs">All ${window.LABS.length} labs →</a></div>
+    <div class="hpaths">${window.LABS.slice(0, 4).map(lab => `<a class="hpath${labsDone().has(lab.id) ? ' done' : ''}" href="#/lab/${lab.id}"><b>${esc(lab.title)}</b><span>${esc(lab.intro.split('. ')[0])}.</span><small>${lab.minutes} min · ${byId(lab.at[0][0]).code}${labsDone().has(lab.id) ? ' · done' : ''}</small></a>`).join('')}</div>
     <div class="sec-row"><h2 class="sec">All lessons</h2><div class="filters" role="group" aria-label="Filter lessons">${[['all', 'All'], ['Lectures', 'Lectures'], ['Topics', 'Topic deep dives'], ['todo', 'Not done yet']].map(([v, t]) =>
       `<button data-act="hf" data-v="${v}" aria-pressed="${f === v}">${t}</button>`).join('')}</div></div>
-    <div class="lgrid">${show.map(l => `<a class="lcard${d.has(l.id) ? ' done' : ''}" href="#/${l.id}/1"><span class="lcode">${l.code}${d.has(l.id) ? icon('check') : ''}</span><b>${esc(l.title)}</b><span class="lsum">${esc(l.summary)}</span>
+    <div class="lgrid">${show.map(l => `<a class="lcard${d.has(l.id) ? ' done' : ''}" href="#/${l.id}/1">${thumb(l.scene)}<span class="lcode">${l.code}${d.has(l.id) ? icon('check') : ''}</span><b>${esc(l.title)}</b><span class="lsum">${esc(l.summary)}</span>
       <small>${l.minutes} min · ${l.nSteps} steps · ${l.level}${best[l.id] !== undefined ? ` · quiz ${best[l.id]}/${l.nQuiz}` : ''}</small></a>`).join('') || '<p class="cnote">Every lesson is done. Try the final exam.</p>'}</div>
     <h2 class="sec">Study tools</h2>
-    <div class="tools">${[['review', 'repeat', 'Review', 'Missed questions come back on a schedule'], ['flash', 'layers', 'Flashcards', 'Every glossary term and key idea'], ['exam', 'exam', 'Final exam', 'Random questions across the course'], ['map', 'graph', 'Concept map', 'Lessons linked by shared ideas'], [`practice/${(ll || next).id}`, 'swap', 'Practice', `Match terms and order the story of ${(ll || next).code}`], ['progress', 'updown', 'Backup', 'Move progress between devices']].map(([h, ic, t, sub]) =>
+    <div class="tools">${[['review', 'repeat', 'Review', 'Missed questions come back on a schedule'], ['flash', 'layers', 'Flashcards', 'Every glossary term and key idea'], ['exam', 'exam', 'Final exam', 'Random questions across the course'], ['map', 'graph', 'Concept map', 'Lessons linked by shared ideas'], [`practice/${(ll || next).id}`, 'swap', 'Practice', `Match terms and order the story of ${(ll || next).code}`], ['glossary', 'book', 'Glossary', 'Every term, in one list'], ['formulas', 'file', 'Formula sheet', 'Every formula, linked to its step'], ['reading', 'link', 'Reading list', 'The papers and posts the course cites'], ['progress', 'updown', 'Backup', 'Move progress between devices']].map(([h, ic, t, sub]) =>
       `<a class="tool" href="#/${h}">${icon(ic)}<b>${t}</b><small>${sub}</small></a>`).join('')}</div></div>`;
   document.title = 'AI Agents, step by step';
 };
@@ -255,6 +258,57 @@ P.practice = id => {
       <div class="btns">${st.checked ? '<button data-act="pagain">New round</button>' : '<button class="primary" data-act="pcheck">Check order</button>'}<a href="#/${l.id}/quiz"${st.checked ? ' class="primary"' : ''}>Take the quiz →</a><a href="#/flash/${l.id}">Flashcards</a></div></section>`,
     `${esc(l.title)}: two quick exercises drawn from this lesson's glossary and steps.`);
 };
+// Formula legends (vars.js): what each symbol means, shown under a step's first formula.
+const varsHTML = (lid, short) => { const v = window.VARS[lid]?.[short]; return v ? `<dl class="vars">${v.split(' | ').map(x => { const k = x.indexOf(' = ');
+  return `<div><dt>${esc(x.slice(0, k)).replace(/_([^\s,()]+)/g, '<sub>$1</sub>')}</dt><dd>${esc(x.slice(k + 3))}</dd></div>`; }).join('')}</dl>` : ''; };
+const addVars = (root, lid, short) => root.querySelector('.formula')?.insertAdjacentHTML('afterend', varsHTML(lid, short));
+// Reference pages. Each list has a filter box: items carry their searchable text in data-t.
+const filterBox = (label, n) => `<input class="lab-input" type="search" data-filter placeholder="${label}" aria-label="${label}"><p class="cnote" data-count>${n} entries</p>`;
+P.glossary = () => {
+  const T = new Map();
+  for (const l of L) for (const [term, def] of Object.entries(l.glossary || {})) { const k = term.toLowerCase(), e = T.get(k) || T.set(k, { term, def, at: [] }).get(k); e.at.push(l); }
+  const all = [...T.values()].sort((a, b) => a.term.localeCompare(b.term, 'en', { sensitivity: 'base' }));
+  page('Glossary', filterBox('Filter terms', all.length) + `<dl class="ref-list gloss-all">${all.map(t => `<div data-t="${esc((t.term + ' ' + t.def).toLowerCase())}"><dt>${esc(t.term)}</dt><dd>${esc(t.def)} <span class="ref-at">${t.at.map(l => `<a href="#/${l.id}/1" title="${esc(l.title)}">${l.code}</a>`).join(' ')}</span></dd></div>`).join('')}</dl>`,
+    'Every term the lessons define, in one alphabetical list, with the lessons that use it.');
+};
+P.formulas = () => {
+  const rows = [];
+  for (const l of L) l.steps.forEach((s, i) => { let first = true; for (const m of (s.text + (s.deep || '')).matchAll(/<span class="formula">([\s\S]*?)<\/span>/g)) { rows.push([l, i, s, m[1], first]); first = false; } });
+  page('Formula sheet', filterBox('Filter by lesson or topic, for example: L09 or cache', rows.length) + `<div class="ref-list">${rows.map(([l, i, s, f, first]) =>
+    `<div data-t="${esc((l.code + ' ' + l.title + ' ' + s.title + ' ' + strip(f)).toLowerCase())}"><a class="ref-src" href="#/${l.id}/${i + 1}"><b>${l.code}</b> ${esc(s.title)}</a><span class="formula">${f}</span>${first ? varsHTML(l.id, s.short) : ''}</div>`).join('')}</div>`,
+    'Every formula in the lessons, each linked to the step that explains it.');
+};
+P.reading = () => {
+  const R = window.NOTE_REFS || {}, n = Object.values(R).reduce((a, r) => a + r.length, 0);
+  page('Reading list', filterBox('Filter by title, author or lesson', n) + Object.entries(R).map(([note, refs]) => { const name = note.split('/').pop(), code = (name.match(/^([LT]\d+) -/) || [])[1] || '';
+    return `<section class="ref-group"><h2 class="sec">${esc(name.replace(' - ', ' · '))}</h2><ul class="ref-list">${refs.map(([title, url, desc]) => `<li data-t="${esc((code + ' ' + title + ' ' + desc).toLowerCase())}"><a href="${esc(url)}" target="_blank" rel="noopener">${esc(title)}</a>${desc ? `<span>${esc(desc)}</span>` : ''}</li>`).join('')}</ul></section>`; }).join(''),
+    'The papers, posts and docs cited in the course notes, grouped by lesson. Links open in a new tab.');
+};
+document.addEventListener('input', e => {
+  if (!e.target.matches?.('[data-filter]')) return;
+  const ws = e.target.value.toLowerCase().split(/\s+/).filter(Boolean); let n = 0;
+  for (const el of $('page').querySelectorAll('[data-t]')) { const on = ws.every(w => el.dataset.t.includes(w)); el.hidden = !on; n += on; }
+  for (const g of $('page').querySelectorAll('.ref-group')) g.hidden = !g.querySelector('[data-t]:not([hidden])');
+  $('page').querySelector('[data-count]').textContent = `${n} entr${n === 1 ? 'y' : 'ies'}`;
+});
+// Labs: hands-on exercises defined in labs.js. Finishing one is remembered in this browser.
+P.labs = () => {
+  const d = labsDone();
+  page('Labs', `<div class="lgrid">${window.LABS.map(lab => { const l = byId(lab.at[0][0]);
+    return `<a class="lcard${d.has(lab.id) ? ' done' : ''}" href="#/lab/${lab.id}"><span class="lcode">${l.code}${d.has(lab.id) ? icon('check') : ''}</span><b>${esc(lab.title)}</b><span class="lsum">${esc(lab.intro)}</span><small>${lab.minutes} min · goes with ${l.code} ${esc(l.title)}</small></a>`; }).join('')}</div>`,
+    `Hands-on exercises that run in your browser. No model is called and nothing leaves this page. ${d.size} of ${window.LABS.length} done.`);
+};
+P.lab = id => {
+  const lab = window.LABS.find(x => x.id === id);
+  if (!lab) return P.labs();
+  const l = byId(lab.at[0][0]), k = l.steps.findIndex(s => s.short === lab.at[0][1]);
+  page(`Lab · ${esc(lab.title)}`, `<section class="card-box lab" id="lab"></section><div id="lab-done" aria-live="polite"></div>
+    <div class="btns"><a href="#/${l.id}/${k + 1}">Read the step this goes with: ${l.code} ${esc(l.steps[k].title)}</a><a href="#/labs">All labs</a></div>`, esc(lab.intro));
+  lab.mount($('lab'), msg => {
+    const d = labsDone(); d.add(id); S.set('atlas-labs', [...d]);
+    $('lab-done').innerHTML = `<div class="key good"><span class="key-icon">${icon('check')}</span><div><strong>Lab complete</strong><p>${esc(msg || '')}</p></div></div>`;
+  });
+};
 P.result = arg => {
   const [lid, sc] = (arg || '').split('/'), l = byId(lid), [s, n] = (sc || '').split('-').map(Number);
   if (!l || !(n > 0)) return page('Result', '<p>This result link is incomplete.</p>');
@@ -263,12 +317,15 @@ P.result = arg => {
 };
 
 // Pages that read every lesson's steps, glossary or quiz wait for all lesson files; the rest draw from the index.
-const NEED_ALL = new Set(['review', 'exam', 'flash', 'map', 'notes']);
+const NEED_ALL = new Set(['review', 'exam', 'flash', 'map', 'notes', 'glossary', 'formulas']);
+const labsDone = () => new Set(S.get('atlas-labs', []));
 window.showPage = async (name, arg) => {
   arg &&= decodeURIComponent(arg);
   const h = location.hash;
   try {
     if (name === 'text' || name === 'practice') await load((byId(arg) || L[0]).id);
+    else if (name === 'reading') await loadScript('notes/refs.js');
+    else if (name === 'lab' && window.LABS.find(x => x.id === arg)) await load(window.LABS.find(x => x.id === arg).at[0][0]);
     else if (NEED_ALL.has(name) && L.some(l => !l.steps)) { page('Loading…', '<p class="cnote">Fetching the lessons this page needs.</p>'); await loadAll(); }
   } catch { return page('This page didn\'t load', '<div class="card-box"><p>Check your connection, then reload. Lessons you have opened before keep working offline.</p></div>'); }
   if (location.hash === h) (P[name] || P.home)(arg);
@@ -316,7 +373,7 @@ document.addEventListener('click', e => {
     download('ai-agents-notes.md', `# My notes: AI Agents\n\n${md}`, 'text/markdown');
   }
   if (act === 'export') {
-    const data = { app: 'ai-agents', version: 1, exported: new Date().toISOString(), data: Object.fromEntries(['atlas-done', 'atlas-quiz', 'atlas-srs', 'atlas-notes', 'atlas-days', 'atlas-last'].map(k => [k, S.get(k, null)])) };
+    const data = { app: 'ai-agents', version: 1, exported: new Date().toISOString(), data: Object.fromEntries(['atlas-done', 'atlas-quiz', 'atlas-srs', 'atlas-notes', 'atlas-days', 'atlas-last', 'atlas-labs'].map(k => [k, S.get(k, null)])) };
     download(`ai-agents-progress-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(data, null, 1), 'application/json');
   }
   if (act === 'offline') {
@@ -339,6 +396,7 @@ document.addEventListener('change', e => {
       // merge rather than overwrite: union of done lessons and notes, best of quiz scores
       const d = new Set([...S.get('atlas-done', []), ...(j.data['atlas-done'] || [])]); S.set('atlas-done', [...d]);
       S.set('atlas-days', [...new Set([...S.get('atlas-days', []), ...(j.data['atlas-days'] || [])])]);
+      S.set('atlas-labs', [...new Set([...S.get('atlas-labs', []), ...(j.data['atlas-labs'] || [])])]);
       const q = S.get('atlas-quiz', {}); for (const [k, v] of Object.entries(j.data['atlas-quiz'] || {})) q[k] = Math.max(q[k] ?? -1, v); S.set('atlas-quiz', q);
       S.set('atlas-srs', { ...(j.data['atlas-srs'] || {}), ...S.get('atlas-srs', {}) });
       S.set('atlas-notes', { ...(j.data['atlas-notes'] || {}), ...S.get('atlas-notes', {}) });
@@ -389,6 +447,9 @@ window.afterRender = (lesson, i) => {
   const slot = document.createElement('div');
   anchor.before(slot);
   window.mountCalcs?.(slot, lesson.id, step.short);
+  addVars(panel, lesson.id, step.short);
+  const lab = window.LABS.find(x => x.at.some(([lid, short]) => lid === lesson.id && short === step.short));
+  if (lab) anchor.insertAdjacentHTML('beforebegin', `<a class="lab-link" href="#/lab/${lab.id}">${icon('sliders')}<span><b>Lab: ${esc(lab.title)}</b><small>${lab.minutes} min, hands-on${labsDone().has(lab.id) ? ' · done' : ''}</small></span><span aria-hidden="true">→</span></a>`);
   S.set('atlas-last', [lesson.id, i + 1]);
   const days = S.get('atlas-days', []); if (!days.includes(dayKey())) S.set('atlas-days', [...days, dayKey()].slice(-400));
   linkLessons(panel.querySelectorAll('.body, .key p, .deep > div'), lesson.code);
@@ -419,9 +480,9 @@ document.addEventListener('click', e => {
 window.drawerExtras = () => {
   const n = due().length;
   return `<details open class="study"><summary>Study</summary><ul>
-    <li><a href="#/home">${icon('home')} Home</a></li><li><a href="#/paths">${icon('compass')} Learning paths</a></li><li><a href="#/review">${icon('repeat')} Review${n ? ` <small class="due">${n} due</small>` : ''}</a></li>
+    <li><a href="#/home">${icon('home')} Home</a></li><li><a href="#/labs">${icon('sliders')} Labs</a></li><li><a href="#/paths">${icon('compass')} Learning paths</a></li><li><a href="#/review">${icon('repeat')} Review${n ? ` <small class="due">${n} due</small>` : ''}</a></li>
     <li><a href="#/flash">${icon('layers')} Flashcards</a></li><li><a href="#/exam">${icon('exam')} Final exam</a></li><li><a href="#/map">${icon('graph')} Concept map</a></li>
-    <li><a href="#/notes">${icon('pencil')} My notes</a></li><li><a href="#/progress">${icon('updown')} Progress and backup</a></li><li><a href="#" data-help>${icon('keyboard')} Shortcuts <kbd>?</kbd></a></li></ul></details>`;
+    <li><a href="#/glossary">${icon('book')} Glossary</a></li><li><a href="#/formulas">${icon('file')} Formula sheet</a></li><li><a href="#/reading">${icon('link')} Reading list</a></li><li><a href="#/notes">${icon('pencil')} My notes</a></li><li><a href="#/progress">${icon('updown')} Progress and backup</a></li><li><a href="#" data-help>${icon('keyboard')} Shortcuts <kbd>?</kbd></a></li></ul></details>`;
 };
 document.addEventListener('click', e => { if (e.target.closest('[data-help]')) { e.preventDefault(); help(); } });
 window.linkLessons = linkLessons;

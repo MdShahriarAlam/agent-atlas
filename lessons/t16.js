@@ -8,7 +8,7 @@
   minutes: 45,
   summary: 'One inference budget, five ways to spend it: breadth, refinement, tree search, simulation and decomposition. Why pass@k keeps rising while selected accuracy plateaus at the verifier\'s precision, when voting and self-correction help or hurt, what backtracking costs in a real environment, the critical-path limit on parallel subagents, where the next 10× of compute should go, and how search becomes training data.',
   notePath: 'Topics/T16 - Test-Time Search and Compute Scaling for Agents',
-  noteSections: ["1. One budget, five ways to spend it", "1. One budget, five ways to spend it", "2. Coverage: what the generator can reach", "2. Coverage: what the generator can reach", "3. Selection: turning coverage into accuracy", "M2. Selected accuracy under an imperfect verifier", "M3. Majority-vote accuracy for a simple answer distribution", "4. Depth: refinement, sharing and aggregation", "4. Depth: refinement, sharing and aggregation", "5. Tree search over partial states", "M4. MCTS with PUCT: selection, backup and the learning target", "5. Tree search over partial states", "6. Simulation: world models and imagined horizons", "7. Decomposition: spending compute sideways", "Example 2 (numeric walkthrough): where should the next 10× of compute go?", "9. From test-time search to training"],
+  noteSections: ["1. One budget, five ways to spend it", "1. One budget, five ways to spend it", "2. Coverage: what the generator can reach", "2. Coverage: what the generator can reach", "3. Selection: turning coverage into accuracy", "M2. Selected accuracy under an imperfect verifier", "M2. Selected accuracy under an imperfect verifier", "M3. Majority-vote accuracy for a simple answer distribution", "4. Depth: refinement, sharing and aggregation", "4. Depth: refinement, sharing and aggregation", "5. Tree search over partial states", "M4. MCTS with PUCT: selection, backup and the learning target", "M4. MCTS with PUCT: selection, backup and the learning target", "5. Tree search over partial states", "6. Simulation: world models and imagined horizons", "7. Decomposition: spending compute sideways", "Example 2 (numeric walkthrough): where should the next 10× of compute go?", "9. From test-time search to training"],
   glossary: {
     'Coverage': 'The fraction of tasks where at least one generated candidate is correct; measured by pass@k.',
     'Selected accuracy': 'selected@k: the probability that the one candidate the system returns is correct.',
@@ -26,11 +26,11 @@
   learn: [
     ["Five ways to spend one budget", 1],
     ["Coverage and why it gets correlated", 2],
-    ["The imperfect-verifier ceiling", 5],
-    ["Voting, refinement and tournaments", 6],
-    ["Tree search, PUCT and side effects", 9],
-    ["World models and decomposition", 12],
-    ["Allocating the next 10× and training on search", 14],
+    ["The imperfect-verifier ceiling", 6],
+    ["Voting, refinement and tournaments", 7],
+    ["Tree search, PUCT and side effects", 10],
+    ["World models and decomposition", 14],
+    ["Allocating the next 10× and training on search", 16],
   ],
   quiz: [
     { q: 'n = 12 samples, c = 3 correct. Unbiased pass@4 = 1 − C(9,4)/C(12,4) ≈ ?',
@@ -129,6 +129,12 @@
       deep: `<p>SWE-Gym's learned verifier on SWE-bench Verified: 20.6% greedy → ~26% at 4 rollouts, 29% at 8, 32% at 16, about 3 points per doubling with no plateau yet.</p>`,
     },
     {
+      short: "Two errors", tag: "step", title: "First: the two ways a checker can be wrong",
+      flows: [["cands", "verifier", 'hs', "accept or reject?", "Each candidate gets a verdict, and each verdict can be wrong in two ways."]],
+      text: `<p>The next step turns on the mistakes a verifier makes. There are two kinds.</p><figure class="fig" data-fig="flow" data-d="Rejects a correct attempt;a false negative>Accepts a wrong attempt;a false positive" data-hi="-1"></figure><p>Think about what each one costs when you are sampling attempts and returning the first one accepted.</p><p>Rejecting a correct attempt costs one more try: annoying, cheap. Accepting a wrong attempt <b>ends the search</b> with a wrong answer and nothing flags it.</p><figure class="fig" data-fig="bars" data-d="Cost of wrongly rejecting a right answer:1|Cost of wrongly accepting a wrong one:10" data-unit="" data-hi="1"><figcaption>Illustrative weights. One wastes a try; the other returns a wrong result.</figcaption></figure>`,
+      key: `For search, a checker's false-positive rate matters far more than its false-negative rate. Precision beats recall.`,
+    },
+    {
       short: 'Ceiling', tag: 'technique', title: 'The imperfect-verifier ceiling',
       state: { verifier: 'warn' },
       callouts: { verifier: 'limit 76%' },
@@ -173,6 +179,12 @@
       text: `<p>Breadth pays for a whole failed attempt before learning it failed. Score unfinished work and a bad branch can be dropped after one step.</p><p>8 steps at 0.75 each: a whole attempt succeeds 0.75⁸ ≈ 10%, so best-of-N needs ~10 attempts (<b>80 step calls</b>). With a perfect step checker, retrying each step needs 8 / 0.75 ≈ <b>11</b>.</p><p>Tree of Thoughts on Game of 24 (GPT-4): CoT 4.0%, CoT self-consistency 9.0%, ToT breadth 5: <b>74%</b>. Koh et al.'s best-first web search: VisualWebArena 18.9 → 26.4%.</p><figure class="fig" data-fig="bars" data-d="Whole attempts, until one works:80|Step by step with a perfect checker:11" data-unit="" data-hi="1"><figcaption>Step calls needed for an 8-step task at 75% per step.</figcaption></figure>`,
       key: `Every search is four choices: what a node is, how to expand it, how to score it, and which to expand next.`,
       deep: `<p>A value function for partial states is harder to build than a final-answer check. DeepSeek-Prover-V1.5 is the ideal case: Lean checks each step exactly, a failure is cut at the first error, and generation resumes from the last checked state.</p>`,
+    },
+    {
+      short: "Trade-off", tag: "step", title: "First: explore or exploit?",
+      flows: [["policy", "tree", 'hs', "the favourite, or the untried?", "At each node the search chooses between a proven child and a neglected one."]],
+      text: `<p>A tree search has to decide, over and over, which unfinished path to work on next. Two pulls compete.</p><figure class="fig" data-fig="flow" data-d="Exploit;keep extending the path that has scored best>Explore;try a path that has hardly been tested" data-hi="-1"></figure><p>Always exploiting gets stuck on the first decent idea. Always exploring wastes effort on paths that are probably bad.</p><p>The rule on the next step scores each option with two parts added together: how well it has done so far, plus a bonus that is large for options tried rarely and shrinks each time they are tried.</p>`,
+      key: `A good selection rule favours what looks best and adds a shrinking bonus for what has been tried least.`,
     },
     {
       short: 'PUCT', tag: 'technique', title: 'MCTS with PUCT',

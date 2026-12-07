@@ -8,7 +8,7 @@
   minutes: 40,
   summary: 'Inside a memory system: CoALA\'s memory types, the write path, recency–importance–relevance scoring, BM25 + dense fusion, skill triggers, SkillRefiner, memory poisoning and user models.',
   notePath: 'Topics/T04 - Agent Memory and Skills',
-  noteSections: ["2. A taxonomy of memory: from cognitive science to CoALA", "2. A taxonomy of memory: from cognitive science to CoALA", "Why raw history does not scale: cumulative input cost", "5. Writing memory: triggers, induction, judging and admission", "Recency, importance and relevance scoring (Generative Agents)", "Dense scoring, fusion and diversity", "6. Reading memory: retrieval, scoring and the cost of over-retrieval", "10. Skills inside a framework: AgentContext and triggers in OpenHands (L14)", "11. Learning skills from automation runs: SkillRefiner (L14)", "12. Instructions, executable skills and fixed workflows (L15)", "9. Safety and evaluation of memory", "14. Persistent state as an attack surface: what L13 adds", "L19 · Memory about the user (ToM-SWE)", "9. Safety and evaluation of memory", "Builder's checklist"],
+  noteSections: ["2. A taxonomy of memory: from cognitive science to CoALA", "2. A taxonomy of memory: from cognitive science to CoALA", "Why raw history does not scale: cumulative input cost", "5. Writing memory: triggers, induction, judging and admission", "Recency, importance and relevance scoring (Generative Agents)", "Recency, importance and relevance scoring (Generative Agents)", "Dense scoring, fusion and diversity", "Dense scoring, fusion and diversity", "6. Reading memory: retrieval, scoring and the cost of over-retrieval", "10. Skills inside a framework: AgentContext and triggers in OpenHands (L14)", "11. Learning skills from automation runs: SkillRefiner (L14)", "12. Instructions, executable skills and fixed workflows (L15)", "9. Safety and evaluation of memory", "14. Persistent state as an attack surface: what L13 adds", "L19 · Memory about the user (ToM-SWE)", "9. Safety and evaluation of memory", "Builder's checklist"],
   // from the note's Glossary table
   glossary: {
     'BM25': 'Lexical ranking function scoring documents by query-term frequency, inverse document frequency and length normalisation.',
@@ -29,12 +29,12 @@
   learn: [
     ["Mapping memory types onto agent components (CoALA)", 1],
     ["The write path: trigger, judge, induce, admit", 3],
-    ["Scoring by recency, importance and relevance", 4],
-    ["Hybrid retrieval with BM25, dense and RRF", 5],
-    ["Skill triggers and SkillRefiner", 7],
-    ["Memory poisoning and the controls against it", 10],
-    ["Memory about the user", 12],
-    ["Evaluating memory", 13],
+    ["Scoring by recency, importance and relevance", 5],
+    ["Hybrid retrieval with BM25, dense and RRF", 7],
+    ["Skill triggers and SkillRefiner", 9],
+    ["Memory poisoning and the controls against it", 12],
+    ["Memory about the user", 14],
+    ["Evaluating memory", 15],
   ],
   // From the note's Practice questions.
   quiz: [
@@ -115,11 +115,23 @@
       key: `"If the task succeeded, save the solution" is wrong. Task success says nothing about whether saving part of it is worthwhile; admission is a bet on future reuse.`,
     },
     {
+      short: "Likeness", tag: "step", title: "First: how a computer measures \"similar\"",
+      flows: [["agent", "writer", 'hs', "what is this like?", "A new situation is compared with stored memories by meaning."]],
+      text: `<p>Finding the right memory means finding one that is <b>similar</b> to what the agent needs now. Computers do that with <b>embeddings</b>.</p><p>An embedding is a list of numbers that stands for the meaning of a piece of text. Texts about the same thing get lists that point in nearly the same direction. Comparing two directions gives a similarity score between 0 and 1.</p><figure class="fig" data-fig="bars" data-d=""reset my password" vs "I forgot my login":88|"reset my password" vs "change billing address":35|"reset my password" vs "weather in Paris":4" data-unit="%" data-hi="0"><figcaption>Illustrative similarity scores. No words are shared in the first pair, and it still scores highest.</figcaption></figure>`,
+      key: `An embedding lets a computer compare meanings instead of spellings. Similarity search is the basis of most memory retrieval.`,
+    },
+    {
       short: 'Score', tag: 'technique', title: 'Recency, importance and relevance',
       callouts: { semantic: 'importance 1–10 at write time' },
       flows: [['retriever', 'semantic', 'req', 'score candidates', "Each candidate gets three scores: recency, importance and relevance."], ['semantic', 'retriever', 'res', 'weighted sum, min-max normalised', "Each is normalised over the candidates and summed with equal weights."]],
       text: `<span class="formula">rec = 0.995^(hours since last access)<br>imp ∈ {1 to 10} (LLM-rated at write time)<br>rel = cos(e_q, e_i)<br>score = norm(rec) + norm(imp) + norm(rel)</span><p>Recency halves after ln 2 / 0.005 ≈ <b>138 hours</b>: 0.887 after a day, 0.431 after a week. Because it resets on <em>access</em>, frequently retrieved memories stay fresh, a crude version of the spacing effect.</p><figure class="fig" data-fig="line" data-d="recency score:100,88.7,78.6,69.7,61.8,54.8,48.6,43.1" data-x="now,3 days,1 week" data-unit="%" data-max="100"><figcaption>A memory that is never read again fades by half in about 138 hours. Reading it resets the clock.</figcaption></figure>`,
       key: `It's a sum, so a very important but irrelevant memory can outrank a relevant one. Min-max scores are relative to the candidate set.`,
+    },
+    {
+      short: "Two ways", tag: "step", title: "First: two ways to search",
+      flows: [["agent", "writer", 'hs', "find it again", "Whatever is written has to be found later, by one of these two routes."]],
+      text: `<p>There are two basic ways to find a stored note, and each fails where the other works.</p><p><b>By words.</b> Look for notes that contain the same words as the query. This is exact: it finds an order number or an unusual name every time. It misses a note that says the same thing in different words.</p><p><b>By meaning.</b> Compare embeddings. This finds paraphrases. It is unreliable for exact strings such as IDs and numbers.</p><figure class="fig" data-fig="flow" data-d="Search by words;exact, literal>Search by meaning;flexible, fuzzy>Combine the two lists" data-hi="2"><figcaption>Good systems run both and merge the results.</figcaption></figure>`,
+      key: `Word search and meaning search have opposite weaknesses, which is why real systems use both.`,
     },
     {
       short: 'Hybrid', tag: 'technique', title: 'BM25, dense and fusion',

@@ -8,7 +8,7 @@
   minutes: 40,
   summary: 'Beyond the basics: tool descriptions as prompts, 58 tools in 55K tokens, tool search, the MCP wire format, injection through tool results, credential reach, pre-execution checks and honest evaluation.',
   notePath: 'Topics/T02 - Tool Calling, Schemas, MCP and Constrained Decoding',
-  noteSections: ["2. Describing tools: JSON Schema, names and descriptions", "2. Describing tools: JSON Schema, names and descriptions", "8. Tool selection at scale", "8. Tool selection at scale", "Wire formats: MCP (revision 2026-07-28)", "9. Security: prompt injection through tools", "9. Security: prompt injection through tools", "9. Security: prompt injection through tools", "12. Limiting what tools can reach: tokens, brokers, sandboxes and pre-execution checks", "12. Limiting what tools can reach: tokens, brokers, sandboxes and pre-execution checks", "12. Limiting what tools can reach: tokens, brokers, sandboxes and pre-execution checks", "12. Limiting what tools can reach: tokens, brokers, sandboxes and pre-execution checks", "9. Security: prompt injection through tools", "10. Evaluating tool use", "Builder's checklist"],
+  noteSections: ["2. Describing tools: JSON Schema, names and descriptions", "2. Describing tools: JSON Schema, names and descriptions", "8. Tool selection at scale", "8. Tool selection at scale", "Wire formats: MCP (revision 2026-07-28)", "Wire formats: MCP (revision 2026-07-28)", "9. Security: prompt injection through tools", "9. Security: prompt injection through tools", "9. Security: prompt injection through tools", "12. Limiting what tools can reach: tokens, brokers, sandboxes and pre-execution checks", "12. Limiting what tools can reach: tokens, brokers, sandboxes and pre-execution checks", "12. Limiting what tools can reach: tokens, brokers, sandboxes and pre-execution checks", "12. Limiting what tools can reach: tokens, brokers, sandboxes and pre-execution checks", "12. Limiting what tools can reach: tokens, brokers, sandboxes and pre-execution checks", "9. Security: prompt injection through tools", "10. Evaluating tool use", "Builder's checklist"],
   // from the note's Glossary table
   glossary: {
     'AST evaluation': 'Checking a tool call by parsing it into a tree (name, arguments, values) and comparing with acceptable answers, without executing it (BFCL).',
@@ -31,12 +31,12 @@
   learn: [
     ["Writing tool names, descriptions and schemas", 1],
     ["Why big toolsets hurt, and tool search", 2],
-    ["MCP requests, results and two kinds of error", 4],
-    ["Injection through tool results and descriptions", 5],
-    ["The lethal trifecta", 7],
-    ["Shrinking credential reach with brokers", 8],
-    ["Pre-execution checks and their base-rate cost", 10],
-    ["Evaluating tools with pass^k and state checks", 13],
+    ["MCP requests, results and two kinds of error", 5],
+    ["Injection through tool results and descriptions", 6],
+    ["The lethal trifecta", 8],
+    ["Shrinking credential reach with brokers", 10],
+    ["Pre-execution checks and their base-rate cost", 12],
+    ["Evaluating tools with pass^k and state checks", 15],
   ],
   // From the note's Practice questions.
   quiz: [
@@ -125,6 +125,12 @@
       deep: `<p>L4's SkillsBench adds a caution that applies to tools: curated skills raised average pass rate from 33.9% to 50.5% across 87 tasks, but focused bundles of 1–3 helped more than large ones, and skills <em>hurt</em> on 13 of 87 tasks because they displaced a better default strategy. More capability in context isn't free.</p>`,
     },
     {
+      short: "MCP", tag: "step", title: "First: what MCP is",
+      flows: [["catalog", "harness", 'hs', "what tools exist?", "The harness asks each server what it offers, and adds those tools to the catalog."]],
+      text: `<p><b>MCP</b>, the Model Context Protocol, is an agreed way for an AI application to talk to tools that live in other programs.</p><p>Without a standard, every tool needs custom code for every application. With one, a tool is written once as an <b>MCP server</b> and any compatible application can discover what it offers and call it.</p><figure class="fig" data-fig="flow" data-d="AI application>Asks: what tools do you have?>MCP server;answers with a list>Application calls one>Server runs it and replies" data-hi="-1"><figcaption>Two questions cover almost everything: list the tools, and call a tool.</figcaption></figure>`,
+      key: `MCP is plumbing: a common plug shape so that tools and AI applications fit together without custom wiring.`,
+    },
+    {
       short: 'Wire', tag: 'step', title: 'MCP on the wire',
       show: ['broker', 'api'],
       callouts: { broker: 'JSON-RPC 2.0' },
@@ -156,6 +162,12 @@
       flows: [['api', 'broker', 'res', '1 private data', "Leg one: the agent can read private data, here an organisation's documents."], ['web', 'harness', 'res', '2 untrusted content', "Leg two: it reads untrusted content, such as an attacker's email."], ['harness', 'web', 'req', '3 send to evil.example', "Leg three: it can communicate externally. All three together let injected text exfiltrate the private data."]],
       text: `<p>Simon Willison (June 2025): an agent that combines</p><ol><li>access to <b>private data</b>,</li><li>exposure to <b>untrusted content</b>, and</li><li>the ability to <b>communicate externally</b></li></ol><p>can be tricked into exfiltrating data. Microsoft CVE-2025-32711: Copilot could retrieve private documents, an attacker's email carried hidden instructions, and it sent data to the attacker's server. All three legs were present.</p><figure class="fig" data-fig="flow" data-d="Private data>Untrusted content>A way to send data out" data-hi="-1"><figcaption>An agent with all three can be tricked into leaking. Remove any one and that attack is gone.</figcaption></figure>`,
       key: `Remove any one leg and that class of attack disappears. Guardrails alone "won't protect you".`,
+    },
+    {
+      short: "Keys", tag: "step", title: "First: what a credential is",
+      flows: [["model", "harness", 'hs', "a request, with a key", "Every call to an outside service carries a credential, and the service trusts the credential."]],
+      text: `<p>A <b>credential</b> is something a program presents to prove it is allowed to do a thing: a password, an API key, a token. Whoever holds it can do whatever it permits.</p><p>That last sentence is the important one. A service does not check whether a request is wise. It checks whether the key is valid.</p><figure class="fig" data-fig="flow" data-d="The agent holds a key>It sends a request with the key>The service checks the key only>The action happens" data-hi="2"><figcaption>Nothing in this chain asks whether the action was a good idea.</figcaption></figure><p>So what an agent <i>can</i> do is decided by the keys it can reach, not by its instructions. A key can be narrowed in three ways: to fewer things, to fewer actions, and to a shorter time.</p>`,
+      key: `An agent's power is the sum of the credentials it can reach. Limiting those limits the damage any mistake or trick can cause.`,
     },
     {
       short: 'Reach', tag: 'technique', title: 'Shrink what a run can reach',

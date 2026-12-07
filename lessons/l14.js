@@ -8,7 +8,7 @@
   minutes: 40,
   summary: 'Building and deploying a coding agent with the OpenHands SDK: from code completion to deployed agents, the Agent/Conversation split, typed tools, persistence, condensers, Docker workspaces and confirmation; one generalist agent with skills and MCP; interfaces; and automations that refine their own skills.',
   notePath: 'Lectures/L14 - OpenHands',
-  noteSections: ["1. Opening demo: the Agent Canvas", "1. Opening demo: the Agent Canvas", "2. History: from code completion to deployed agents", "2.5 Early coding agents (April–May 2024)", "2.7 Deployment (2026)", "3.1 Model and tools", "3.2 Conversation", "3.3 Custom tools", "3.4 Conversation persistence", "3.5 Context management", "3.6 Remote execution", "3.7 Action confirmation", "4.2 A single-agent baseline", "4.4 Skills", "4.6 Generalist problem solving: OpenHands-Versa", "5.5 Human effort and oversight: \"Code with Me or for Me?\"", "6.2 Anatomy of an automation run", "6.5 Learning from past runs: SkillRefiner"],
+  noteSections: ["1. Opening demo: the Agent Canvas", "1. Opening demo: the Agent Canvas", "2. History: from code completion to deployed agents", "2.5 Early coding agents (April–May 2024)", "2.7 Deployment (2026)", "3.1 Model and tools", "3.1 Model and tools", "3.2 Conversation", "3.3 Custom tools", "3.4 Conversation persistence", "3.5 Context management", "3.6 Remote execution", "3.6 Remote execution", "3.7 Action confirmation", "4.2 A single-agent baseline", "4.4 Skills", "4.6 Generalist problem solving: OpenHands-Versa", "5.5 Human effort and oversight: \"Code with Me or for Me?\"", "6.2 Anatomy of an automation run", "6.5 Learning from past runs: SkillRefiner"],
   glossary: {
     'ACI': 'Agent–computer interface: commands designed for how LMs read and act (SWE-agent).',
     'AlwaysConfirm': 'A confirmation policy that pauses before every tool call for human approval; ConfirmRisky pauses only above a risk threshold.',
@@ -24,12 +24,12 @@
   metrics: [['Resolve rate', '✓'], ['Events', '≡'], ['Runs', '↻'], ['Human time', '⏱']],
   learn: [
     ["From code completion to deployed agents", 2],
-    ["Agent, Conversation, Workspace: the SDK's core split", 5],
-    ["Typed tools, persistence and condensers", 7],
-    ["Docker workspaces and action confirmation", 10],
-    ["One generalist with skills and MCP vs role pipelines", 12],
-    ["Interfaces and the \"Code with Me or for Me?\" study", 15],
-    ["Automations and self-refining skills", 16],
+    ["Agent, Conversation, Workspace: the SDK's core split", 6],
+    ["Typed tools, persistence and condensers", 8],
+    ["Docker workspaces and action confirmation", 12],
+    ["One generalist with skills and MCP vs role pipelines", 14],
+    ["Interfaces and the \"Code with Me or for Me?\" study", 17],
+    ["Automations and self-refining skills", 18],
   ],
   // From the note's Self-check.
   quiz: [
@@ -120,6 +120,12 @@
       key: `Each 2026 deployment need maps to an SDK feature.`,
     },
     {
+      short: "Toolkits", tag: "step", title: "First: what an SDK is",
+      flows: [["canvas", "agent", 'hs', "built from parts", "What you see in the interface is assembled from a small set of building blocks."]],
+      text: `<p>An <b>SDK</b>, a software development kit, is a set of ready-made building blocks for a particular job. You write a little code that joins the blocks together, and the SDK does the hard parts underneath.</p><figure class="fig" data-fig="flow" data-d="Your few lines of code>The SDK;loop, tools, state, sandboxing>A working agent" data-hi="1"></figure><p>The OpenHands SDK is that for agents. The agent loop, the file and terminal tools, saving progress and running in a container already exist. The steps that follow show the handful of lines needed to assemble them, and what each block is responsible for.</p>`,
+      key: `An SDK lets you build an agent by choosing and connecting parts, without writing the loop, the tools and the plumbing yourself.`,
+    },
+    {
       short: 'Agent', tag: 'technique', title: 'Model and tools',
       callouts: { agent: 'Terminal · FileEditor · TaskTracker' },
       flows: [['agent', 'canvas', 'res', 'reusable config', "The model is a parameter (LLM_MODEL, default gpt-5.5); swapping it doesn't change agent code."]],
@@ -159,6 +165,12 @@
       metrics: { Events: 'view capped at 10 (demo)' },
       text: `<span class="formula">C<sub>t</sub> = [e<sub>1</sub>…e<sub>k</sub>, sum(e<sub>k+1</sub>…e<sub>t−r</sub>), e<sub>t−r+1</sub>…e<sub>t</sub>]</span><p>The full event log is kept; only the LLM's view is condensed. The condenser's own LLM copy has <code>usage_id="condenser"</code> so its cost is tracked separately.</p><figure class="fig" data-fig="flow" data-d="First events;kept exact>Middle;replaced by a summary>Recent events;kept exact" data-hi="1"><figcaption>What the model sees after condensing. The full log is still on disk.</figcaption></figure>`,
       key: `A summary can drop a detail. The mitigation is that important state lives on disk: files and test results can be re-read.`,
+    },
+    {
+      short: "Containers", tag: "step", title: "First: what a container is",
+      flows: [["canvas", "agent", 'hs', "somewhere safe to run", "The agent needs a place to run commands that is not your actual machine."]],
+      text: `<p>A <b>container</b> is a sealed box that software runs in. Inside is a small, complete system: its own files, its own installed programs. The box shares the computer's hardware but cannot see the rest of the computer's files unless you hand them in.</p><figure class="fig" data-fig="flow" data-d="Your computer;your files, your accounts>A container;its own files, nothing of yours>The agent works inside the container" data-hi="1"></figure><p>Docker is the best-known tool for making containers. For an agent they are useful twice over. They are <b>safe</b>: a destructive command only destroys the box. And they are <b>repeatable</b>: every run starts from the same clean state.</p>`,
+      key: `A container gives an agent a disposable computer of its own. Nothing it breaks in there is yours.`,
     },
     {
       short: 'Docker', tag: 'technique', title: 'Same code, sandboxed',

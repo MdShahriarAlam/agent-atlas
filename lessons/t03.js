@@ -8,7 +8,7 @@
   minutes: 40,
   summary: 'Keeping caches hot and contexts small in real harnesses: exact-prefix matching, silent cache killers, condensers in an event log, sub-agents and handoffs, workflow state, the RL sampler and shared boards.',
   notePath: 'Topics/T03 - Context Engineering - KV Cache, Prefix Caching and Compaction',
-  noteSections: ["5. Prefix caching and cache-friendly prompt design", "5. Prefix caching and cache-friendly prompt design", "5. Prefix caching and cache-friendly prompt design", "5. Prefix caching and cache-friendly prompt design", "5. Prefix caching and cache-friendly prompt design", "5. Prefix caching and cache-friendly prompt design", "13. Condensation inside an event-sourced harness", "13. Condensation inside an event-sourced harness", "10. Sub-agents for context isolation, and how to evaluate compaction", "14. Context on demand: skills, MCP tools and one shared context", "14. Context on demand: skills, MCP tools and one shared context", "15. State instead of transcript: context in explicit workflows", "11. KV and prefix caching inside the RL sampler", "16. Context across agents: delegation, isolation and shared boards", "Builder's checklist"],
+  noteSections: ["5. Prefix caching and cache-friendly prompt design", "5. Prefix caching and cache-friendly prompt design", "5. Prefix caching and cache-friendly prompt design", "5. Prefix caching and cache-friendly prompt design", "5. Prefix caching and cache-friendly prompt design", "5. Prefix caching and cache-friendly prompt design", "5. Prefix caching and cache-friendly prompt design", "13. Condensation inside an event-sourced harness", "13. Condensation inside an event-sourced harness", "10. Sub-agents for context isolation, and how to evaluate compaction", "10. Sub-agents for context isolation, and how to evaluate compaction", "14. Context on demand: skills, MCP tools and one shared context", "14. Context on demand: skills, MCP tools and one shared context", "15. State instead of transcript: context in explicit workflows", "11. KV and prefix caching inside the RL sampler", "16. Context across agents: delegation, isolation and shared boards", "Builder's checklist"],
   // from the note's Glossary table
   glossary: {
     'Anchor': 'A fact that must survive compaction verbatim, such as the goal, a constraint, a version number or a file path.',
@@ -28,13 +28,13 @@
   metrics: [['Cache hit rate', '◎'], ['Cost', '$'], ['Lead context', '≡'], ['Facts kept', '✓']],
   learn: [
     ["Why caches only match exact prefixes", 1],
-    ["Hash chains, radix trees and provider pricing", 2],
-    ["The silent cache killers", 4],
-    ["Caching vs compaction: compact in chunks", 5],
-    ["Condensers in an event-sourced harness", 6],
-    ["Sub-agents, handoffs and on-demand context", 8],
-    ["Workflow state instead of a transcript", 11],
-    ["Caching in RL samplers, and shared boards", 12],
+    ["Hash chains, radix trees and provider pricing", 3],
+    ["The silent cache killers", 5],
+    ["Caching vs compaction: compact in chunks", 6],
+    ["Condensers in an event-sourced harness", 7],
+    ["Sub-agents, handoffs and on-demand context", 10],
+    ["Workflow state instead of a transcript", 13],
+    ["Caching in RL samplers, and shared boards", 14],
   ],
   // From the note's Practice questions.
   quiz: [
@@ -101,6 +101,12 @@
       deep: `<p>"A cache hit means identical output" is a misconception in the other direction: reusing KV gives the same numbers as recomputing (up to floating-point order). Output differences come from sampling, not the cache.</p>`,
     },
     {
+      short: "Hit", tag: "step", title: "First: what a cache hit is",
+      flows: [["head", "agent", 'hs', "seen this before?", "The unchanged start of the prompt is what makes a hit possible."]],
+      text: `<p>A <b>cache</b> is a store of work already done, kept in case the same work is needed again. When it is needed again and found, that is a <b>hit</b>. When it is not there, that is a <b>miss</b>, and the work is done from scratch.</p><figure class="fig" data-fig="flow" data-d="A new request arrives>Does it start the same as an earlier one?>Yes;reuse that part, cheaply>No;do all the work again" data-hi="-1"><figcaption>For prompts, "the same" means identical from the first token on.</figcaption></figure><p>For a model, the work is reading the prompt. If a new prompt begins with exactly the text of an earlier one, the reading already done for that beginning can be reused.</p>`,
+      key: `A cache hit skips work. For prompts it only happens when the start of the prompt is unchanged, token for token.`,
+    },
+    {
       short: 'Lookup', tag: 'technique', title: 'How engines find a match',
       show: ['cache', 'condenser'],
       callouts: { cache: 'hash(block tokens, parent hash)' },
@@ -153,6 +159,12 @@
       metrics: { 'Facts kept': 'CRLF rule lost' },
       text: `<p>Lost detail is usually tolerable in a coding agent because the true state lives in the <b>workspace</b>: files, test results, git status. A summary only needs to point at them; the agent can re-read a file or re-run a test.</p><p>It fails for facts that exist only in the conversation: a user's constraint, or a test that failed once.</p>`,
       key: `Write conversation-only facts somewhere durable (a notes file, the task tracker) so the workspace becomes the anchor store.`,
+    },
+    {
+      short: "Helpers", tag: "step", title: "First: what a sub-agent is",
+      flows: [["agent", "log", 'hs', "delegate", "The main agent hands off a job and later receives only the result."]],
+      text: `<p>A <b>sub-agent</b> is a second agent started by the first one to do a piece of the work. It gets its own, empty context and a short description of its job.</p><p>The point is what comes back. The helper may read a hundred pages to find one fact. Only its short answer returns to the main agent, whose context stays small.</p><figure class="fig" data-fig="flow" data-d="Main agent;small context>Hands over one job>Helper;reads a great deal>Returns a short report" data-hi="2"><figcaption>The reading happens in the helper and is thrown away afterwards.</figcaption></figure>`,
+      key: `A sub-agent is a way to do heavy reading somewhere else. It costs tokens, and in return the main agent stays uncluttered.`,
     },
     {
       short: 'Isolate', tag: 'technique', title: 'Sub-agents: 120K becomes 6K',

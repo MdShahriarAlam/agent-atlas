@@ -8,7 +8,7 @@
   minutes: 40,
   summary: 'Spending test-time compute on agents: repeated sampling and pass@k, ways to raise coverage, the selection gap, verifiers, voting and execution consensus, why imperfect verification caps gains, refinement and its limits, PDR, trajectory summaries with tournament voting, and harness search.',
   notePath: 'Lectures/L20 - Search over Trajectories',
-  noteSections: ["1. Repeated sampling: the simplest search", "1. Repeated sampling: the simplest search", "2. Coverage and pass@k", "3. Improving coverage", "4. The selection gap: a correct answer may be present but not chosen", "5. Verification signals and reward models", "6. Self-consistency and execution consensus", "6. Self-consistency and execution consensus", "7. Imperfect verification caps the gains", "8. Iterative refinement", "8. Iterative refinement", "9. Combining exploration and refinement: PDR and RSA", "10. Putting it together for agents: summaries and Recursive Tournament Voting", "10. Putting it together for agents: summaries and Recursive Tournament Voting", "11. Harness optimization: searching over the code around the model", "12. Where would you spend more compute?"],
+  noteSections: ["1. Repeated sampling: the simplest search", "1. Repeated sampling: the simplest search", "2. Coverage and pass@k", "3. Improving coverage", "4. The selection gap: a correct answer may be present but not chosen", "5. Verification signals and reward models", "5. Verification signals and reward models", "6. Self-consistency and execution consensus", "6. Self-consistency and execution consensus", "6. Self-consistency and execution consensus", "7. Imperfect verification caps the gains", "8. Iterative refinement", "8. Iterative refinement", "9. Combining exploration and refinement: PDR and RSA", "10. Putting it together for agents: summaries and Recursive Tournament Voting", "10. Putting it together for agents: summaries and Recursive Tournament Voting", "11. Harness optimization: searching over the code around the model", "12. Where would you spend more compute?"],
   glossary: {
     'Best-of-N': 'Score each candidate with a reward model and return the highest.',
     'Coverage': 'Whether any sampled candidate is correct: the ceiling for every selector.',
@@ -27,11 +27,11 @@
     ["Repeated sampling and pass@k", 1],
     ["Five levers for coverage", 3],
     ["The selection gap", 4],
-    ["Verifiers, voting and execution consensus", 5],
-    ["Why imperfect verifiers cap accuracy at their precision", 8],
-    ["Refinement, its limits, and PDR", 9],
-    ["Summaries + tournament voting for agents", 12],
-    ["Searching over the harness itself", 14],
+    ["Verifiers, voting and execution consensus", 6],
+    ["Why imperfect verifiers cap accuracy at their precision", 10],
+    ["Refinement, its limits, and PDR", 11],
+    ["Summaries + tournament voting for agents", 14],
+    ["Searching over the harness itself", 16],
   ],
   // From the note's Self-check.
   quiz: [
@@ -123,6 +123,12 @@
       key: `Oracle minus practical selection is the main budget question for any search-based agent.`,
     },
     {
+      short: "Checkers", tag: "step", title: "First: what a verifier is",
+      flows: [["a0", "b0", 'hs', "which one is right?", "Two attempts, two different answers. Something has to choose."]],
+      text: `<p>A <b>verifier</b> is anything that looks at an attempt and says whether it is good. It is what turns "we made ten attempts" into "here is the one to use".</p><figure class="fig" data-fig="flow" data-d="Run the real tests;exact, rarely available>Run tests the model wrote;available, may be wrong>Ask a judge model;always available, noisy>See which answers agree;no judge needed" data-hi="-1"></figure><p>The first kind is ideal and you usually do not have it: nobody has written the tests for a brand-new bug. The others are always available and all make mistakes. Most of this lesson is about living with those mistakes.</p>`,
+      key: `A verifier makes extra attempts useful. Its errors, not the number of attempts, set the limit on how good the result can be.`,
+    },
+    {
       short: 'Verify', tag: 'technique', title: 'Signals for choosing',
       state: {},
       callouts: { verifier: 'P(resolved | run)' },
@@ -130,6 +136,12 @@
       metrics: { Selected: 'SWE-V 20.6% → ~32% (16 rollouts)' },
       text: `<table><tr><th>Ground-truth checks</th><th>Predicted correctness</th></tr><tr><td>Lean proof checker</td><td>model-written tests</td></tr><tr><td>reference tests</td><td>reward model / LLM judge</td></tr><tr><td></td><td>similarity to other samples</td></tr></table><p>Ground truth is reliable but rarely available at test time (you don't have the hidden tests for a new issue). Predicted signals are always available but noisy.</p>`,
       key: `Best-of-N needs no agreement between candidates, so it works for free-form outputs like patches.`,
+    },
+    {
+      short: "Voting", tag: "step", title: "First: letting the answers vote",
+      flows: [["a0", "b0", 'hs', "do they agree?", "When attempts agree, that agreement is itself a clue."]],
+      text: `<p>If you have no checker at all, there is still a signal: <b>agreement</b>.</p><p>Ask the model the same question ten times. Wrong reasoning can go wrong in many different ways, so wrong answers tend to scatter. Correct reasoning tends to arrive at the same place.</p><figure class="fig" data-fig="bars" data-d="42:6|30:2|36:1|48:1" data-unit="" data-hi="0"><figcaption>Ten runs of the same arithmetic problem (illustrative). The most common answer is the one to trust.</figcaption></figure><p>So count the answers and return the most common one. This is called <b>self-consistency</b>.</p><p>It has a blind spot. If the model makes the same mistake most of the time, the mistake wins the vote.</p>`,
+      key: `Agreement between independent attempts is evidence of correctness, as long as the model is not consistently wrong in the same way.`,
     },
     {
       short: 'Vote', tag: 'technique', title: 'Self-consistency is minimum Bayes risk',

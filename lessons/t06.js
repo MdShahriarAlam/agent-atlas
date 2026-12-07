@@ -8,7 +8,7 @@
   minutes: 40,
   summary: 'Reading coding scores honestly: SWE-bench variants and decay, contamination, auditing runs for regressions and exploits, sandboxes and tokens, agent teams, and what agents do to real developers.',
   notePath: 'Topics/T06 - Coding Agents and Software-Engineering Benchmarks',
-  noteSections: ["6. SWE-bench, its variants, and why benchmarks decay", "6. SWE-bench, its variants, and why benchmarks decay", "6. SWE-bench, its variants, and why benchmarks decay", "6. SWE-bench, its variants, and why benchmarks decay", "6. SWE-bench, its variants, and why benchmarks decay", "11. Auditing coding-agent runs: regressions and benchmark exploits", "11. Auditing coding-agent runs: regressions and benchmark exploits", "11. Auditing coding-agent runs: regressions and benchmark exploits", "9. Coding agents in practice: products, open harnesses and the human in the loop", "L13 · Sandboxing and credentials for coding agents", "12. Teams of coding agents and the humans around them", "12. Teams of coding agents and the humans around them", "13. Coding agents with real users: modelling, timing, implicit signals and downstream effects", "13. Coding agents with real users: modelling, timing, implicit signals and downstream effects", "Builder's checklist"],
+  noteSections: ["6. SWE-bench, its variants, and why benchmarks decay", "6. SWE-bench, its variants, and why benchmarks decay", "6. SWE-bench, its variants, and why benchmarks decay", "6. SWE-bench, its variants, and why benchmarks decay", "6. SWE-bench, its variants, and why benchmarks decay", "6. SWE-bench, its variants, and why benchmarks decay", "6. SWE-bench, its variants, and why benchmarks decay", "11. Auditing coding-agent runs: regressions and benchmark exploits", "11. Auditing coding-agent runs: regressions and benchmark exploits", "11. Auditing coding-agent runs: regressions and benchmark exploits", "9. Coding agents in practice: products, open harnesses and the human in the loop", "L13 · Sandboxing and credentials for coding agents", "12. Teams of coding agents and the humans around them", "12. Teams of coding agents and the humans around them", "13. Coding agents with real users: modelling, timing, implicit signals and downstream effects", "13. Coding agents with real users: modelling, timing, implicit signals and downstream effects", "Builder's checklist"],
   glossary: {
     'Contamination': 'Evaluation items or their solutions appeared in training data, so a score measures memory rather than skill.',
     'Solution leakage': 'The fix is stated in the issue or its comments, so a "resolved" task needed no real problem solving.',
@@ -23,12 +23,12 @@
   metrics: [['Score', '✓'], ['Trust in score', '◆'], ['Review cost', '◷'], ['Developer impact', '☺']],
   learn: [
     ["SWE-bench variants, and how Verified was built", 1],
-    ["Why benchmarks decay: saturation, leakage, contamination", 3],
-    ["Git-history exploits in benchmarks", 5],
-    ["Auditing regressions and exploits at scale", 6],
-    ["Sandboxes and tokens for coding agents", 9],
-    ["Teams of coding agents, and side channels", 10],
-    ["What agents do to developers' understanding", 13],
+    ["Why benchmarks decay: saturation, leakage, contamination", 4],
+    ["Git-history exploits in benchmarks", 7],
+    ["Auditing regressions and exploits at scale", 8],
+    ["Sandboxes and tokens for coding agents", 11],
+    ["Teams of coding agents, and side channels", 12],
+    ["What agents do to developers' understanding", 15],
   ],
   quiz: [
     { q: 'When OpenAI had developers screen 1,699 SWE-bench tasks, what share had unit tests that could reject valid solutions?',
@@ -91,6 +91,12 @@
       key: `Before comparing two scores, ask: which split, which harness, how many attempts, who selected the answer, was git history available, and were the tasks newer than the model's cutoff?`,
     },
     {
+      short: "Hidden", tag: "step", title: "First: what hidden tests are",
+      flows: [["agent", "repo", 'hs', "a fix, sight unseen", "The agent submits without ever seeing what it will be graded against."]],
+      text: `<p>In a coding benchmark the agent is shown the bug report and the repository. It is <b>not</b> shown the tests that will grade it. Those are <b>hidden tests</b>.</p><p>Hiding them stops the agent from writing code that merely satisfies the tests. It also creates a quieter problem.</p><figure class="fig" data-fig="flow" data-d="The agent reads the issue>Writes a correct fix;with its own function name>Hidden tests call a different name>Marked as a failure" data-hi="3"><figcaption>A fix can be right and still fail, if the tests expect details the issue never mentioned.</figcaption></figure>`,
+      key: `Hidden tests make cheating harder and make unfairness possible. A benchmark is only as good as its tests.`,
+    },
+    {
       short: 'Verified', tag: 'step', title: 'How Verified was built',
       show: ['auditor'],
       callouts: { bench: '1,699 screened → 500 kept' },
@@ -107,6 +113,12 @@
       metrics: { 'Trust in score': 'low near the ceiling' },
       text: `<p>OpenAI's Feb 2026 audit: progress crawled from 74.9% to 80.9%, <b>59.4%</b> of 138 audited problems had material flaws in tests or descriptions, and models showed signs of having seen the tasks. It recommended SWE-Bench Pro instead.</p><p><b>SWE-Bench+</b> audited GPT-4 + SWE-agent's successes: <b>32.67%</b> had the fix stated in the issue or comments, <b>31.08%</b> passed only because tests were weak. Filtering dropped the resolve rate from <b>12.47%</b> to <b>3.97%</b>.</p><figure class="fig" data-fig="bars" data-d="Reported:12.47|After removing leaked and weakly tested tasks:3.97" data-unit="%" data-hi="1"><figcaption>GPT-4 with SWE-agent, resolve rate before and after an audit (SWE-Bench+).</figcaption></figure><figure class="fig" data-fig="stack" data-d="Fix was stated in the issue:32.67|Passed only because tests were weak:31.08|Sound:36.25" data-unit="%" data-hi="2"><figcaption>What the audit found among the tasks counted as solved.</figcaption></figure>`,
       key: `Near the ~81% ceiling, a 5-point gain can come from matching idiosyncratic hidden tests or from memorised fixes, not better coding.`,
+    },
+    {
+      short: "Leaks", tag: "problem", title: "First: what contamination means",
+      flows: [["agent", "bench", 'hs', "seen this one before?", "A high score on a familiar task says little about an unfamiliar one."]],
+      text: `<p>Models are trained on huge amounts of text from the internet. Benchmarks are also on the internet. If a benchmark's problems and solutions were in the training text, the model may be <b>remembering</b> answers instead of working them out. That is <b>contamination</b>.</p><figure class="fig" data-fig="flow" data-d="A bug is fixed publicly on GitHub>The fix lands in training data>The same bug is used as a benchmark task>The model recalls the fix" data-hi="3"></figure><p>A contaminated score measures memory. It will not carry over to a new bug in your own code.</p>`,
+      key: `A benchmark only measures skill if the model has not already seen the answers.`,
     },
     {
       short: 'Defences', tag: 'technique', title: 'Defences against contamination',

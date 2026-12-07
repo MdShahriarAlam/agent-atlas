@@ -8,7 +8,7 @@
   minutes: 35,
   summary: 'The SFT pipeline as a builder sees it: loss normalisation and the KL view, message formats to ADP to tokens, masks from character spans, the cost of rejection sampling, token-balanced mixing, boundary-aware packing, LoRA sizing, failure modes and DAgger.',
   notePath: 'Topics/T10 - Supervised Fine-Tuning on Agent Trajectories',
-  noteSections: ["1. What SFT optimizes: imitation through next-token cross-entropy", "1. What SFT optimizes: imitation through next-token cross-entropy", "1. What SFT optimizes: imitation through next-token cross-entropy", "1. What SFT optimizes: imitation through next-token cross-entropy", "2. Trajectories as token sequences: chat templates and tool-call rendering", "3. Loss masking: which tokens teach", "4. Where trajectories come from", "5. Filtering, rejection sampling and scaling the data", "6. Mixing and unifying data: tokens, formats and harnesses", "7. Running the training: hyperparameters, packing, long context, LoRA", "7. Running the training: hyperparameters, packing, long context, LoRA", "7. Running the training: hyperparameters, packing, long context, LoRA", "8. Knowing it worked: evaluation, checkpoint selection, overfitting and forgetting", "9. The limits of imitation: exposure bias, compounding errors and DAgger", "10. SFT as a cold start for reinforcement learning", "Design patterns, pitfalls and checklist"],
+  noteSections: ["1. What SFT optimizes: imitation through next-token cross-entropy", "1. What SFT optimizes: imitation through next-token cross-entropy", "1. What SFT optimizes: imitation through next-token cross-entropy", "1. What SFT optimizes: imitation through next-token cross-entropy", "1. What SFT optimizes: imitation through next-token cross-entropy", "2. Trajectories as token sequences: chat templates and tool-call rendering", "3. Loss masking: which tokens teach", "4. Where trajectories come from", "5. Filtering, rejection sampling and scaling the data", "6. Mixing and unifying data: tokens, formats and harnesses", "7. Running the training: hyperparameters, packing, long context, LoRA", "7. Running the training: hyperparameters, packing, long context, LoRA", "7. Running the training: hyperparameters, packing, long context, LoRA", "7. Running the training: hyperparameters, packing, long context, LoRA", "8. Knowing it worked: evaluation, checkpoint selection, overfitting and forgetting", "9. The limits of imitation: exposure bias, compounding errors and DAgger", "10. SFT as a cold start for reinforcement learning", "Design patterns, pitfalls and checklist"],
   glossary: {
     'Best-fit decreasing': 'Packing heuristic: sort runs longest first and put each into the open pack it fits most tightly.',
     'Boundary-aware attention': 'Packed conversations attend only within themselves (cumulative sequence lengths, reset positions); cost Σ L² instead of (Σ L)².',
@@ -23,13 +23,13 @@
   },
   metrics: [['Weight', '⚖'], ['Kept', '✓'], ['Tokens', '≡'], ['Params', '▣']],
   learn: [
-    ["Token-mean vs sequence-mean, and the KL view", 2],
-    ["From message JSON to ADP to tokens and a mask", 4],
-    ["What rejection sampling costs", 6],
-    ["Mixing by tokens, not examples", 8],
-    ["Boundary-aware packing and LoRA sizing", 9],
-    ["Symptoms → causes: the failure-mode table", 12],
-    ["DAgger and the RL-aware cold start", 13],
+    ["Token-mean vs sequence-mean, and the KL view", 3],
+    ["From message JSON to ADP to tokens and a mask", 5],
+    ["What rejection sampling costs", 7],
+    ["Mixing by tokens, not examples", 9],
+    ["Boundary-aware packing and LoRA sizing", 10],
+    ["Symptoms → causes: the failure-mode table", 14],
+    ["DAgger and the RL-aware cold start", 15],
   ],
   // From the note's Practice questions.
   quiz: [
@@ -98,6 +98,12 @@
       key: `"Maximise the probability of the recorded actions" is not the same as "complete the task". Keep that gap in mind throughout.`,
     },
     {
+      short: "Averaging", tag: "step", title: "First: the loss, and why averaging it is a choice",
+      flows: [["raw", "model", 'hs', "one number from many", "Thousands of recorded tokens have to be boiled down to a single number to improve."]],
+      text: `<p>Training makes a number called the <b>loss</b> smaller. The loss measures how surprised the model was by each recorded token it was supposed to predict: low when it expected that token, high when it did not.</p><p>A training set has thousands of runs, each with hundreds of tokens, so those per-token losses have to be combined into one number. The obvious way is to average. But average over what?</p><figure class="fig" data-fig="flow" data-d="Average over every token;long runs count for more>Average within each run first;every run counts the same" data-hi="-1"></figure><p>Neither is wrong. They train slightly different models, and it helps to know which one your tools use.</p>`,
+      key: `Combining per-token losses is a design decision that decides which examples the model listens to most.`,
+    },
+    {
       short: 'Normalise', tag: 'technique', title: 'Token-mean or sequence-mean?',
       callouts: { model: '50 vs 2,000 tokens → 2.4% vs 97.6%' },
       flows: [['raw', 'model', 'req', 'Σ m·log p / Z', "The masked objective is divided by a normaliser Z. Which one you pick decides how much each trajectory counts."]],
@@ -162,6 +168,12 @@
       metrics: { Tokens: '93% row utilisation' },
       text: `<p>For a pack of 19K, 15K, 11K and 8K runs, boundary-aware attention costs 19² + 15² + 11² + 8² = 771 versus 53² = 2,809 million token-pairs: <b>3.6× less</b>, and also the correct computation.</p><p>A truncated trajectory teaches acting without its observation or ending, a source of hallucinations in long runs. Reject over-length runs instead.</p><figure class="fig" data-fig="bars" data-d="Everything attends to everything:2809|Each run attends only to itself:771" data-unit="" data-hi="1"><figcaption>Attention cost for one pack of four runs, in millions of token pairs.</figcaption></figure>`,
       key: `Keep identical prompts in different packs, then shuffle packs.`,
+    },
+    {
+      short: "Weights", tag: "step", title: "First: what \"the weights\" are",
+      flows: [["raw", "model", 'hs', "which numbers change?", "Training data changes the model by changing its weights. The question is how many of them."]],
+      text: `<p>A model's knowledge is stored as numbers called <b>weights</b>. A mid-sized model has several billion of them. Training means changing those numbers a little at a time.</p><p>Changing all of them is called <b>full fine-tuning</b>. It is the most powerful option and the most expensive: every weight needs memory during training, and you end up with a complete new copy of the model.</p><figure class="fig" data-fig="bars" data-d="All the weights of an 8B model:8000|A LoRA adapter for it:42" data-unit="M" data-hi="1"><figcaption>Numbers that are trained, in millions.</figcaption></figure><p>The alternative is to leave the original weights alone and train a small add-on. That is what LoRA does.</p>`,
+      key: `You do not always have to retrain the whole model. A small trainable add-on is often enough to teach one harness or one domain.`,
     },
     {
       short: 'LoRA', tag: 'technique', title: 'Full fine-tuning or LoRA?',

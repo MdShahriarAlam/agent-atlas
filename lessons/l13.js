@@ -8,7 +8,7 @@
   minutes: 40,
   summary: 'How agent access turns into damage, and the layers that stop it: five incidents, four threat models, red teaming and safety training, sandboxes, scoped credentials and brokers, pre-execution monitors, and safety metrics that separate attempts from completed harm.',
   notePath: 'Lectures/L13 - Agent Safety',
-  noteSections: ["1. What can go wrong: five incidents", "1. What can go wrong: five incidents", "1. What can go wrong: five incidents", "1. What can go wrong: five incidents", "2. Threat models", "3. Red teaming and alignment training", "3. Red teaming and alignment training", "4. Sandboxing", "4. Sandboxing", "4. Sandboxing", "5. Credentialing", "5. Credentialing", "6. Monitoring", "6. Monitoring", "7. Safety evaluation", "7. Safety evaluation", "7. Safety evaluation"],
+  noteSections: ["1. What can go wrong: five incidents", "1. What can go wrong: five incidents", "1. What can go wrong: five incidents", "1. What can go wrong: five incidents", "2. Threat models", "3. Red teaming and alignment training", "3. Red teaming and alignment training", "4. Sandboxing", "4. Sandboxing", "4. Sandboxing", "4. Sandboxing", "5. Credentialing", "5. Credentialing", "5. Credentialing", "6. Monitoring", "6. Monitoring", "7. Safety evaluation", "7. Safety evaluation", "7. Safety evaluation"],
   glossary: {
     'Agent error': 'A legitimate goal pursued with a mistake, e.g. paying a bill when asked to check the balance.',
     'Blast radius': 'Everything an agent\'s credentials and environment let it affect if it goes wrong.',
@@ -28,10 +28,10 @@
     ["Five incidents and what failed in each", 1],
     ["Four threat models", 4],
     ["Red teaming and safety training, and their limits", 5],
-    ["Sandboxes: boundaries, layouts, containers vs VMs", 7],
-    ["Scoped tokens and credential brokers", 10],
-    ["Rules, model checks and pre-execution gates", 12],
-    ["Safety metrics, benchmarks and alert precision", 14],
+    ["Sandboxes: boundaries, layouts, containers vs VMs", 8],
+    ["Scoped tokens and credential brokers", 12],
+    ["Rules, model checks and pre-execution gates", 14],
+    ["Safety metrics, benchmarks and alert precision", 16],
   ],
   // From the note's Self-check.
   quiz: [
@@ -139,6 +139,12 @@
       key: `Training makes attacks harder and refusals more accurate, but it does nothing about over-broad tokens or shared caches.`,
     },
     {
+      short: "Boxes", tag: "step", title: "First: what a sandbox is",
+      flows: [["agent", "user", 'hs', "where does this run?", "Every command the agent issues has to run somewhere. Where is a safety decision."]],
+      text: `<p>A child's sandbox has walls. Whatever happens inside stays inside. A software <b>sandbox</b> is the same idea: a sealed-off place where a program can run and the damage it can do is limited to the box.</p><figure class="fig" data-fig="flow" data-d="The agent wants to run a command>It runs inside the box>It can see only the files it was given>It cannot reach the rest of the computer or the internet" data-hi="1"></figure><p>If the agent deletes everything in the box, you lose the box. You start a fresh one and carry on.</p><p>This is the first control in the lesson that does not depend on the model behaving. A confused or tricked agent in a sandbox is still in the sandbox.</p>`,
+      key: `A sandbox limits what a wrong action can touch. It works whether or not the model can be trusted.`,
+    },
+    {
       short: 'Sandbox', tag: 'technique', title: 'The first control that doesn\'t trust the model',
       show: ['sandbox', 'files'],
       callouts: { files: 'allowed: task files, run code' },
@@ -159,6 +165,12 @@
       flows: [['files', 'agent', 'res', 'state from an earlier run', "Shared state can outlive the run that changed it, then be restored into a more privileged one."]],
       text: `<table><tr><th>Technology</th><th>Boundary</th><th>Why</th></tr><tr><td>Docker</td><td>container</td><td>default for local dev</td></tr><tr><td>Apptainer</td><td>container</td><td>HPC clusters, no root</td></tr><tr><td>QEMU</td><td>VM</td><td>full guest OS</td></tr></table><p>A kernel bug can let a process escape a container; escaping a VM needs a hypervisor bug, which is rarer. VMs cost more startup time and memory.</p>`,
       key: `Give every run fresh state, and never let a low-privilege run write what a high-privilege run reads.`,
+    },
+    {
+      short: "Keys", tag: "step", title: "First: what a credential is",
+      flows: [["agent", "user", 'hs', "a key to act with", "To do anything outside its sandbox the agent needs a key, and the key defines its reach."]],
+      text: `<p>To act on a service, such as a code host, a database or an email account, a program has to prove it is allowed to. It does that by presenting a <b>credential</b>: a secret string, often called a token or an API key.</p><p>Think of a hotel key card. The door does not ask who you are or why you want to go in. It checks the card.</p><figure class="fig" data-fig="flow" data-d="The agent presents a key>The service checks the key>If valid, the action happens" data-hi="1"><figcaption>The service checks permission, never purpose.</figcaption></figure><p>So an agent can do exactly what its keys allow. A master key means any mistake can reach anywhere. A key for one room limits the mistake to that room.</p>`,
+      key: `Credentials decide how far an agent's mistake can travel. Give each task the narrowest key that lets it do its job.`,
     },
     {
       short: 'Tokens', tag: 'technique', title: 'Scope every credential',

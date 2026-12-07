@@ -8,7 +8,7 @@
   minutes: 35,
   summary: 'How agents improve without retraining: skill packages and progressive disclosure, fact and lesson memory, inducing skills as text or code, and the learn–use–maintain lifecycle.',
   notePath: 'Lectures/L04 - Memory and Skills',
-  noteSections: ["1. Framing: what experience should persist, and where?", "1. Framing: what experience should persist, and where?", "1. Framing: what experience should persist, and where?", "2. Authored skills", "2. Authored skills", "3. Memories: facts, lessons and episodes", "3. Memories: facts, lessons and episodes", "3. Memories: facts, lessons and episodes", "4. Inducing skills: text versus code", "4. Inducing skills: text versus code", "4. Inducing skills: text versus code", "5. The skill lifecycle: judge, retrieve, consolidate, train", "5. The skill lifecycle: judge, retrieve, consolidate, train", "5. The skill lifecycle: judge, retrieve, consolidate, train", "5. The skill lifecycle: judge, retrieve, consolidate, train", "6. Discussion: what should persist, and who decides?"],
+  noteSections: ["1. Framing: what experience should persist, and where?", "1. Framing: what experience should persist, and where?", "1. Framing: what experience should persist, and where?", "2. Authored skills", "2. Authored skills", "3. Memories: facts, lessons and episodes", "3. Memories: facts, lessons and episodes", "3. Memories: facts, lessons and episodes", "3. Memories: facts, lessons and episodes", "4. Inducing skills: text versus code", "4. Inducing skills: text versus code", "4. Inducing skills: text versus code", "4. Inducing skills: text versus code", "5. The skill lifecycle: judge, retrieve, consolidate, train", "5. The skill lifecycle: judge, retrieve, consolidate, train", "5. The skill lifecycle: judge, retrieve, consolidate, train", "5. The skill lifecycle: judge, retrieve, consolidate, train", "6. Discussion: what should persist, and who decides?"],
   // from the note's Key terms table
   glossary: {
     'Admission': 'The lifecycle step that decides whether an induced skill enters memory, ideally after a judge verdict and an executable test.',
@@ -31,12 +31,12 @@
   learn: [
     ["Where to keep what an agent learns", 2],
     ["Skill packages and progressive disclosure", 3],
-    ["Memory as function calls, and resolving conflicts", 5],
-    ["Lessons from feedback (Reflexion)", 7],
-    ["Inducing skills as text (AWM) or code (ASI)", 8],
-    ["Learning from failures and the cost of over-retrieval", 11],
-    ["Retiring skills and training the inducer", 13],
-    ["Who should own each memory decision", 15],
+    ["Memory as function calls, and resolving conflicts", 6],
+    ["Lessons from feedback (Reflexion)", 8],
+    ["Inducing skills as text (AWM) or code (ASI)", 10],
+    ["Learning from failures and the cost of over-retrieval", 13],
+    ["Retiring skills and training the inducer", 15],
+    ["Who should own each memory decision", 17],
   ],
   // From the note's Self-check.
   quiz: [
@@ -124,6 +124,12 @@
       key: `More skills isn't free. Focused, current skills beat a big bundle.`,
     },
     {
+      short: "Limits", tag: "step", title: "First: why not keep everything in the prompt?",
+      flows: [["agent", "web", 'hs', "remember this?", "Each thing the agent sees is a candidate to remember, and most are not worth it."]],
+      text: `<p>The obvious way to remember is to never forget: keep every past message in the prompt. Three things stop that working.</p><figure class="fig" data-fig="flow" data-d="It fills up;the context window is finite>It costs;everything is re-read every step>It distracts;the model loses the important part in the pile" data-hi="-1"></figure><p>So memory has to live <b>outside</b> the prompt, and only the relevant part is brought in when needed. That turns one easy question (what do I know?) into two hard ones: what is worth saving, and how do I find the right piece later?</p>`,
+      key: `Memory outside the prompt has to be written deliberately and searched for. The rest of this lesson is ways of doing those two things.`,
+    },
+    {
       short: 'MemGPT', tag: 'technique', title: 'MemGPT: memory as function calls',
       show: ['facts'],
       callouts: { facts: 'archival + recall storage' },
@@ -146,6 +152,12 @@
       flows: [['agent', 'web', 'req', 'Finish[Battle of White Plains]', "Attempt 1 answers a question about a series of battles near White Plains in 1776 with a single battle."], ['web', 'agent', 'res', 'incorrect', "The evaluator scores it wrong."], ['agent', 'facts', 'hs', 'reflection stored', "The agent writes verbal feedback: the question asked for a series of battles, so give the name of the campaign."], ['agent', 'web', 'req', 'Finish[NY and NJ campaign]', "Attempt 2, with the reflection in context, answers correctly."]],
       text: `<p><b>Reflexion</b> stores <b>lessons</b>, not facts: attempt → evaluate → reflect in words → retry the same task with that reflection in context. It's scoped to retries of one task.</p><p><b>Similar-trajectory conditioning</b> stores whole runs and retrieves the most similar as few-shot examples. ExpeL also compares successes with failures to extract general insights.</p><figure class="fig" data-fig="flow" data-d="Attempt the task>Evaluate the result>Write what went wrong>Try again with that note" data-hi="-1" data-loop="until it passes or the tries run out"></figure>`,
       key: `Retrieving by similarity of the task description isn't retrieving by usefulness. Two tasks can read alike and need different procedures.`,
+    },
+    {
+      short: "Induce", tag: "step", title: "First: what \"inducing\" a skill means",
+      flows: [["agent", "web", 'hs', "the same steps again", "Doing the same sequence on a third task is the signal that it is worth saving."]],
+      text: `<p>To <b>induce</b> a skill is to work it out from examples instead of being told it.</p><p>Suppose an agent has found three different products in an online shop. In all three runs it clicked the search box, typed a name, pressed enter and opened the first result. The details differed. The pattern did not.</p><figure class="fig" data-fig="flow" data-d="Several successful runs>Spot what they share>Replace the specifics with blanks;the product name becomes a slot>Save it as a reusable recipe" data-hi="2"></figure><p>That recipe, with the product name left as a blank, is an induced skill.</p>`,
+      key: `Induction turns particular experiences into a general recipe, by keeping the pattern and leaving the details as blanks.`,
     },
     {
       short: 'AWM', tag: 'technique', title: 'Inducing text workflows (AWM)',

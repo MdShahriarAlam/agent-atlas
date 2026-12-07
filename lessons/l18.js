@@ -8,7 +8,7 @@
   minutes: 45,
   summary: 'Why and how to use several agents: the limits of a single stream, role-based teams, debate, recursive and managed delegation, asynchronous coordination through queues, logs and Git, when communication beats independent samples, humans and simulators as agents, emergent language, and agents as tools for calibration and oversight.',
   notePath: 'Lectures/L18 - Multi-agent Systems',
-  noteSections: ["1. What a multi-agent system is, and why build one", "1. What a multi-agent system is, and why build one", "1. What a multi-agent system is, and why build one", "2. Role-based decomposition", "3. Open-ended delegation: debate and subagents on demand", "3. Open-ended delegation: debate and subagents on demand", "4. Managed delegation: a manager with a DAG (MACU)", "5. Coordinating asynchronous agents", "5. Coordinating asynchronous agents", "6. Does communication help? Swarms versus independent samples", "7. Interacting with other entities: humans as agents", "7. Interacting with other entities: humans as agents", "7. Interacting with other entities: humans as agents", "8. Conventions, emergent communication and agent societies", "9. Multi-agent environments for training and evaluating single agents", "9. Multi-agent environments for training and evaluating single agents", "10. Summary (slide 44)"],
+  noteSections: ["1. What a multi-agent system is, and why build one", "1. What a multi-agent system is, and why build one", "1. What a multi-agent system is, and why build one", "2. Role-based decomposition", "3. Open-ended delegation: debate and subagents on demand", "3. Open-ended delegation: debate and subagents on demand", "3. Open-ended delegation: debate and subagents on demand", "4. Managed delegation: a manager with a DAG (MACU)", "5. Coordinating asynchronous agents", "5. Coordinating asynchronous agents", "6. Does communication help? Swarms versus independent samples", "7. Interacting with other entities: humans as agents", "7. Interacting with other entities: humans as agents", "7. Interacting with other entities: humans as agents", "7. Interacting with other entities: humans as agents", "8. Conventions, emergent communication and agent societies", "9. Multi-agent environments for training and evaluating single agents", "9. Multi-agent environments for training and evaluating single agents", "10. Summary (slide 44)"],
   glossary: {
     'Blackboard': 'A shared board where a main agent posts requests and helper agents volunteer answers.',
     'Calibration': 'Expressed confidence that matches actual accuracy.',
@@ -26,11 +26,11 @@
   learn: [
     ["Three reasons for multiple agents; four limits of one stream", 1],
     ["Role-based teams and debate", 3],
-    ["Recursive, managed and asynchronous delegation", 5],
-    ["When communication beats independent samples", 9],
-    ["Humans and user simulators as agents", 10],
-    ["Emergent language and covert channels", 13],
-    ["Other agents for calibration and oversight", 14],
+    ["Recursive, managed and asynchronous delegation", 6],
+    ["When communication beats independent samples", 10],
+    ["Humans and user simulators as agents", 12],
+    ["Emergent language and covert channels", 15],
+    ["Other agents for calibration and oversight", 16],
   ],
   // From the note's Self-check.
   quiz: [
@@ -121,6 +121,12 @@
       key: `Debate beats voting over the same samples: the gain comes from reading and checking reasoning, not just more samples.`,
     },
     {
+      short: "Fresh starts", tag: "step", title: "First: why a helper with an empty memory helps",
+      flows: [["root", "a", 'hs', "one small job", "The manager hands a single, self-contained job to a helper."]],
+      text: `<p>An agent's context fills up as it works. Old tool results, dead ends and half-finished ideas pile up, and the model gets worse at finding what matters among them.</p><p>A <b>sub-agent</b> starts with none of that. It is given one small job and a clean context, does the job, and hands back a short answer.</p><figure class="fig" data-fig="bars" data-d="One agent, after 30 steps of work:40|A helper starting its one job:2" data-unit="K" data-hi="1"><figcaption>Thousands of tokens in the context (illustrative).</figcaption></figure><p>The helper's job fits comfortably in view. And when it finishes, all its scratch work is discarded: only the answer joins the main agent's context.</p>`,
+      key: `A sub-agent buys a clean slate. The work happens somewhere uncluttered and only the result comes back.`,
+    },
+    {
       short: 'Recursive', tag: 'technique', title: 'Subagents on demand',
       callouts: { root: 'Kyoto: A ∥ B → B.1, B.2' },
       flows: [['root', 'a', 'req', 'cherry-blossom spots', "RAO gives the agent a delegation action; the tree shape is chosen at run time."], ['root', 'b', 'req', 'quiet temple + kid activity', "B splits again into B.1 and B.2; simple branches stop at depth 1."]],
@@ -162,6 +168,12 @@
       metrics: { Agents: 'team@3 ≈ best@13' },
       text: `<p>On 25 discovery games, Team@5 beat Best@5 on 18 and lost on 7 (lp85: ~6.8 vs ~2.5).</p><table><tr><th>Terminal-Bench 2.0</th><th>Mean</th></tr><tr><td>Single pass@1</td><td>52.53%</td></tr><tr><td>Independent pass@2</td><td><b>62.36%</b></td></tr><tr><td>Team@2</td><td>60.67%</td></tr></table><figure class="fig" data-fig="bars" data-d="Two independent tries:62.36|A team of two:60.67|One agent:52.53" data-unit="%" data-hi="0"><figcaption>Terminal-Bench 2.0. Compare the team with the middle bar, not the bottom one.</figcaption></figure>`,
       key: `Compare team@k with pass@k, not pass@1. Communication pays when there's partial progress worth sharing.`,
+    },
+    {
+      short: "Stand-ins", tag: "step", title: "First: what a user simulator is",
+      flows: [["root", "a", 'hs', "practise on a stand-in", "One model plays the user so another can practise helping."]],
+      text: `<p>To train an agent that talks with people, it needs people to talk with, for millions of conversations. Nobody has that many volunteers.</p><p>A <b>user simulator</b> is a model playing the part of a user. It is given a hidden goal ("you want to return a jacket, you are impatient, you do not have the receipt") and replies to the agent the way such a person might.</p><figure class="fig" data-fig="flow" data-d="Simulator;plays a customer with a hidden goal>Agent;tries to help>Did the agent achieve the hidden goal?" data-hi="-1" data-loop="thousands of practice conversations"></figure><p>The catch: the agent learns to please the simulator. If the simulator is unlike real people, the agent gets good at the wrong thing.</p>`,
+      key: `Simulated users make practice cheap. The agent ends up only as good with real people as the simulator is realistic.`,
     },
     {
       short: 'Humans', tag: 'technique', title: 'Humans as agents, simulators as stand-ins',

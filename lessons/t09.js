@@ -8,7 +8,7 @@
   minutes: 40,
   summary: 'Why agent evaluation is a driving test, not an exam: the six parts of an eval, action/outcome/process levels, evaluators and judge calibration, pass@k vs pass^k, confidence intervals, paired tests, repeated runs, sample sizes, and the benchmark lifecycle from headroom to saturation.',
   notePath: 'Topics/T09 - Evaluating Agents - Benchmarks, Verifiers and Metrics',
-  noteSections: ["1. Why agent evaluation differs from model evaluation", "1. Why agent evaluation differs from model evaluation", "2. Anatomy of an evaluation, and the levels at which to measure", "2. Anatomy of an evaluation, and the levels at which to measure", "5. LLM judges, rubrics and human review", "Judge agreement and chance correction", "7. Metrics: success, partial credit, reliability, cost and speed", "pass@k: an unbiased estimator", "pass^k: the reliability estimator", "8. Statistics: how sure are you?", "Paired comparison of two agents", "Repeated runs: where the variance comes from", "How many tasks: the sample-size formula", "9. The benchmark lifecycle: headroom, saturation, leakage and audits", "9. The benchmark lifecycle: headroom, saturation, leakage and audits", "Practical checklist"],
+  noteSections: ["1. Why agent evaluation differs from model evaluation", "1. Why agent evaluation differs from model evaluation", "2. Anatomy of an evaluation, and the levels at which to measure", "2. Anatomy of an evaluation, and the levels at which to measure", "5. LLM judges, rubrics and human review", "Judge agreement and chance correction", "Judge agreement and chance correction", "7. Metrics: success, partial credit, reliability, cost and speed", "pass@k: an unbiased estimator", "pass^k: the reliability estimator", "8. Statistics: how sure are you?", "8. Statistics: how sure are you?", "Paired comparison of two agents", "Repeated runs: where the variance comes from", "How many tasks: the sample-size formula", "9. The benchmark lifecycle: headroom, saturation, leakage and audits", "9. The benchmark lifecycle: headroom, saturation, leakage and audits", "Practical checklist"],
   glossary: {
     'Clustered standard error': 'An error bar computed over templates, sites or repositories, since tasks within a cluster are correlated.',
     'Cohen\'s kappa': 'κ = (P_o − P_e)/(1 − P_e): agreement corrected for chance.',
@@ -26,9 +26,9 @@
     ["Why agents need a driving test, not an exam", 1],
     ["Six parts of an eval; action, outcome and process", 2],
     ["Evaluators and how to calibrate a judge", 4],
-    ["pass@k vs pass^k, with unbiased estimators", 6],
-    ["Error bars, paired tests, repeats and sample size", 9],
-    ["The benchmark lifecycle", 13],
+    ["pass@k vs pass^k, with unbiased estimators", 7],
+    ["Error bars, paired tests, repeats and sample size", 11],
+    ["The benchmark lifecycle", 15],
   ],
   quiz: [
     { q: 'A 500-task benchmark at p ≈ 0.5. 95% CI half-width for one run?',
@@ -117,6 +117,12 @@
       key: `"Judge quality becomes part of the score." Pin the judge model and its prompt.`,
     },
     {
+      short: "Two errors", tag: "step", title: "First: the two ways a judge can be wrong",
+      flows: [["agent", "env", 'hs', "right, or just marked right?", "What the grader says and what is true can differ in two directions."]],
+      text: `<p>Anything that marks work as pass or fail can make two different mistakes.</p><figure class="fig" data-fig="flow" data-d="False positive;passes work that was actually wrong>False negative;fails work that was actually right" data-hi="-1"></figure><p>They are not equally harmful. False negatives make an agent look worse than it is. False positives make it look better, and they are the dangerous ones: a wrong answer that was marked right goes unnoticed.</p><p>Two numbers describe a judge. Its <b>true-positive rate</b>: of the work that really was right, how much did it pass? Its <b>false-positive rate</b>: of the work that really was wrong, how much did it pass anyway?</p>`,
+      key: `A judge is described by two error rates, not one accuracy figure. Knowing both lets you correct the score it reports.`,
+    },
+    {
       short: 'Calibrate', tag: 'step', title: 'Is the judge any good?',
       callouts: { human: 'κ ≈ 0.53 despite 85% agreement' },
       flows: [['judge', 'human', 'req', 'same items, both label', "Compute agreement, then correct for chance."], ['human', 'stats', 'res', 'TPR 0.95 · FPR 0.10', "With known error rates you can correct a judged success rate."]],
@@ -148,6 +154,12 @@
       metrics: { Reliability: 'half p=1, half p=0 → 0.5 for all k' },
       text: `<span class="formula">pass^k̂ = E<sub>tasks</sub>[C(c, k) / C(n, k)]</span><p>A benchmark where half the tasks have p = 1 and half p = 0 has pass^k = 0.5 for every k. One where every task has p = 0.5 has pass^k = 0.5<sup>k</sup>: same mean success, completely different reliability.</p><figure class="fig" data-fig="line" data-d="every task is a coin flip:50,25,12.5,6.3,3.1|half the tasks always pass:50,50,50,50,50" data-x="1 run,3 runs,5 runs" data-unit="%" data-max="100"><figcaption>Chance that every run succeeds. Both benchmarks show 50% average success.</figcaption></figure>`,
       key: `For an agent a user runs every day, pass^k is closer to the experience than pass@1.`,
+    },
+    {
+      short: "Uncertainty", tag: "step", title: "First: why a measured rate is uncertain",
+      flows: [["agent", "env", 'hs', "a sample, not the truth", "Each task is one more data point about the agent's real success rate."]],
+      text: `<p>Flip a fair coin ten times. You will often not get exactly five heads. Six or four is common; seven or three is not rare. The coin is fair; the <b>sample</b> is small.</p><p>A benchmark is the same. An agent has some true success rate. Running it on 50 tasks gives a <i>measurement</i> of that rate, which lands near the truth and almost never exactly on it.</p><figure class="fig" data-fig="bars" data-d="Run 1:46|Run 2:54|Run 3:42|Run 4:58|Run 5:50" data-unit="%" data-hi="-1"><figcaption>Five measurements of the same 50%-reliable agent on 50 tasks each (illustrative).</figcaption></figure><p>An <b>error bar</b> says how far off the measurement could plausibly be. More tasks make it narrower.</p>`,
+      key: `A score from a finite number of tasks is an estimate. Without knowing how wide its uncertainty is, small differences between agents mean nothing.`,
     },
     {
       short: 'Error bars', tag: 'problem', title: 'Without an error bar, 2 points is a rumour',

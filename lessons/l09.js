@@ -8,7 +8,7 @@
   minutes: 40,
   summary: 'From imitation to reward: why SFT falls short for agents, trajectories and expected reward, expert iteration, the policy gradient, baselines and advantages, and group-relative advantages (GRPO, DrGRPO), all on one toy guessing game.',
   notePath: 'Lectures/L09 - RL Foundations',
-  noteSections: ["1. The running example and why SFT is not enough", "1. The running example and why SFT is not enough", "1. The running example and why SFT is not enough", "1. The running example and why SFT is not enough", "2. Interactions as trajectories", "3. Expert iteration: reinforced self-training", "4. From rewards to gradients: policy gradients", "4. From rewards to gradients: policy gradients", "4. From rewards to gradients: policy gradients", "4. From rewards to gradients: policy gradients", "5. Better than expected: baselines and advantages", "5. Better than expected: baselines and advantages", "5. Better than expected: baselines and advantages", "6. Comparing trajectories: group-relative advantages (GRPO, DrGRPO)", "6. Comparing trajectories: group-relative advantages (GRPO, DrGRPO)", "6. Comparing trajectories: group-relative advantages (GRPO, DrGRPO)", "7. Summary: one gradient, different weights"],
+  noteSections: ["1. The running example and why SFT is not enough", "1. The running example and why SFT is not enough", "1. The running example and why SFT is not enough", "1. The running example and why SFT is not enough", "2. Interactions as trajectories", "2. Interactions as trajectories", "3. Expert iteration: reinforced self-training", "4. From rewards to gradients: policy gradients", "4. From rewards to gradients: policy gradients", "4. From rewards to gradients: policy gradients", "4. From rewards to gradients: policy gradients", "4. From rewards to gradients: policy gradients", "5. Better than expected: baselines and advantages", "5. Better than expected: baselines and advantages", "5. Better than expected: baselines and advantages", "6. Comparing trajectories: group-relative advantages (GRPO, DrGRPO)", "6. Comparing trajectories: group-relative advantages (GRPO, DrGRPO)", "6. Comparing trajectories: group-relative advantages (GRPO, DrGRPO)", "7. Summary: one gradient, different weights"],
   glossary: {
     'Advantage': 'A(h, a) = Q(h, a) − V(h): how much better an action is than the policy\'s average from that history.',
     'Baseline': 'A value b(h) subtracted from the reward; unbiased as long as it depends only on the history, not the action.',
@@ -26,13 +26,13 @@
   metrics: [['J (success)', '✓'], ['Rollouts', '↻'], ['Advantages', '±'], ['Signal', '∇']],
   learn: [
     ["SFT's three problems for agents", 2],
-    ["Trajectories, histories and expected reward", 4],
-    ["Expert iteration (ReST)", 5],
-    ["The policy gradient and why the environment drops out", 7],
-    ["Baselines, advantages and the bandit example", 10],
-    ["GRPO and DrGRPO group-relative advantages", 13],
-    ["Degenerate groups, and GRPO vs PPO", 15],
-    ["One gradient, different weights", 16],
+    ["Trajectories, histories and expected reward", 5],
+    ["Expert iteration (ReST)", 6],
+    ["The policy gradient and why the environment drops out", 9],
+    ["Baselines, advantages and the bandit example", 12],
+    ["GRPO and DrGRPO group-relative advantages", 15],
+    ["Degenerate groups, and GRPO vs PPO", 17],
+    ["One gradient, different weights", 18],
   ],
   // From the note's Self-check.
   quiz: [
@@ -117,6 +117,12 @@
       key: `RL in one sentence: generate trajectories from the agent, evaluate their reward, and adjust the parameters to maximise expected reward.`,
     },
     {
+      short: "Averages", tag: "step", title: "First: probability and expected value",
+      flows: [["policy", "env", 'hs', "play it many times", "One game tells you little. The average over many games is what gets optimised."]],
+      text: `<p>The formulas ahead use one idea from probability.</p><p>An agent is random: run it twice and it may do different things. So we cannot talk about <i>the</i> result of a run. We talk about the <b>expected</b> result: the average you would get over a great many runs.</p><figure class="fig" data-fig="bars" data-d="Chance of winning:30|Chance of losing:70" data-unit="%" data-hi="0"><figcaption>An agent that wins the game on 3 runs in 10 has an expected reward of 0.3.</figcaption></figure><p>If a win scores 1 and a loss scores 0, the expected reward is simply the win rate. Training by reinforcement learning means changing the model so that this average goes up.</p>`,
+      key: `Expected reward is the average score over many runs. It is the single number reinforcement learning tries to raise.`,
+    },
+    {
       short: 'Objective', tag: 'technique', title: 'Trajectories and expected reward',
       show: ['rollouts', 'reward'],
       state: {},
@@ -142,6 +148,12 @@
       flows: [['policy', 'env', 'req', 'discrete sample', "Sampling a discrete action is a hard choice: changing θ changes probabilities, not smoothly which token was picked."], ['env', 'reward', 'res', 'non-differentiable', "And the environment is a black box. How do you take the derivative of a unit test with respect to the code?"]],
       text: `<span class="formula">J(θ) = Σ<sub>τ</sub> p<sub>θ</sub>(τ | x) R(τ)</span><p>Only p<sub>θ</sub>(τ | x) depends on θ; R(τ) is just a number observed after the rollout. The general solution is the <b>policy gradient</b>: REINFORCE (Williams, 1992).</p>`,
       key: `Differentiate the probability of what happened, and treat the reward as a constant weight.`,
+    },
+    {
+      short: "Slopes", tag: "step", title: "First: what a gradient is",
+      flows: [["policy", "env", 'hs', "which way is better?", "After a batch of games, the question is how to change the model so it wins more."]],
+      text: `<p>A model is controlled by its weights, billions of adjustable numbers. To improve it you need to know, for each weight, which way to turn it.</p><p>The <b>gradient</b> is that information. For every weight it says: if you raise this a little, the thing you care about goes up by this much, or down by this much.</p><figure class="fig" data-fig="flow" data-d="Measure how good the model is>For each weight: would raising it help?;that is the gradient>Move every weight a small step the helpful way>Measure again" data-hi="1" data-loop="thousands of times"></figure><p>Think of walking uphill in fog. You cannot see the summit, but you can feel which way the ground rises under your feet, and step that way.</p>`,
+      key: `A gradient is a direction of improvement. Training is taking many small steps in that direction.`,
     },
     {
       short: 'Gradient', tag: 'technique', title: 'The log-derivative trick',

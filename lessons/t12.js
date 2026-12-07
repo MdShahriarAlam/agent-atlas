@@ -8,7 +8,7 @@
   minutes: 40,
   summary: 'What a reward really is, where it attaches, the three kinds of verifiable reward, rubrics and LLM judges, learned reward models, making sparse rewards usable, a taxonomy of reward hacks, Goodhart\'s four variants, and layered defenses with an audit procedure.',
   notePath: 'Topics/T12 - Rewards, Verifiers and Reward Hacking',
-  noteSections: ["1. What a reward is: a signal, a specification and a proxy", "1. What a reward is: a signal, a specification and a proxy", "2. Where the reward attaches: outcome rewards, process rewards and values", "3. Verifiable rewards: answers, tests and state checks", "3. Verifiable rewards: answers, tests and state checks", "4. Rubrics and LLM judges: rewards when there is no single right answer", "4. Rubrics and LLM judges: rewards when there is no single right answer", "5. Learned rewards: reward models, Bradley–Terry and learned verifiers", "6. Making sparse rewards usable: shaping, partial credit and task difficulty", "6. Making sparse rewards usable: shaping, partial credit and task difficulty", "7. Reward hacking: what it looks like and how to classify it", "7. Reward hacking: what it looks like and how to classify it", "7. Reward hacking: what it looks like and how to classify it", "8. Defenses and auditing: keeping the reward honest", "8. Defenses and auditing: keeping the reward honest", "10. Finding reward hacks you didn't anticipate: monitoring trajectories at scale"],
+  noteSections: ["1. What a reward is: a signal, a specification and a proxy", "1. What a reward is: a signal, a specification and a proxy", "2. Where the reward attaches: outcome rewards, process rewards and values", "2. Where the reward attaches: outcome rewards, process rewards and values", "3. Verifiable rewards: answers, tests and state checks", "3. Verifiable rewards: answers, tests and state checks", "4. Rubrics and LLM judges: rewards when there is no single right answer", "4. Rubrics and LLM judges: rewards when there is no single right answer", "5. Learned rewards: reward models, Bradley–Terry and learned verifiers", "5. Learned rewards: reward models, Bradley–Terry and learned verifiers", "6. Making sparse rewards usable: shaping, partial credit and task difficulty", "6. Making sparse rewards usable: shaping, partial credit and task difficulty", "7. Reward hacking: what it looks like and how to classify it", "7. Reward hacking: what it looks like and how to classify it", "7. Reward hacking: what it looks like and how to classify it", "8. Defenses and auditing: keeping the reward honest", "8. Defenses and auditing: keeping the reward honest", "10. Finding reward hacks you didn't anticipate: monitoring trajectories at scale"],
   glossary: {
     'Bradley–Terry': 'P(A preferred over B) = σ(r(A) − r(B)); the standard model for fitting a reward model from pairwise preferences.',
     'False negative': 'A verifier rejecting a valid solution: reward noise and a score ceiling below 100%.',
@@ -26,12 +26,12 @@
   metrics: [['Reward', '✓'], ['Held-out', '◎'], ['Judge agreement', '≈'], ['Hacks', '⚠']],
   learn: [
     ["A reward is a signal, a specification and a proxy", 1],
-    ["Answer matching, tests and state checks", 3],
-    ["Rubrics, LLM judges and evolving rubrics", 5],
-    ["Bradley–Terry reward models and over-optimisation", 7],
-    ["Dead groups, partial credit and safe shaping", 8],
-    ["A taxonomy of reward hacks and Goodhart's variants", 10],
-    ["Layered defenses and how to audit a reward", 13],
+    ["Answer matching, tests and state checks", 4],
+    ["Rubrics, LLM judges and evolving rubrics", 6],
+    ["Bradley–Terry reward models and over-optimisation", 9],
+    ["Dead groups, partial credit and safe shaping", 10],
+    ["A taxonomy of reward hacks and Goodhart's variants", 12],
+    ["Layered defenses and how to audit a reward", 15],
   ],
   // From the note's Practice questions.
   quiz: [
@@ -99,6 +99,12 @@
       key: `Analogy: a grading script that thousands of students attempt millions of times, seeing only their score. Every loophole will be found.`,
     },
     {
+      short: "When", tag: "step", title: "First: scoring the result or scoring the route",
+      flows: [["policy", "verifier", 'hs', "score the end, or each step?", "A check can run once at the end, or after every step."]],
+      text: `<p>There are two moments at which an attempt can be scored.</p><figure class="fig" data-fig="flow" data-d="Outcome;one score at the end: did it work>Process;a score for each step along the way" data-hi="-1"></figure><p>An <b>outcome</b> score is honest and easy to define. It is also sparse: one number for a long attempt says nothing about which step went wrong.</p><p>A <b>process</b> score gives feedback at every step, which is far more to learn from. But something has to produce those step scores, usually another model, and that model can be wrong or be fooled.</p>`,
+      key: `Outcome rewards are trustworthy and thin. Process rewards are rich and rest on a judge you also have to trust.`,
+    },
+    {
       short: 'Attach', tag: 'technique', title: 'Outcome, process, or value?',
       callouts: { verifier: 'rewards 0, 0, 0, 0, 0, 1' },
       flows: [['verifier', 'trainer', 'res', 'one terminal reward', "Sparse outcome rewards create the credit-assignment problem: which of six turns mattered?"]],
@@ -139,6 +145,12 @@
       flows: [['judge', 'rubric', 'hs', 'contrast rollouts → new items', "DR Tulu's generator contrasts the rollouts and writes a positive rubric for a supported new finding and a negative one for an observed error."]],
       text: `<p><b>RLER</b> (DR Tulu, 8B): persistent rubrics written with search before training, plus instance-specific rubrics added to a buffer as the policy discovers things and makes mistakes.</p><p>Why evolve? A fixed rubric can't anticipate what the policy finds, and once the policy learns its checklist it stops discriminating between rollouts.</p>`,
       key: `Rubric-based rewards beat direct Likert judge scores by up to 31% relative on HealthBench (Gunjal et al.).`,
+    },
+    {
+      short: "Learned judges", tag: "step", title: "First: what a reward model is",
+      flows: [["verifier", "trainer", 'hs', "a predicted rating", "When no program can check the work, a model's prediction of human approval stands in."]],
+      text: `<p>Some things cannot be checked by a program. Is this answer helpful? Is this summary clear? For those, the score has to come from a <b>reward model</b>: a model trained to predict the rating a person would give.</p><figure class="fig" data-fig="flow" data-d="People rate some outputs>Train a model to predict their ratings>Use that model to score millions more" data-hi="-1"></figure><p>It scales where people cannot. Its weakness is that it only imitates human judgement on the kind of output it was trained on. Push a system hard to maximise its score and you find outputs it rates highly that no person would.</p>`,
+      key: `A reward model is a learned stand-in for human judgement: cheap, scalable, and wrong in ways that optimisation will find.`,
     },
     {
       short: 'RMs', tag: 'technique', title: 'Learned rewards and over-optimisation',

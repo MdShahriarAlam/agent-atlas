@@ -8,7 +8,7 @@
   minutes: 35,
   summary: 'Generation is cheap; verification is expensive. The verification ladder from human labels to environments, developer tests and simulated users; why the next rung is missing for week-long work; and the two pillars, reliability and trust: continuous evaluation, pass^k, evidence with the output, attention where it matters, and earned autonomy.',
   notePath: 'Lectures/L22 - How to Trust Your AI Agents',
-  noteSections: ["1. The question: what goes between \"review every line\" and \"YOLO\"?", "1. The question: what goes between \"review every line\" and \"YOLO\"?", "2. Part 1: how evaluation shaped the field", "4. WebShop (2022): a realistic environment with an automatic reward", "5. SWE-bench (2023): real tasks checked by developers' tests (Rung 3)", "6. τ-bench (2024): simulated users, final-state checks and pass^k (Rung 4)", "7. The verification ladder, assembled", "8. The current landscape (slide 13)", "9. Time horizons: the next rung is missing (slide 14)", "10. Part 3: the verification problem (slide 15)", "11. Two pillars: reliability and trust (slide 16)", "12. Pillar 1: reliability", "12. Pillar 1: reliability", "13. Pillar 2: trust", "13. Pillar 2: trust", "14. Closing: verification has to keep pace (slide 25)"],
+  noteSections: ["1. The question: what goes between \"review every line\" and \"YOLO\"?", "1. The question: what goes between \"review every line\" and \"YOLO\"?", "2. Part 1: how evaluation shaped the field", "4. WebShop (2022): a realistic environment with an automatic reward", "4. WebShop (2022): a realistic environment with an automatic reward", "5. SWE-bench (2023): real tasks checked by developers' tests (Rung 3)", "6. τ-bench (2024): simulated users, final-state checks and pass^k (Rung 4)", "7. The verification ladder, assembled", "8. The current landscape (slide 13)", "9. Time horizons: the next rung is missing (slide 14)", "10. Part 3: the verification problem (slide 15)", "11. Two pillars: reliability and trust (slide 16)", "11. Two pillars: reliability and trust (slide 16)", "12. Pillar 1: reliability", "12. Pillar 1: reliability", "13. Pillar 2: trust", "13. Pillar 2: trust", "14. Closing: verification has to keep pace (slide 25)"],
   glossary: {
     'Calibrated trust': 'Trust that matches the automation\'s actual capability (Lee and See, 2004); avoids misuse and disuse.',
     'Earned autonomy': 'Per-task-type freedom that grows with track record and shrinks after failures, like driving-automation levels.',
@@ -22,10 +22,10 @@
   learn: [
     ["Generation is cheap; verification is expensive", 1],
     ["Four rungs: labels, environments, tests, simulated users", 2],
-    ["Why the fifth rung is missing", 8],
-    ["Reliability vs trust, and the 2 × 2", 10],
-    ["Continuous evaluation, pass^k and trajectory scoring", 11],
-    ["Evidence, attention and earned autonomy", 13],
+    ["Why the fifth rung is missing", 9],
+    ["Reliability vs trust, and the 2 × 2", 12],
+    ["Continuous evaluation, pass^k and trajectory scoring", 13],
+    ["Evidence, attention and earned autonomy", 15],
   ],
   // From the note's Self-check.
   quiz: [
@@ -103,6 +103,12 @@
       key: `"Human-level" on a saturated benchmark means it can no longer tell models apart, not human-level skill.`,
     },
     {
+      short: "Truth", tag: "step", title: "First: what \"ground truth\" means",
+      flows: [["human", "agent", 'hs', "what is the right answer?", "To judge the agent's work, someone or something has to know what correct looks like."]],
+      text: `<p>To score an answer you need to know what the right answer is. That known-correct answer is called the <b>ground truth</b>.</p><p>Every way of evaluating an AI system comes down to two questions about it.</p><figure class="fig" data-fig="flow" data-d="Who supplies the truth;a person, a program, existing tests>What does it cost;time and money per answer checked" data-hi="-1"></figure><p>When a person supplies it, checking is accurate and slow: you can afford thousands of checks, not millions. When a program can supply it, checking is nearly free and can run all day.</p><p>Each rung of the ladder in this lesson is a different answer to "who supplies the truth?".</p>`,
+      key: `Evaluation is limited by where the correct answers come from and what each one costs.`,
+    },
+    {
       short: 'Rung 2', tag: 'technique', title: 'Environments compute the reward',
       show: ['env'],
       callouts: { env: 'match hidden goal product' },
@@ -158,6 +164,12 @@
       flows: [['agent', 'human', 'res', 'subtle errors, too much output', "A week-long agent buries mistakes in plausible work, and outputs more than anyone can review."]],
       text: `<p>Sketch (not data): human time to <b>generate</b> stays almost flat (just write the request); time to <b>verify</b> starts lower and then crosses it as tasks lengthen.</p><p>This inverts the classic asymmetry that checking is easier than solving. It still holds where crisp checks exist (tests, proof checkers), and fails where they don't.</p>`,
       key: `Two causes: errors are subtle and nuanced, and there's too much output.`,
+    },
+    {
+      short: "Calibration", tag: "step", title: "First: trusting the right amount",
+      flows: [["human", "agent", 'hs', "how much should I rely on this?", "The reviewer has to decide how closely to check, and that depends on the track record."]],
+      text: `<p>There are two ways to get trust wrong.</p><figure class="fig" data-fig="flow" data-d="Trust too much;use it where it fails, and get burned>Trust too little;refuse to use it where it works, and lose the benefit" data-hi="-1"></figure><p>Good trust is <b>calibrated</b>: it matches how reliable the thing actually is, task by task. You trust a calculator completely for arithmetic and not at all for advice.</p><p>For agents that means two separate questions about any task. How <b>reliable</b> is the agent at it? And how easily can I <b>check</b> the result? The four combinations call for four different ways of working.</p>`,
+      key: `The aim is not more trust or less. It is trust that matches the evidence, for each kind of task.`,
     },
     {
       short: 'Pillars', tag: 'technique', title: 'Reliability and trust',

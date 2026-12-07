@@ -8,7 +8,7 @@
   minutes: 40,
   summary: 'The numbers behind human–agent work: from a 50% time horizon to a reliable one, compounding steps, weighted rubrics, correcting a biased judge, when watching an agent pays, approval-gate precision, cost per accepted deliverable, WORKBank zones, user modes, simulator populations, and a promotion rule for earned autonomy.',
   notePath: 'Topics/T15 - Human-Agent Interaction and Agents for Real-World Work',
-  noteSections: ["1. What \"work\" is: tasks, occupations and projects", "1. From a 50% time horizon to a reliable one", "1. From a 50% time horizon to a reliable one", "2. Weighted rubric scores", "3. Correcting a biased judge, and how rankings flip", "4. When does watching the agent pay? Human time under H1 and H3", "5. Approval gates and alert precision", "6. Cost per accepted deliverable", "7. WORKBank zones and research priority", "8. Logging interaction and recognising a user's mode", "9. Training against simulated users", "10. Evolving rubrics from interaction (test-time)", "11. Prediction-powered inference for A/B tests of agent designs (PULSE)", "12. Earned autonomy: a promotion rule with confidence bounds"],
+  noteSections: ["1. What \"work\" is: tasks, occupations and projects", "1. From a 50% time horizon to a reliable one", "1. From a 50% time horizon to a reliable one", "1. From a 50% time horizon to a reliable one", "2. Weighted rubric scores", "3. Correcting a biased judge, and how rankings flip", "3. Correcting a biased judge, and how rankings flip", "4. When does watching the agent pay? Human time under H1 and H3", "5. Approval gates and alert precision", "6. Cost per accepted deliverable", "7. WORKBank zones and research priority", "8. Logging interaction and recognising a user's mode", "9. Training against simulated users", "10. Evolving rubrics from interaction (test-time)", "11. Prediction-powered inference for A/B tests of agent designs (PULSE)", "12. Earned autonomy: a promotion rule with confidence bounds"],
   glossary: {
     'h_q': 'The task length at which success probability is q: h_50 / 2^(logit(q)/β).',
     'H1 / H3': 'Check afterwards (agent alone) vs watch and steer (equal partnership) on the Human Agency Scale.',
@@ -21,13 +21,13 @@
   },
   metrics: [['Reliability', '⟲'], ['Human min', '⏱'], ['Cost', '$'], ['Level', '◔']],
   learn: [
-    ["From a 50% horizon to a reliable one", 1],
-    ["Weighted rubrics and judge correction", 3],
-    ["When watching the agent pays", 5],
-    ["Approval precision and cost per accepted deliverable", 6],
-    ["WORKBank zones and user modes", 8],
-    ["Training against simulator populations", 10],
-    ["A promotion rule for earned autonomy", 13],
+    ["From a 50% horizon to a reliable one", 2],
+    ["Weighted rubrics and judge correction", 4],
+    ["When watching the agent pays", 7],
+    ["Approval precision and cost per accepted deliverable", 8],
+    ["WORKBank zones and user modes", 10],
+    ["Training against simulator populations", 12],
+    ["A promotion rule for earned autonomy", 15],
   ],
   quiz: [
     { q: 'h₅₀ = 240 min, β = 0.6. The 80% horizon h₈₀ ≈ ?',
@@ -86,6 +86,12 @@
       key: `Every decision about delegating to an agent is a small calculation with numbers you can estimate.`,
     },
     {
+      short: "Task length", tag: "step", title: "First: what a time horizon is",
+      flows: [["worker", "agent", 'hs', "how big a job can it take?", "A worker wants to know how large a piece of work can safely be handed over."]],
+      text: `<p>How do you say how capable an agent is, in one number? One answer: by the <b>length of task</b> it can handle.</p><p>Take a set of tasks and measure how long each takes a skilled person. Then see which the agent completes. Short tasks it mostly manages; long ones it mostly does not.</p><figure class="fig" data-fig="line" data-d="chance the agent completes it:95,85,70,50,30,15" data-x="a 15-minute task,a 4-hour task,a 2-day task" data-unit="%" data-max="100"><figcaption>Illustrative shape. Success falls as tasks get longer.</figcaption></figure><p>The <b>50% time horizon</b> is the task length at which the agent succeeds half the time. Half the time is not much use if you need to rely on it, which is where the next step begins.</p>`,
+      key: `A time horizon describes capability as "tasks of about this length". Asking for higher reliability makes that length much shorter.`,
+    },
+    {
       short: 'Horizon', tag: 'technique', title: 'From a 50% horizon to a reliable one',
       callouts: { agent: 'h₅₀ 240 → h₈₀ 48 → h₉₀ 19 min' },
       flows: [['agent', 'worker', 'res', 'success vs task length', "METR models success as logistic in log task length."]],
@@ -110,6 +116,12 @@
       flows: [['agent', 'rubric', 'req', 'deliverable', "Route every verifiable item to code and only semantic items to the judge."]],
       text: `<span class="formula">S(y) = Σ<sub>k</sub> w<sub>k</sub> J<sub>k</sub>(y) / Σ<sub>w<sub>k</sub>&gt;0</sub> w<sub>k</sub></span><p>Audit-sampling example: sample size formula, exact rows, sheet name, criterion coverage (code); clarity of variance explanation (judge); "fabricates rows" −30 (must-not).</p><p>Judge noise ε moves the expected score to f + ε(1 − 2f): towards 0.5, compressing differences.</p>`,
       key: `Every item you can check with code removes judge noise and self-preference from it.`,
+    },
+    {
+      short: "Two errors", tag: "step", title: "First: the two ways a judge can be wrong",
+      flows: [["agent", "worker", 'hs', "did it really succeed?", "Something has to decide whether the agent's output counts as a success."]],
+      text: `<p>When a model, not a program, decides whether an agent succeeded, it can err in two directions.</p><figure class="fig" data-fig="flow" data-d="Passes a failure;a false positive>Fails a success;a false negative" data-hi="-1"></figure><p>Two rates describe it. The <b>true-positive rate</b>: of the runs that really succeeded, what share did it pass? The <b>false-positive rate</b>: of the runs that really failed, what share did it pass anyway?</p><p>These rates are not fixed properties of the judge. They depend on the agent being judged. An agent whose failures <i>look</i> convincing collects more false positives, and its score is flattered.</p>`,
+      key: `A judge's errors depend on what it is judging. Two agents can be ranked in the wrong order purely because one fails more plausibly.`,
     },
     {
       short: 'Judge flip', tag: 'problem', title: 'A biased judge flips the ranking',

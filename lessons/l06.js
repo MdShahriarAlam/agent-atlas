@@ -8,7 +8,7 @@
   minutes: 40,
   summary: 'How coding agents are built and judged: code-model training, execution-based evaluation, the localize–edit–verify loop, edit formats, SWE-bench, synthetic tasks, frontend checks and code world models.',
   notePath: 'Lectures/L06 - Coding Agents',
-  noteSections: ["1. Models that write code", "1. Models that write code", "1. Models that write code", "2. Evaluating generated code", "2. Evaluating generated code", "3. Agentic coding and coding toolsets", "3. Agentic coding and coding toolsets", "3. Agentic coding and coding toolsets", "3. Agentic coding and coding toolsets", "3. Agentic coding and coding toolsets", "4. Evaluating and training coding agents", "4. Evaluating and training coding agents", "4. Evaluating and training coding agents", "5. Frontend and broader software development", "5. Frontend and broader software development", "6. Models that predict code behavior", "7. Conclusion: designing a coding agent"],
+  noteSections: ["1. Models that write code", "1. Models that write code", "1. Models that write code", "2. Evaluating generated code", "2. Evaluating generated code", "2. Evaluating generated code", "2. Evaluating generated code", "3. Agentic coding and coding toolsets", "3. Agentic coding and coding toolsets", "3. Agentic coding and coding toolsets", "3. Agentic coding and coding toolsets", "3. Agentic coding and coding toolsets", "4. Evaluating and training coding agents", "4. Evaluating and training coding agents", "4. Evaluating and training coding agents", "5. Frontend and broader software development", "5. Frontend and broader software development", "6. Models that predict code behavior", "7. Conclusion: designing a coding agent"],
   // from the note's Key terms table
   glossary: {
     'Agentless': 'A fixed, non-agentic repair pipeline (localize → repair → validate) where the workflow, not the LLM, decides the next step.',
@@ -29,13 +29,13 @@
   metrics: [['Resolve rate', '✓'], ['Steps', '↻'], ['Output tokens', '≡'], ['Tests', '⚑']],
   learn: [
     ["How code models are trained, and fill-in-the-middle", 1],
-    ["Why execution beats text similarity, and pass@k", 3],
-    ["RL from test rewards", 4],
-    ["The localize–edit–verify loop vs a fixed workflow", 5],
-    ["Edit formats and navigating a repository", 8],
-    ["SWE-bench grading and synthetic training tasks", 10],
-    ["Frontend checks and the wider lifecycle", 13],
-    ["Code world models: predict or execute?", 15],
+    ["Why execution beats text similarity, and pass@k", 4],
+    ["RL from test rewards", 6],
+    ["The localize–edit–verify loop vs a fixed workflow", 7],
+    ["Edit formats and navigating a repository", 10],
+    ["SWE-bench grading and synthetic training tasks", 12],
+    ["Frontend checks and the wider lifecycle", 15],
+    ["Code world models: predict or execute?", 17],
   ],
   // From the note's Self-check.
   quiz: [
@@ -109,6 +109,12 @@
       key: `Using the suffix during generation beats using it only to rerank. And infilling comes "for free": it doesn't hurt ordinary completion.`,
     },
     {
+      short: "Tests", tag: "step", title: "First: what a unit test is",
+      flows: [["issue", "agent", 'hs', "how will I know it works?", "A bug report says what is wrong. A test is what shows it has been fixed."]],
+      text: `<p>A <b>unit test</b> is a small program that checks another program. It calls a piece of code with a known input and compares the result with the answer that is known to be correct.</p><div class="chat"><div><b>Code</b><span>def add(a, b): return a + b</span></div><div class="hi"><b>Test</b><span>assert add(2, 3) == 5</span></div></div><p>Running the test gives a plain yes or no. No person has to read the code and judge it.</p><p>That is what makes code special among the things agents work on. An essay needs a reader. A program can be <b>run</b>.</p>`,
+      key: `Tests turn "is this code right?" into a question a computer can answer, and everything about how coding agents are scored and trained builds on that.`,
+    },
+    {
       short: 'Execute', tag: 'technique', title: 'Judge code by running it',
       show: ['tests', 'sandbox'],
       callouts: { tests: 'inputs −1, 0, 1 → F, F, T' },
@@ -116,6 +122,12 @@
       metrics: { Tests: '3 per function' },
       text: `<p>Exact match, BLEU, CodeBLEU and CodeBERTScore all measure similarity, not correctness. <code>return not (x &lt;= 0)</code> looks different but is equivalent; <code>return x &gt;= 0</code> looks close but is wrong.</p><span class="formula">pass@k = E[1 − C(n−c, k) / C(n, k)]</span><p>Codex: pass@1 ~0.2, ~0.45 picking one of 100 by log-probability, ~0.8 with an oracle. The reranking-to-oracle gap shows <b>choosing</b> among samples is a large lever.</p><figure class="fig" data-fig="bars" data-d="Best of 100, picked by an oracle:80|One of 100, picked by the model's own confidence:45|One sample:20" data-unit="%" data-hi="0"><figcaption>Codex. The right answer is usually among the samples; choosing it is the hard part.</figcaption></figure>`,
       key: `Execution accepts any correct implementation, but finite tests miss bugs: EvalPlus added tests to HumanEval and many models' scores fell.`,
+    },
+    {
+      short: "Rewards", tag: "step", title: "First: reinforcement learning in one paragraph",
+      flows: [["issue", "agent", 'hs', "attempt, then score", "The agent tries; the tests say how it did."]],
+      text: `<p><b>Reinforcement learning</b> (RL) is training by trial and score. The model attempts a task. The attempt gets a number, the <b>reward</b>. The model is then adjusted so that the choices in high-scoring attempts become more likely.</p><figure class="fig" data-fig="flow" data-d="Attempt the problem>Run the tests>Reward;1 if they pass, 0 if not>Adjust the model toward what passed" data-hi="-1" data-loop="on thousands of problems"></figure><p>For code the reward is easy to get: run the tests. Nobody has to write out a correct solution first, which is what makes RL attractive here. L09 covers it properly.</p>`,
+      key: `RL needs a score, not an answer key. Passing tests provides that score for free.`,
     },
     {
       short: 'RL', tag: 'technique', title: 'RL from test rewards',

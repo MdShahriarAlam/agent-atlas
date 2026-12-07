@@ -8,7 +8,7 @@
   minutes: 35,
   summary: 'From a JSON Schema to a sandboxed result: how tool calls become tokens, why constrained decoding guarantees form but not truth, and how MCP keeps secrets away from the model.',
   notePath: 'Lectures/L02 - Tool Use',
-  noteSections: ["1. The basic idea: what a tool is and why use one", "1. The basic idea: what a tool is and why use one", "4. Mechanics: how tools become tokens and calls become actions", "4. Mechanics: how tools become tokens and calls become actions", "4. Mechanics: how tools become tokens and calls become actions", "5. Constrained decoding: guaranteeing well-formed calls", "5. Constrained decoding: guaranteeing well-formed calls", "5. Constrained decoding: guaranteeing well-formed calls", "3. Programmatic tool calling: code as a meta-tool", "6. REST API calling: from library function to web service", "7. MCP: a standard agent-facing interface", "8. Orchestrating multiple calls", "9. Evaluating tool use", "9. Evaluating tool use", "10. Takeaways: tool use is a layered system"],
+  noteSections: ["1. The basic idea: what a tool is and why use one", "1. The basic idea: what a tool is and why use one", "4. Mechanics: how tools become tokens and calls become actions", "4. Mechanics: how tools become tokens and calls become actions", "4. Mechanics: how tools become tokens and calls become actions", "4. Mechanics: how tools become tokens and calls become actions", "5. Constrained decoding: guaranteeing well-formed calls", "5. Constrained decoding: guaranteeing well-formed calls", "5. Constrained decoding: guaranteeing well-formed calls", "5. Constrained decoding: guaranteeing well-formed calls", "3. Programmatic tool calling: code as a meta-tool", "6. REST API calling: from library function to web service", "7. MCP: a standard agent-facing interface", "8. Orchestrating multiple calls", "9. Evaluating tool use", "9. Evaluating tool use", "10. Takeaways: tool use is a layered system"],
   // from the note's Key terms table
   glossary: {
     'BFCL': 'Berkeley Function Calling Leaderboard: benchmark covering single-turn, multi-turn, agentic and robustness tests of tool calling (now V4).',
@@ -30,13 +30,13 @@
   metrics: [['Tool calls', '⚙'], ['Latency', '◷'], ['Prompt tokens', '≡'], ['Secret exposed?', '◆']],
   learn: [
     ["When a tool call is worth its cost", 1],
-    ["How a schema becomes prompt text, and calls become tokens", 2],
-    ["How a harness parses, dispatches and matches call IDs", 4],
-    ["Constrained decoding: four levels, PDAs and token masks", 6],
-    ["Code as a meta-tool (CodeAct)", 8],
-    ["REST vs MCP, and credential brokering", 10],
-    ["Parallel vs sequential calls", 11],
-    ["Evaluating tool use at every level", 12],
+    ["How a schema becomes prompt text, and calls become tokens", 3],
+    ["How a harness parses, dispatches and matches call IDs", 5],
+    ["Constrained decoding: four levels, PDAs and token masks", 8],
+    ["Code as a meta-tool (CodeAct)", 10],
+    ["REST vs MCP, and credential brokering", 12],
+    ["Parallel vs sequential calls", 13],
+    ["Evaluating tool use at every level", 14],
   ],
   // From the note's Self-check and Practice problems.
   quiz: [
@@ -103,6 +103,12 @@
       deep: `<p>As an expected-value test: call the tool when</p><span class="formula">(p₁ − p₀)·V &gt; C + q·H</span><p>p₀ and p₁ are the chances of a correct answer without and with the tool, V the value of being right, C the cost (latency plus money) and q·H the expected harm. For "what did CMU announce today", p₀ ≈ 0, so almost any cost is worth it. For "refund this order", q·H dominates, which is why such actions need confirmation. Writing "use only for live data" in a description nudges the model's estimate of p₁ − p₀.</p>`,
     },
     {
+      short: "JSON", tag: "step", title: "First: what JSON and a schema are",
+      flows: [["user", "model", 'hs', "a form to fill in", "The model is shown the form. Its job is to write a filled-in copy."]],
+      text: `<p>Two words appear on almost every step from here on.</p><p><b>JSON</b> is a plain-text way to write structured data: names paired with values, inside braces. Programs in every language can read it, which is why tools and models exchange it.</p><div class="chat"><div><b>JSON</b><span>{"city": "Pittsburgh", "units": "C"}</span></div></div><p>A <b>schema</b> is a description of what a piece of JSON is allowed to look like: which names must be present, and what kind of value each one holds. Think of it as the blank form, and the JSON as the form filled in.</p><figure class="fig" data-fig="flow" data-d="Schema;the blank form>JSON;one filled-in form>Check;does it fit the form" data-hi="-1"><figcaption>A tool is described by a schema. A tool call is JSON that must fit it.</figcaption></figure>`,
+      key: `A tool definition is a schema. A tool call is JSON. The harness can check one against the other without understanding what the call means.`,
+    },
+    {
       short: 'Define', tag: 'technique', title: 'A tool is a schema in the prompt',
       show: ['harness'], state: {},
       callouts: { harness: 'get_weather(city: string)' },
@@ -137,6 +143,12 @@
       flows: [['model', 'harness', 'req', '{"city": "Pittsburgh"', "The model forgets the final closing brace."], ['harness', 'model', 'res', 'parse error: retry', "The harness can't parse it. The best it can do is return an error and spend another generation on a retry."]],
       text: `<p>Four levels of constraint can be checked on a call:</p><table><tr><th>Level</th><th>Example check</th></tr><tr><td>Syntax</td><td>valid JSON</td></tr><tr><td>Shape</td><td>expected fields present</td></tr><tr><td>Types</td><td><code>city</code> is a string</td></tr><tr><td>Values</td><td><code>units</code> is "C" or "F"</td></tr></table><p>JSON Schema (Draft 2020-12) expresses all four, including <code>enum</code> and <code>additionalProperties: false</code>.</p>`,
       key: `Constraints ensure form, not truth, permissions, tool choice or task success. A valid call can still name the wrong city or do something nobody authorised.`,
+    },
+    {
+      short: "Choosing", tag: "step", title: "First: how a model picks each token",
+      flows: [["user", "model", 'hs', "one token at a time", "Each token is a separate choice, and each choice can be restricted."]],
+      text: `<p>To follow the next step you need one fact about how a model writes.</p><p>It never writes a whole answer at once. It gives every possible next token a score, turns the scores into probabilities, and picks one. Then it repeats, one token at a time.</p><figure class="fig" data-fig="bars" data-d="{:55|[:20|hello:15|Sure:10" data-unit="%" data-hi="0"><figcaption>Illustrative scores for the first token of a tool call. Only the first one could start valid JSON.</figcaption></figure><p>That one-at-a-time process is a point of control. Before the pick, software can <b>cross out</b> tokens that would break the rules, and the model is left choosing among the rest.</p>`,
+      key: `Because text is produced one token at a time, a harness can forbid illegal tokens at every step. That idea is called constrained decoding.`,
     },
     {
       short: 'Mask', tag: 'technique', title: 'Grammar-constrained decoding',

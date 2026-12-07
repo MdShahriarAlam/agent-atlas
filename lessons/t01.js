@@ -9,7 +9,7 @@
   summary: 'Inside the harness: validation, permissions, quadratic context cost, caching and compaction, parallel calls, compounding errors and stopping rules, with real numbers.',
   notePath: 'Topics/T01 - The Agent Loop and Harness Design',
   // note heading for each step, in step order (opens the in-site reader at that section)
-  noteSections: ["5. The harness: anatomy and responsibilities", "5. The harness: anatomy and responsibilities", "M1. Event-sourced state, replay and resumable pauses", "5. The harness: anatomy and responsibilities", "The permission function", "Cost of a trajectory: why input is quadratic", "Cost of a trajectory: why input is quadratic", "Cost of a trajectory: why input is quadratic", "Latency: serial versus parallel tool calls", "Reliability: compounding and recovery", "6. Stopping and error recovery", "6. Stopping and error recovery", "7. Minimal agents and interface design", "14. Moving control flow from the model into code", "Builder's checklist"],
+  noteSections: ["5. The harness: anatomy and responsibilities", "5. The harness: anatomy and responsibilities", "M1. Event-sourced state, replay and resumable pauses", "5. The harness: anatomy and responsibilities", "The permission function", "Cost of a trajectory: why input is quadratic", "Cost of a trajectory: why input is quadratic", "Cost of a trajectory: why input is quadratic", "Cost of a trajectory: why input is quadratic", "Latency: serial versus parallel tool calls", "Reliability: compounding and recovery", "Reliability: compounding and recovery", "6. Stopping and error recovery", "6. Stopping and error recovery", "7. Minimal agents and interface design", "14. Moving control flow from the model into code", "Builder's checklist"],
   // from the note's Glossary table
   glossary: {
     'Agent–computer interface': 'The set of commands and feedback formats an agent uses to operate a computer, designed for LMs as users (SWE-agent).',
@@ -38,11 +38,11 @@
     ["Event log vs model view", 2],
     ["Validation levels and constrained decoding", 3],
     ["Writing a permission policy", 4],
-    ["Why input cost grows quadratically, and two fixes", 5],
-    ["Serial vs parallel tool latency", 8],
-    ["Compounding errors and recovery", 9],
-    ["Stopping conditions and stuck detection", 11],
-    ["Interface design, and workflows vs agent loops", 12],
+    ["Why input cost grows quadratically, and two fixes", 6],
+    ["Serial vs parallel tool latency", 9],
+    ["Compounding errors and recovery", 11],
+    ["Stopping conditions and stuck detection", 13],
+    ["Interface design, and workflows vs agent loops", 14],
   ],
   // From the note's Practice questions.
   quiz: [
@@ -135,6 +135,12 @@
       deep: `<p>L13 adds that safety limits must sit <em>outside</em> the agent's control: sandbox boundaries, scoped or brokered credentials, confirmation steps, and pre-execution monitors that finish their check before the call runs. The model's good intentions are not a permission system.</p>`,
     },
     {
+      short: "Tokens", tag: "step", title: "First: what a token is, and why they are counted",
+      flows: [["user", "model", 'hs', "text, cut into tokens", "Whatever is sent to the model is first cut into tokens. The count decides what fits and what it costs."]],
+      text: `<p>Models do not read letters or words. They read <b>tokens</b>: pieces of text that are usually a short word or part of a longer one. As a rough guide, 100 tokens is about 75 English words.</p><figure class="fig" data-fig="bars" data-d="A short question:15|This paragraph:70|One page of text:500|A medium-sized code file:4000" data-unit="" data-hi="-1"><figcaption>Rough sizes, in tokens.</figcaption></figure><p>Tokens matter for two reasons. A model can only take in a limited number at once, called its <b>context window</b>. And you pay per token: both for what the model reads and, at a higher price, for what it writes.</p>`,
+      key: `Tokens are the unit of both capacity and cost. Every number in the next steps is a count of tokens.`,
+    },
+    {
       short: 'Growth', tag: 'problem', title: 'Input grows quadratically',
       state: { model: 'hot', log: 'warn' },
       callouts: { log: '40 steps × 5K tokens' },
@@ -171,6 +177,12 @@
       metrics: { Latency: '2.8 s (serial: 6.4 s)' },
       text: `<span class="formula">L_serial = (k+1)·g + Σ τᵢ &nbsp;&nbsp; L_parallel = 2g + max τᵢ</span><p>L2's example: g = 0.8 s per generation, tools take 1.2, 0.9 and 1.1 s. Serially that's 4 × 0.8 + 3.2 = <b>6.4 s</b>. If the model emits all three calls at once, it's 1.6 + 1.2 = <b>2.8 s</b>.</p><p>The harness runs them concurrently (<code>asyncio.gather(*calls, return_exceptions=True)</code>) and keeps each <code>tool_call_id</code>, because results can finish out of order.</p><figure class="fig" data-fig="bars" data-d="One call after another:6.4|All three at once:2.8" data-unit=" s" data-hi="1"><figcaption>Seconds for the same three tool calls.</figcaption></figure>`,
       key: `Parallelise only independent, safely concurrent calls. "Find customer → fetch orders → refund" is a chain: d dependent steps need at least d + 1 generations.`,
+    },
+    {
+      short: "Chances", tag: "step", title: "First: why chances multiply",
+      flows: [["user", "model", 'hs', "many steps in a row", "One task is a long chain of model decisions. Each is a chance to go wrong."]],
+      text: `<p>The next step rests on one piece of arithmetic.</p><p>If two things each have to go right, and they do not affect each other, the chance that <b>both</b> go right is the two chances multiplied. Two coin flips both landing heads: one half times one half, a quarter.</p><figure class="fig" data-fig="line" data-d="all steps so far went right:90,81,72.9,65.6,59,53.1,47.8,43" data-x="1 step,4 steps,8 steps" data-unit="%" data-max="100"><figcaption>A task where each step succeeds 90% of the time. Every extra step multiplies in another 0.9.</figcaption></figure><p>An agent task is a chain of steps that all have to go right. So its success rate is the per-step rate multiplied by itself once for every step.</p>`,
+      key: `A long chain is only as reliable as all of its links multiplied together, which is always less than any single link.`,
     },
     {
       short: 'Compound', tag: 'problem', title: 'Small errors compound',

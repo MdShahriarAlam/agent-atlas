@@ -8,7 +8,7 @@
   minutes: 40,
   summary: 'The long-context stack from the bottom up: why agent context explodes, prefill vs decode, KV-cache size, hybrid attention, training for length, prefix caching and compaction.',
   notePath: 'Lectures/L03 - Long-Context Agents',
-  noteSections: ["1. Agent context growth", "1. Agent context growth", "1. Agent context growth", "2. LLM inference: where the cost comes from", "2. LLM inference: where the cost comes from", "2. LLM inference: where the cost comes from", "3. Architectures for long context", "3b. From softmax to linear attention and the delta rule", "3c. Sparse attention", "4a. Position encodings", "5. Prompt and KV caching", "5. Prompt and KV caching", "5. Prompt and KV caching", "6. Context compaction", "6. Context compaction", "6. Context compaction"],
+  noteSections: ["1. Agent context growth", "1. Agent context growth", "1. Agent context growth", "2. LLM inference: where the cost comes from", "2. LLM inference: where the cost comes from", "2. LLM inference: where the cost comes from", "2. LLM inference: where the cost comes from", "2. LLM inference: where the cost comes from", "3. Architectures for long context", "3b. From softmax to linear attention and the delta rule", "3c. Sparse attention", "4a. Position encodings", "5. Prompt and KV caching", "5. Prompt and KV caching", "5. Prompt and KV caching", "6. Context compaction", "6. Context compaction", "6. Context compaction"],
   // from the note's Key terms table
   glossary: {
     'Compaction': 'Replacing older agent history with a shorter working state (summary, checkpoint, pointers) to stay within a token budget.',
@@ -34,13 +34,13 @@
   metrics: [['Context', '≡'], ['Cumulative input', 'Σ'], ['KV memory', '▦'], ['Input cost', '$']],
   learn: [
     ["Why cumulative input is quadratic, and what fills it", 1],
-    ["Prefill vs decode, TTFT vs TPOT", 3],
-    ["Sizing the KV cache", 4],
-    ["Advertised vs effective context", 5],
-    ["Hybrid, linear, sparse and compressed attention", 6],
-    ["Training for length: RoPE, PI and YaRN", 9],
-    ["Prefix caching, paging, radix trees and routing", 10],
-    ["Compaction as state estimation, and drift", 13],
+    ["Prefill vs decode, TTFT vs TPOT", 4],
+    ["Sizing the KV cache", 6],
+    ["Advertised vs effective context", 7],
+    ["Hybrid, linear, sparse and compressed attention", 8],
+    ["Training for length: RoPE, PI and YaRN", 11],
+    ["Prefix caching, paging, radix trees and routing", 12],
+    ["Compaction as state estimation, and drift", 15],
   ],
   // From the note's Self-check and Practice problems.
   quiz: [
@@ -115,6 +115,12 @@
       key: `The best place to save tokens is usually what the environment returns (long logs, file dumps, pages), not the system prompt.`,
     },
     {
+      short: "Inside", tag: "step", title: "First: what happens inside one model call",
+      flows: [["agent", "router", 'hs', "one call", "Each step of the agent is one call like this: a long read, then a short write."]],
+      text: `<p>The next few steps look inside the model, so here is the minimum picture.</p><p>A call has two phases. First the model <b>reads</b> the whole prompt. Then it <b>writes</b> its reply one token at a time.</p><figure class="fig" data-fig="flow" data-d="Read the prompt;all tokens, in one pass>Write token 1>Write token 2>and so on" data-hi="-1"><figcaption>The reading phase is called prefill. The writing phase is called decode.</figcaption></figure><p>While writing, each new token is chosen by looking back at <b>every</b> token before it. That looking-back is called <b>attention</b>. It is what lets a model use a fact from page one when writing page fifty, and it is also why long inputs are expensive.</p>`,
+      key: `Reading is done once and in bulk. Writing is done one token at a time, and each token looks back over everything.`,
+    },
+    {
       short: 'Prefill', tag: 'step', title: 'Prefill writes, decode reads',
       show: ['kv'],
       callouts: { w1: 'TTFT ← prefill · TPOT ← decode' },
@@ -122,6 +128,12 @@
       text: `<table><tr><th>Phase</th><th>Work</th><th>Bottleneck</th><th>Drives</th></tr><tr><td>Prefill</td><td>all n tokens in parallel</td><td>compute</td><td>TTFT</td></tr><tr><td>Decode</td><td>one token per step</td><td>memory bandwidth</td><td>TPOT</td></tr></table><p>DistServe (OSDI 2024) runs the two phases on separate GPUs, because batching them together makes each miss the other's latency target.</p><figure class="fig" data-fig="flow" data-d="Prefill;read the whole prompt at once>Decode;write one token at a time" data-hi="-1"><figcaption>Two phases with different bottlenecks. Prefill sets how long you wait for the first word; decode sets how fast the rest arrives.</figcaption></figure>`,
       key: `The KV cache exists because, under causal masking, past keys and values never change. Compute them once and keep them.`,
       deep: `<p><b>Why decode is memory-bound.</b> A 70B model in 16-bit is ~140 GB. At 3.35 TB/s (one H100), one full weight read takes ~42 ms, so a single user gets at most ~24 tokens/s. Batching 32 users shares the weight read, but each user's KV is private: at 320 KB/token, a 32K context is ~10.5 GB per user, so 32 users read ~336 GB of KV per step, more than twice the weights.</p>`,
+    },
+    {
+      short: "Notes", tag: "step", title: "First: what the KV cache is",
+      flows: [["agent", "router", 'hs', "keep the work", "What the model worked out while reading is kept, so it is not redone for each new token."]],
+      text: `<p>When the model reads a token, it works out some numbers about it that later tokens will want to look at. Working them out again for every new token would be wasteful, because they never change.</p><p>So the model keeps them. That store is the <b>KV cache</b> (the K and V stand for key and value, the two kinds of number kept).</p><figure class="fig" data-fig="flow" data-d="Read a token>Work out its numbers once>Keep them in memory>Every later token reuses them" data-hi="2"><figcaption>A trade of memory for speed.</figcaption></figure><p>The catch is in the name: it is a cache, and caches take memory. Every token in the context has an entry, for every layer of the model.</p>`,
+      key: `The KV cache makes writing fast by remembering work already done. Its cost is memory that grows with every token in the context.`,
     },
     {
       short: 'KV size', tag: 'step', title: 'The KV cache is the real limit',

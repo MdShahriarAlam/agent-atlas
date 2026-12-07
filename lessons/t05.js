@@ -8,7 +8,7 @@
   minutes: 45,
   summary: 'Five planning styles, what coordination really costs, when several agents beat one (and when they lose to pass@k), shared logs, and search over trajectories from tournament voting to MCTS.',
   notePath: 'Topics/T05 - Planning, Task Decomposition and Multi-Agent Systems',
-  noteSections: ["3. How LLM agents plan: five styles", "3. How LLM agents plan: five styles", "M6. What communication costs", "3. How LLM agents plan: five styles", "8. Multi-agent systems: when several agents beat one", "8. Multi-agent systems: when several agents beat one", "M6. What communication costs", "13. Why use several agents: test-time compute, other entities, training (L18)", "14. Delegation and coordination: roles, subagents, async teams, blackboards and swarms (L18)", "14. Delegation and coordination: roles, subagents, async teams, blackboards and swarms (L18)", "15. When communication helps: team@k versus pass@k and verified progress sharing (L18)", "15. When communication helps: team@k versus pass@k and verified progress sharing (L18)", "16. Search over whole trajectories: breadth, depth, sharing and selection (L20)", "16. Search over whole trajectories: breadth, depth, sharing and selection (L20)", "17. Structured search over partial solutions: frontiers, MCTS and learned search (L21)", "M8. Fair baselines and incentives: pass@k, cost per success and the hedging game (L18)"],
+  noteSections: ["3. How LLM agents plan: five styles", "3. How LLM agents plan: five styles", "M6. What communication costs", "M6. What communication costs", "3. How LLM agents plan: five styles", "8. Multi-agent systems: when several agents beat one", "8. Multi-agent systems: when several agents beat one", "M6. What communication costs", "13. Why use several agents: test-time compute, other entities, training (L18)", "14. Delegation and coordination: roles, subagents, async teams, blackboards and swarms (L18)", "14. Delegation and coordination: roles, subagents, async teams, blackboards and swarms (L18)", "15. When communication helps: team@k versus pass@k and verified progress sharing (L18)", "15. When communication helps: team@k versus pass@k and verified progress sharing (L18)", "16. Search over whole trajectories: breadth, depth, sharing and selection (L20)", "16. Search over whole trajectories: breadth, depth, sharing and selection (L20)", "16. Search over whole trajectories: breadth, depth, sharing and selection (L20)", "17. Structured search over partial solutions: frontiers, MCTS and learned search (L21)", "M8. Fair baselines and incentives: pass@k, cost per success and the hedging game (L18)"],
   glossary: {
     'Multi-agent system': 'Two or more LLM-driven agents, each with its own context and often its own instructions, tools or model, cooperating by exchanging messages or artifacts.',
     'Orchestrator-worker': 'A lead agent decomposes the task, dispatches subtasks to workers and integrates results; workers don\'t talk to each other.',
@@ -25,12 +25,12 @@
   metrics: [['Agents', '⚙'], ['Tokens', '≡'], ['Wall clock', '◷'], ['Success', '✓']],
   learn: [
     ["Five planning styles and their token costs", 1],
-    ["Multi-agent patterns, and when they help or hurt", 4],
-    ["What communication costs", 6],
-    ["Delegation, async teams and shared logs", 8],
-    ["team@k vs pass@k: fair baselines", 10],
-    ["Search over whole trajectories", 12],
-    ["MCTS and why games transfer poorly", 14],
+    ["Multi-agent patterns, and when they help or hurt", 5],
+    ["What communication costs", 7],
+    ["Delegation, async teams and shared logs", 9],
+    ["team@k vs pass@k: fair baselines", 11],
+    ["Search over whole trajectories", 14],
+    ["MCTS and why games transfer poorly", 16],
   ],
   quiz: [
     { q: 'P = 2,000, a + o = 800 per step, o = 600, n = 20 steps. About how many input tokens does ReAct read, versus plan-then-execute?',
@@ -89,6 +89,12 @@
       metrics: { Agents: '1', Tokens: '—', 'Wall clock': '—', Success: '—' },
       text: `<table><tr><th>Style</th><th>Plan made</th><th>Strength</th><th>Weakness</th></tr><tr><td>A. CoT</td><td>inside one call</td><td>cheap, trainable</td><td>not inspectable</td></tr><tr><td>B. Decompose-then-solve</td><td>up front, text</td><td>short contexts, modular</td><td>fixed decomposition</td></tr><tr><td>C. Interleaved (ReAct)</td><td>one step at a time</td><td>adapts</td><td>myopic, costly, injectable</td></tr><tr><td>D. Plan-then-execute</td><td>up front, then run</td><td>fast, parallel, auditable</td><td>brittle to surprises</td></tr><tr><td>E. Search</td><td>many, scored</td><td>finds better plans</td><td>needs a simulator or reversible actions</td></tr></table><p>Zero-shot CoT took text-davinci-002 from 17.7% to 78.7% on MultiArith; Least-to-Most hit 99.7% on SCAN where CoT scored ~16%.</p><figure class="fig" data-fig="bars" data-d="Asked to think step by step:78.7|Asked directly:17.7" data-unit="%" data-hi="0"><figcaption>text-davinci-002 on MultiArith. The cheapest planning style is asking the model to write its steps.</figcaption></figure>`,
       key: `Most production agents are hybrids, like Plan Mode: investigate, plan, get approval, then execute reactively.`,
+    },
+    {
+      short: "Re-reading", tag: "step", title: "First: why every step costs more than the last",
+      flows: [["orch", "w2", 'hs', "the whole history, again", "Every call carries everything that came before it."]],
+      text: `<p>A model keeps nothing between calls. So each time an agent takes a step, it is sent the <b>entire history</b> again: the task, every action so far and every result.</p><figure class="fig" data-fig="line" data-d="tokens read on this step:2,2.8,3.6,4.4,5.2,6,6.8,7.6,8.4,9.2" data-x="step 1,step 5,step 10" data-unit="K"><figcaption>A 2,000-token start with 800 new tokens per step.</figcaption></figure><p>Step ten reads far more than step one, because it carries nine steps of history. Add all the steps up and the total grows with the <b>square</b> of the number of steps.</p>`,
+      key: `An approach that plans once and then executes avoids most of this re-reading, which is where its savings in the next step come from.`,
     },
     {
       short: 'Tokens', tag: 'technique', title: 'The token cost of a planning style',
@@ -173,6 +179,12 @@
       flows: [['w2', 'board', 'hs', 'level 3 reached (checked)', "Agents work in short segments. At sync points they share only verified progress: a level reached, a test passed, a proved lemma."], ['board', 'w1', 'res', 'continue from the best state', "Everyone continues from the best checked state, so progress compounds."], ['board', 'w3', 'res', 'continue from the best state', "Sharing an unchecked claim would spread errors instead, which is how debate converges on a confident wrong answer."]],
       text: `<table><tr><th>Task property</th><th>Prefer</th></tr><tr><td>Progress is incremental and checkable</td><td>a team with verified sharing</td></tr><tr><td>All-or-nothing, attempts are cheap</td><td>independent attempts + a selector</td></tr><tr><td>Separable threads</td><td>delegation with fresh contexts</td></tr><tr><td>Tightly coupled steps</td><td>one agent</td></tr></table>`,
       key: `The word "verified" carries the idea. Checked partial results compound; unchecked claims correlate and mislead.`,
+    },
+    {
+      short: "Tries", tag: "step", title: "First: what pass@k means",
+      flows: [["orch", "w2", 'hs', "try again", "Each extra attempt is another chance for one of them to be right."]],
+      text: `<p>Agents are not consistent. The same agent on the same task can succeed on one run and fail on the next. That suggests a simple trick: run it several times.</p><p><b>pass@k</b> is the chance that <b>at least one</b> of k runs succeeds.</p><figure class="fig" data-fig="bars" data-d="1 run:25|2 runs:44|5 runs:76|10 runs:94" data-unit="%" data-hi="-1"><figcaption>For an agent that succeeds on a quarter of its runs.</figcaption></figure><p>It climbs quickly. But it only describes what is <i>possible</i>. To benefit, something still has to pick the successful run out of the ten.</p>`,
+      key: `pass@k measures whether a right answer was produced at all. Returning that answer needs a selector, and the selector is usually the weak link.`,
     },
     {
       short: 'Breadth', tag: 'technique', title: 'Search over whole trajectories',

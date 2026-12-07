@@ -17,6 +17,9 @@ const load = id => loading[id] ||= new Promise((ok, fail) => {
   document.head.append(s);
 });
 const loadAll = () => Promise.all(L.map(l => load(l.id)));
+// other generated data (notes search index, reading list) is fetched the same way, once
+const scripts = {};
+const loadScript = src => scripts[src] ||= new Promise((ok, fail) => document.head.append(Object.assign(document.createElement('script'), { src, onload: ok, onerror: () => { delete scripts[src]; fail(new Error(src)); } })));
 window.LESSONS = { push(full) { const slot = L.find(l => l.id === full.id); if (slot) { prep(full); Object.assign(slot, full); } } };
 
 function prep(l) {
@@ -262,7 +265,7 @@ function drawDiagram(lesson, i) {
   // extra room at the bottom for the message caption that overlays the stage
   let x0 = Math.min(...xs) - 24, x1 = Math.max(...xs) + 24, y0 = Math.min(...ys) - 18, y1 = Math.max(...ys) + 56;
   // never draw larger than life: a small scene sits at natural size in the stage, a big one shrinks to fit
-  const MINW = Math.max(svg.clientWidth, 520), MINH = Math.max(svg.clientHeight, 300);
+  const MINW = Math.max(svg.clientWidth, 320), MINH = Math.max(svg.clientHeight, 220);
   if (x1 - x0 < MINW) { const c = (x0 + x1) / 2; x0 = c - MINW / 2; x1 = c + MINW / 2; }
   if (y1 - y0 < MINH) { const c = (y0 + y1) / 2; y0 = c - MINH / 2; y1 = c + MINH / 2; }
 
@@ -353,6 +356,18 @@ function moveCamera(to) {
   camAnim = requestAnimationFrame(tick);
 }
 
+// A small unlabelled picture of a lesson's scene, for cards. `scene` is the [x, y, kind, color] list kept in lessons/index.js.
+function thumb(scene) {
+  const pts = []; let out = '';
+  for (const [x0, y0, kind, color] of [...scene].sort((a, b) => (a[0] + a[1]) - (b[0] + b[1]))) {
+    const x = x0 * 1.4, y = y0 * 1.4, k = KINDS[kind];
+    out += `<g class="node" style="--c:${color || 'var(--n-default)'}">${box(x, y, 0, 2.2, 2.2, PAD_H, 'pad')}${k.draw(x, y, PAD_H)}</g>`;
+    pts.push(P(x - 1.1, y + 1.1), P(x + 1.1, y - 1.1), P(x - 1.1, y - 1.1), P(x + 1.1, y + 1.1), P(x, y, PAD_H + k.h + 0.5));
+  }
+  const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]), x = Math.min(...xs) - 8, y = Math.min(...ys) - 8;
+  return `<svg class="thumb" viewBox="${f(x)} ${f(y)} ${f(Math.max(...xs) + 8 - x)} ${f(Math.max(...ys) + 8 - y)}" aria-hidden="true">${out}</svg>`;
+}
+
 /* ---------- Stage interaction: zoom, pan, trace ---------- */
 const setView = v => { cancelAnimationFrame(camAnim); camera = v; svg.setAttribute('viewBox', v.map(f).join(' ')); };
 const svgPoint = (cx, cy) => new DOMPoint(cx, cy).matrixTransform(svg.getScreenCTM().inverse());
@@ -391,7 +406,7 @@ svg.addEventListener('mouseout', e => { if (!e.relatedTarget || !svg.contains(e.
 async function route() {
   // Study pages (home, review, exam, paths, map, …) replace the lesson layout; features.js draws them.
   const hash = location.hash.replace(/^#?\/?$/, '#/home');
-  const pm = hash.match(/^#\/(home|review|exam|flash|paths|map|text|notes|progress|result|practice)(?:\/(.*))?$/);
+  const pm = hash.match(/^#\/(home|review|exam|flash|paths|map|text|notes|progress|result|practice|labs|lab|glossary|formulas|reading)(?:\/(.*))?$/);
   document.body.classList.toggle('page-mode', !!pm);
   if (pm) { setAutoplay(false); togglePause(true); window.showPage(pm[1], pm[2]); renderDrawer(cur?.lesson); openDrawer(false); scrollTo(0, 0); return; }
   const m = hash.match(/^#\/([\w-]+)(?:\/(\d+|quiz))?/);
@@ -584,14 +599,26 @@ function togglePause(p = !paused) {
 const q = $('q'), results = $('results');
 q.oninput = () => {
   const t = q.value.trim().toLowerCase();
+  // the first search pulls in everything it searches over (lessons, notes index), then runs again
+  if (t && (!window.NOTE_INDEX || L.some(l => !l.steps))) Promise.all([loadAll(), loadScript('notes/search.js')]).then(() => { if (q.value) q.oninput(); }, () => {});
   // lessons first, then individual steps (title, text, key idea), then glossary terms
   const hits = [], plain = h => String(h || '').replace(/<[^>]+>/g, ' ').toLowerCase();
   if (t) {
     for (const l of L) if ((l.code + ' ' + l.title + ' ' + l.summary).toLowerCase().includes(t)) hits.push(`<a href="#/${l.id}/1"><b>${l.code}</b> ${esc(l.title)}</a>`);
-    for (const l of L) (l.steps || []).forEach((s, k) => { if (hits.length < 16 && plain(s.title + ' ' + s.text + ' ' + s.key).includes(t)) hits.push(`<a href="#/${l.id}/${k + 1}"><b>${l.code}·${k + 1}</b> ${esc(s.title)}</a>`); });
-    for (const l of L) for (const [term, def] of Object.entries(l.glossary || {})) if (hits.length < 20 && term.toLowerCase().includes(t)) hits.push(`<a href="#/${l.id}/1"><b>${l.code}</b> <i>${esc(term)}</i>: ${esc(def.length > 70 ? def.slice(0, 70) + '…' : def)}</a>`);
+    for (const l of L) (l.steps || []).forEach((s, k) => { if (hits.length < 12 && plain(s.title + ' ' + s.text + ' ' + s.key).includes(t)) hits.push(`<a href="#/${l.id}/${k + 1}"><b>${l.code}·${k + 1}</b> ${esc(s.title)}</a>`); });
+    for (const l of L) for (const [term, def] of Object.entries(l.glossary || {})) if (hits.length < 16 && term.toLowerCase().includes(t)) hits.push(`<a href="#/${l.id}/1"><b>${l.code}</b> <i>${esc(term)}</i>: ${esc(def.length > 70 ? def.slice(0, 70) + '…' : def)}</a>`);
   }
-  results.innerHTML = hits.slice(0, 20).map(h => `<li>${h}</li>`).join('') || (t ? '<li class="none">No matches</li>' : '');
+  // sections of the course notes: every word of the query must appear in the heading or the section's opening lines
+  if (t && window.NOTE_INDEX) {
+    const ws = t.split(/\s+/), found = [];
+    for (const s of window.NOTE_INDEX) {
+      const hay = s[3] ||= (s[1] + ' ' + s[2]).toLowerCase();
+      if (ws.every(w => hay.includes(w))) { found.push([s[1].toLowerCase().includes(ws[0]) ? 0 : 1, s]); if (found.length > 60) break; }
+    }
+    for (const [, s] of found.sort((a, b) => a[0] - b[0]).slice(0, 8)) { const note = window.NOTES[s[0]], code = (note.match(/\b([LT]\d+) -/) || [, 'Index'])[1];
+      hits.push(`<a href="#" data-note="${esc(note)}" data-h="${esc(s[1])}"><b>${code} notes</b> ${esc(s[1])}</a>`); }
+  }
+  results.innerHTML = hits.slice(0, 28).map(h => `<li>${h}</li>`).join('') || (t ? '<li class="none">No matches</li>' : '');
   results.hidden = !t;
 };
 q.onkeydown = e => {
@@ -599,7 +626,7 @@ q.onkeydown = e => {
   if (e.key === 'Escape') { q.value = ''; q.oninput(); q.blur(); }
 };
 // step and glossary search needs every lesson: fetch them the first time the box is used
-q.onfocus = () => loadAll().then(() => { if (q.value) q.oninput(); }, () => {});
+q.onfocus = () => Promise.allSettled([loadAll(), loadScript('notes/search.js')]).then(() => { if (q.value) q.oninput(); });
 q.onblur = () => setTimeout(() => { results.hidden = true; }, 150);
 
 /* ---------- Events ---------- */

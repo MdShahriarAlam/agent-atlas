@@ -8,7 +8,7 @@
   minutes: 45,
   summary: 'The machinery behind agentic RL: separate inference and training engines, KV and prefix caching, checkpointing and prefix sharing, weight sync and routing replay, sequence extension and token-in-token-out, async rollouts, harness-agnostic proxies, services and the metrics to watch.',
   notePath: 'Lectures/L12 - RL Systems',
-  noteSections: ["1. What an LLM RL framework must support", "1. What an LLM RL framework must support", "1. What an LLM RL framework must support", "1. What an LLM RL framework must support", "2. Inference-side optimizations", "2. Inference-side optimizations", "2. Inference-side optimizations", "3. Trainer-side optimizations and parallelism", "3. Trainer-side optimizations and parallelism", "4. Train–inference interactions", "4. Train–inference interactions", "5. Agentic RL: the sharp bits", "5. Agentic RL: the sharp bits", "5. Agentic RL: the sharp bits", "6. System design choices", "6. System design choices", "6. System design choices", "7. Metrics to track and debug"],
+  noteSections: ["1. What an LLM RL framework must support", "1. What an LLM RL framework must support", "1. What an LLM RL framework must support", "1. What an LLM RL framework must support", "2. Inference-side optimizations", "2. Inference-side optimizations", "2. Inference-side optimizations", "2. Inference-side optimizations", "3. Trainer-side optimizations and parallelism", "3. Trainer-side optimizations and parallelism", "3. Trainer-side optimizations and parallelism", "4. Train–inference interactions", "4. Train–inference interactions", "5. Agentic RL: the sharp bits", "5. Agentic RL: the sharp bits", "5. Agentic RL: the sharp bits", "6. System design choices", "6. System design choices", "6. System design choices", "7. Metrics to track and debug"],
   glossary: {
     'Activation checkpointing': 'Keep only each layer\'s input during forward and recompute internals during backward; ≈ +33% compute for much less memory.',
     'Continuous batching': 'Scheduling at the granularity of one decode step, so finished sequences leave and new ones join immediately.',
@@ -28,12 +28,12 @@
   learn: [
     ["From the policy-gradient formula to system operations", 1],
     ["Why inference and training are separate engines", 2],
-    ["KV caches, prefix caching, batching and speculation", 4],
-    ["Checkpointing, prefix sharing and parallelism", 7],
-    ["Delta weight sync and routing replay", 9],
-    ["Sequence extension and token-in-token-out", 11],
-    ["Async RL, proxies and service architectures", 13],
-    ["The metrics that reveal trouble", 17],
+    ["KV caches, prefix caching, batching and speculation", 5],
+    ["Checkpointing, prefix sharing and parallelism", 8],
+    ["Delta weight sync and routing replay", 11],
+    ["Sequence extension and token-in-token-out", 13],
+    ["Async RL, proxies and service architectures", 15],
+    ["The metrics that reveal trouble", 19],
   ],
   // From the note's Self-check.
   quiz: [
@@ -116,6 +116,12 @@
       key: `Pitfall: treating the inference engine as a black box that returns text. In RL it must also return token IDs, log-probs and sometimes routing decisions, and accept new weights mid-run.`,
     },
     {
+      short: "Remembering", tag: "step", title: "First: what the KV cache is",
+      flows: [["infer", "harness", 'hs', "do not redo the work", "What was computed for earlier tokens is kept and reused."]],
+      text: `<p>A model writes one token at a time, and each new token is chosen by looking back at every earlier one. Done naively, token 1,000 would mean re-processing the 999 before it, and token 1,001 would mean doing it all again.</p><p>The <b>KV cache</b> avoids that. As each token is processed, the numbers later tokens will need from it are kept in memory.</p><figure class="fig" data-fig="bars" data-d="Without the cache, work to write token 1,000:1000|With the cache:1" data-unit="×" data-hi="1"><figcaption>Relative work. The cache turns re-reading into a lookup.</figcaption></figure><p>The price is memory: an entry for every token, in every layer, for every attempt running at once.</p>`,
+      key: `The KV cache makes generation fast by spending memory. With long agent runs in parallel, that memory is what runs out first.`,
+    },
+    {
       short: 'KV cache', tag: 'technique', title: 'KV caching trades compute for memory',
       state: { infer: 'hot' },
       callouts: { infer: '128 KB / token' },
@@ -146,6 +152,12 @@
       metrics: { Speedup: 'ZoRRo up to 6× · DTA up to 8.31×', Memory: 'one input per layer' },
       text: `<figure class="fig" data-fig="stack" data-d="Duplicate prompt tokens, up to:95|Unique tokens, as little as:5" data-unit="%" data-hi="0"><figcaption>A long-prompt GRPO batch. Sharing the duplicated prefix makes updates up to 6 times faster.</figcaption></figure><p><b>Activation checkpointing</b> keeps each layer's input and recomputes internals during backward: ≈ +33% compute (3 → 4 units). Selective recompute of attention costs far less.</p><p><b>Snowflake ZoRRo</b>: 80–95% of tokens in long-prompt GRPO batches are duplicate prompt tokens; deduplicating gives up to 6× faster actor updates. <b>AReaL-DTA</b>: τ²-bench rollouts compress 9.43× as a prefix tree, up to 8.31× throughput.</p>`,
       key: `Batch sample packing is the simpler cousin: concatenate short sequences with a mask that blocks cross-attention.`,
+    },
+    {
+      short: "Splitting", tag: "step", title: "First: why one model runs on many GPUs",
+      flows: [["trainer", "infer", 'hs', "too big for one chip", "Both training and inference have to spread the model over several GPUs."]],
+      text: `<p>A <b>GPU</b> is the kind of chip models run on. Each has a fixed amount of memory. A large model, plus the working memory needed to train it on long sequences, does not fit on one.</p><p>So the work is split. There is more than one way to cut it.</p><figure class="fig" data-fig="flow" data-d="Split the layers;first half here, second half there>Split each layer;a slice of every matrix per GPU>Split the sequence;each GPU takes part of the text" data-hi="-1"></figure><p>Each way of cutting has its own costs in communication between GPUs. Long agent runs make the third kind matter most.</p>`,
+      key: `Big models are spread across many GPUs. How they are split decides how long a sequence you can train on.`,
     },
     {
       short: 'Parallel', tag: 'technique', title: 'Splitting models and sequences',

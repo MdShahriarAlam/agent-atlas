@@ -8,7 +8,7 @@
   minutes: 40,
   summary: 'The mechanics under orchestration: five workflow patterns, super-step execution, reducers for parallel writes, checkpoints and resume semantics, crash cost and checkpoint frequency, retries and idempotency keys, trace arithmetic, monitoring statistics, delegation trees and the failure-mode table.',
   notePath: 'Topics/T13 - Workflow Orchestration and Agent Monitoring',
-  noteSections: ["2. The five workflow patterns and where the course uses them", "2. The five workflow patterns and where the course uses them", "M1. Graph execution as bulk synchronous super-steps", "M2. Reducers and why parallel writes need them", "M3. Checkpoint records and resume semantics", "M4. How much work does a crash cost? Node granularity and checkpoint frequency", "M5. Retries, backoff and idempotency keys", "M5. Retries, backoff and idempotency keys", "M6. Trace data model and cost and latency arithmetic", "M7. Statistics for monitoring at scale", "M7. Statistics for monitoring at scale", "M7. Statistics for monitoring at scale", "M7. Statistics for monitoring at scale", "10. Orchestrating multi-agent systems", "M8. Delegation trees: speed-up, waiting and the claim-and-post loop", "Failure modes"],
+  noteSections: ["2. The five workflow patterns and where the course uses them", "2. The five workflow patterns and where the course uses them", "M1. Graph execution as bulk synchronous super-steps", "M2. Reducers and why parallel writes need them", "M2. Reducers and why parallel writes need them", "M3. Checkpoint records and resume semantics", "M4. How much work does a crash cost? Node granularity and checkpoint frequency", "M5. Retries, backoff and idempotency keys", "M5. Retries, backoff and idempotency keys", "M5. Retries, backoff and idempotency keys", "M6. Trace data model and cost and latency arithmetic", "M7. Statistics for monitoring at scale", "M7. Statistics for monitoring at scale", "M7. Statistics for monitoring at scale", "M7. Statistics for monitoring at scale", "10. Orchestrating multi-agent systems", "M8. Delegation trees: speed-up, waiting and the claim-and-post loop", "Failure modes"],
   glossary: {
     'Critical path': 'The chain of spans or calls that determines wall-clock latency; speeding up anything off it doesn\'t help.',
     'Exponential backoff': 'Waiting w₀·b^(k−1) (capped, with jitter) before retry k.',
@@ -24,11 +24,11 @@
   learn: [
     ["Five workflow patterns", 1],
     ["Super-steps and reducers", 2],
-    ["Checkpoints, crash cost and checkpoint frequency", 4],
-    ["Retries, backoff and idempotency keys", 6],
-    ["Trace arithmetic: cost and critical path", 8],
-    ["Monitoring statistics: z-tests, rare behaviours, alert precision", 9],
-    ["Delegation trees and the failure-mode table", 13],
+    ["Checkpoints, crash cost and checkpoint frequency", 5],
+    ["Retries, backoff and idempotency keys", 7],
+    ["Trace arithmetic: cost and critical path", 10],
+    ["Monitoring statistics: z-tests, rare behaviours, alert precision", 11],
+    ["Delegation trees and the failure-mode table", 15],
   ],
   // From the note's Practice questions.
   quiz: [
@@ -105,6 +105,12 @@
       key: `Isolation within a step: two nodes active together both read the state as it was at the start of the step.`,
     },
     {
+      short: "Collisions", tag: "problem", title: "First: what goes wrong when two steps write at once",
+      flows: [["input", "router", 'hs', "two at once", "The router can send work down two branches at the same time."]],
+      text: `<p>To save time, a workflow can run two steps at the same moment. That is fine until both want to write to the same place.</p><div class="chat"><div><b>Step A</b><span>results = ["docs page 4"]</span></div><div><b>Step B</b><span>results = ["ticket 812"]</span></div><div class="hi"><b>Saved</b><span>results = ["ticket 812"]</span></div></div><p>Whichever finished last simply overwrote the other. Step A's work vanished, and nothing reported an error.</p><p>The fix is to say in advance how two writes to the same place should be <b>combined</b> instead of replaced: here, by joining the two lists.</p>`,
+      key: `Parallel steps need a rule for merging what they write. Without one, the last writer silently wins.`,
+    },
+    {
       short: 'Reducers', tag: 'problem', title: 'Parallel writes need a reducer',
       state: { state: 'warn' },
       callouts: { state: 'overwrite: last write wins' },
@@ -137,6 +143,12 @@
       metrics: { Attempts: 'p = 0.1: 99.9% success in 1.11 attempts' },
       text: `<span class="formula">w<sub>k</sub> = min(w<sub>max</sub>, w<sub>0</sub>b<sup>k−1</sup>)·J<sub>k</sub><br>P(success) = 1 − p<sup>n</sup>, E[attempts] = (1 − p<sup>n</sup>)/(1 − p)</span><p>p = 0.1, n = 3 → 99.9% at 1.11 attempts. p = 0.3 → 97.3% at 1.39: a flaky dependency raises that node's cost and latency.</p><figure class="fig" data-fig="bars" data-d="Fails 10% of the time, 3 tries:99.9|Fails 30% of the time, 3 tries:97.3" data-unit="%" data-hi="-1"><figcaption>Chance a flaky step eventually succeeds.</figcaption></figure>`,
       key: `Retry storm during an outage? Backoff with jitter, cap attempts, retry only transient errors.`,
+    },
+    {
+      short: "Twice", tag: "step", title: "First: idempotent, in plain words",
+      flows: [["input", "router", 'hs', "did that already happen?", "After a timeout, nobody knows whether the action went through."]],
+      text: `<p>An action is <b>idempotent</b> if doing it twice has the same effect as doing it once.</p><figure class="fig" data-fig="flow" data-d="Set the thermostat to 20;doing it twice changes nothing more>Turn the thermostat up by 2;doing it twice doubles the effect" data-hi="-1"></figure><p>It matters because workflows <b>retry</b>. If a step times out, the system cannot tell whether the action happened and the reply was lost, or the action never happened. The safe response is to try again.</p><p>Trying again is harmless for an idempotent action. For "send the email" or "issue the refund" it means the customer gets two.</p>`,
+      key: `Anything that may be retried must be safe to repeat. Making an action idempotent is how you get that safety.`,
     },
     {
       short: 'Idempotent', tag: 'technique', title: 'Make side effects safe to repeat',

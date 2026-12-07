@@ -8,7 +8,7 @@
   minutes: 40,
   summary: 'How recorded agent runs become weights: chat templates, loss masks, the end-of-turn token, choosing teachers, filters and tasks, one format for many datasets, packing, compounding error and picking a checkpoint for RL.',
   notePath: 'Lectures/L08 - SFT for Agents',
-  noteSections: ["1. Weight updates as a capability", "1. Weight updates as a capability", "2. Trajectories as token sequences", "2. Trajectories as token sequences", "2. Trajectories as token sequences", "2. Trajectories as token sequences", "3. Choosing the trajectories", "3. Choosing the trajectories", "3. Choosing the trajectories", "3. Choosing the trajectories", "4. One format for many datasets", "5. Running the training", "5. Running the training", "6. Knowing it worked", "6. Knowing it worked", "7. Handing off to RL", "7. Handing off to RL"],
+  noteSections: ["1. Weight updates as a capability", "1. Weight updates as a capability", "2. Trajectories as token sequences", "2. Trajectories as token sequences", "2. Trajectories as token sequences", "2. Trajectories as token sequences", "2. Trajectories as token sequences", "2. Trajectories as token sequences", "3. Choosing the trajectories", "3. Choosing the trajectories", "3. Choosing the trajectories", "3. Choosing the trajectories", "4. One format for many datasets", "5. Running the training", "5. Running the training", "6. Knowing it worked", "6. Knowing it worked", "7. Handing off to RL", "7. Handing off to RL"],
   // from the note's Key terms table
   glossary: {
     'Agent Data Protocol (ADP)': 'A typed intermediate format for agent trajectories so N datasets and M harnesses need N + M converters, not N × M.',
@@ -29,13 +29,13 @@
   metrics: [['Resolve rate', '✓'], ['Mask = 1', '▣'], ['Tokens', '≡'], ['On-path', '↻']],
   learn: [
     ["When a behaviour belongs in weights", 1],
-    ["Chat templates and the assistant-only loss mask", 2],
-    ["Why the end-of-turn token must be trained", 4],
-    ["Distillation, filters and teacher choice", 6],
-    ["Why new tasks beat more runs", 9],
-    ["One format for many datasets (ADP)", 10],
-    ["Packing, MoE routing and template drift", 11],
-    ["Compounding error, honest evaluation and the RL handoff", 13],
+    ["Chat templates and the assistant-only loss mask", 3],
+    ["Why the end-of-turn token must be trained", 6],
+    ["Distillation, filters and teacher choice", 8],
+    ["Why new tasks beat more runs", 11],
+    ["One format for many datasets (ADP)", 12],
+    ["Packing, MoE routing and template drift", 13],
+    ["Compounding error, honest evaluation and the RL handoff", 15],
   ],
   // From the note's Self-check.
   quiz: [
@@ -105,12 +105,24 @@
       deep: `<p>The training funnel: pre-training ~20T tokens (Nemotron 3 Ultra), mid-training ~1.43T, SFT ~332B (K2 Horizon), then RL with rollouts and rewards. SFT is two orders smaller than pre-training but still installs the agent's working habits, including incidental ones like extra commentary or repeated commands.</p>`,
     },
     {
+      short: "Roles", tag: "step", title: "First: the four voices in an agent conversation",
+      flows: [["run", "model", 'hs', "who said what", "A recorded run is a script with four speakers."]],
+      text: `<p>An agent run is stored as a list of messages, and every message has a <b>role</b> saying who spoke.</p><figure class="fig" data-fig="flow" data-d="system;the standing instructions>user;the task>assistant;what the model wrote>tool;what a tool sent back" data-hi="-1"></figure><div class="chat"><div><b>user</b><span>Fix the failing test.</span></div><div class="hi"><b>assistant</b><span>I will run the tests first. run("pytest")</span></div><div><b>tool</b><span>3 failed, 41 passed</span></div></div><p>Only one of the four voices is the model's own. That matters a great deal for training, because the model should learn to produce its own lines and nobody else's.</p>`,
+      key: `A recorded run mixes the model's words with everyone else's. Training has to tell them apart.`,
+    },
+    {
       short: 'Template', tag: 'step', title: 'The chat template makes one string',
       show: ['template'],
       callouts: { template: '<|im_start|>tool … <|im_end|>' },
       flows: [['run', 'template', 'req', 'role-tagged messages', "A model never sees messages, only tokens. The template serializes each role with boundary markers that are single special tokens."], ['template', 'run', 'res', 'one token string', "A tool turn (3 failed, 41 passed) and the next assistant turn become one string with <|im_start|> and <|im_end|> around each."]],
       text: `<span class="formula">&lt;|im_start|&gt;tool<br>3 failed, 41 passed<br>&lt;|im_end|&gt;<br>&lt;|im_start|&gt;assistant<br>The test compares floats. Fix it.<br>&lt;tool_call&gt;str_replace(...)&lt;/tool_call&gt;<br>&lt;|im_end|&gt;</span><p>Kimi K3 uses its own format (XTML), but the principle is identical: every role boundary becomes a template token.</p>`,
       key: `The trainer never sees roles. By the time training starts there is only a token string and one bit per token.`,
+    },
+    {
+      short: "Loss", tag: "step", title: "First: what a loss is",
+      flows: [["run", "model", 'hs', "predict the next token", "At every position in a recorded run the model is asked: what comes next?"]],
+      text: `<p>Training needs a number that says how wrong the model currently is. That number is the <b>loss</b>. Training is the process of nudging the model's weights to make the loss smaller.</p><p>For a language model the loss is about <b>surprise</b>. At each position, the model predicts the next token. If it gave the token that actually came next a high probability, the loss there is small. If it thought that token unlikely, the loss is large.</p><figure class="fig" data-fig="bars" data-d="Model gave the right token 90%:0.11|Gave it 50%:0.69|Gave it 10%:2.3" data-unit="" data-hi="2"><figcaption>Loss at one position. Being confidently wrong is punished hardest.</figcaption></figure>`,
+      key: `The loss measures how surprised the model was by the recorded next token. Which tokens are allowed to count toward it is the subject of the next step.`,
     },
     {
       short: 'Mask', tag: 'technique', title: 'Train only on the agent\'s tokens',

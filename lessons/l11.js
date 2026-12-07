@@ -8,7 +8,7 @@
   minutes: 45,
   summary: 'Making agent RL work in practice: credit assignment with critics and GAE, asynchronous rollouts and importance ratios, clipping (PPO, CISPO, GSPO, DAPO), KL and entropy, task difficulty, verifier errors and reward hacking, and learning from a teacher.',
   notePath: 'Lectures/L11 - Advanced RL',
-  noteSections: ["1. Setup: the running task and plain REINFORCE", "1. Setup: the running task and plain REINFORCE", "2. Credit assignment and dense feedback", "2. Credit assignment and dense feedback", "2. Credit assignment and dense feedback", "2. Credit assignment and dense feedback", "3. Synchronous and asynchronous RL", "4. Stable policy updates: importance sampling and staleness", "4. Stable policy updates: importance sampling and staleness", "5. Clipping policy updates, KL anchors and entropy", "5. Clipping policy updates, KL anchors and entropy", "5. Clipping policy updates, KL anchors and entropy", "6. Task selection and reward reliability", "6. Task selection and reward reliability", "6. Task selection and reward reliability", "6. Task selection and reward reliability", "7. Learning from a teacher", "8. Takeaways"],
+  noteSections: ["1. Setup: the running task and plain REINFORCE", "1. Setup: the running task and plain REINFORCE", "2. Credit assignment and dense feedback", "2. Credit assignment and dense feedback", "2. Credit assignment and dense feedback", "2. Credit assignment and dense feedback", "2. Credit assignment and dense feedback", "3. Synchronous and asynchronous RL", "4. Stable policy updates: importance sampling and staleness", "4. Stable policy updates: importance sampling and staleness", "4. Stable policy updates: importance sampling and staleness", "5. Clipping policy updates, KL anchors and entropy", "5. Clipping policy updates, KL anchors and entropy", "5. Clipping policy updates, KL anchors and entropy", "6. Task selection and reward reliability", "6. Task selection and reward reliability", "6. Task selection and reward reliability", "6. Task selection and reward reliability", "7. Learning from a teacher", "8. Takeaways"],
   glossary: {
     'Asynchronous RL': 'Rollout GPUs generate continuously while a learner updates from whichever trajectories have finished; faster, but data goes stale.',
     'CISPO': 'Uses the clipped ratio as a detached weight on a REINFORCE-style gradient, so every token still contributes.',
@@ -27,13 +27,13 @@
   metrics: [['Weight', '±'], ['Ratio', '÷'], ['Speedup', '⚡'], ['Reward', '✓']],
   learn: [
     ["Group baselines, critics, TD errors and GAE", 2],
-    ["Asynchronous RL and stale rollouts", 6],
-    ["Importance ratios and why they explode", 7],
-    ["PPO, CISPO, GSPO, DAPO: clipping compared", 9],
-    ["KL anchors vs rollout policies; entropy", 10],
-    ["Dead groups, verifier errors and reward hacking", 12],
-    ["Partial rewards and exploration collapse", 15],
-    ["Distillation, on-policy and self-distillation", 16],
+    ["Asynchronous RL and stale rollouts", 7],
+    ["Importance ratios and why they explode", 9],
+    ["PPO, CISPO, GSPO, DAPO: clipping compared", 11],
+    ["KL anchors vs rollout policies; entropy", 12],
+    ["Dead groups, verifier errors and reward hacking", 14],
+    ["Partial rewards and exploration collapse", 17],
+    ["Distillation, on-policy and self-distillation", 18],
   ],
   // From the note's Self-check.
   quiz: [
@@ -109,6 +109,12 @@
       key: `With one terminal reward, reward-to-go is constant along a trajectory (1 everywhere on A, 0 on B), so it adds no resolution.`,
     },
     {
+      short: "Value", tag: "step", title: "First: how good is the position I am in?",
+      flows: [["policy", "verifier", 'hs', "how is it going?", "The verifier only speaks at the end. A value estimate speaks at every turn."]],
+      text: `<p>A chess player does not wait for checkmate to know how the game is going. Partway through, they can look at the board and say "I am ahead".</p><p>That judgement has a name in reinforcement learning: the <b>value</b> of a situation. It is the result you expect from here, on average, if you carry on playing as you normally do.</p><figure class="fig" data-fig="line" data-d="expected chance of solving the task:30,30,60,40,0" data-x="start,after turn 3,end" data-unit="%" data-max="100"><figcaption>Illustrative value over one failed attempt. It rose after a good turn and fell after a bad one.</figcaption></figure><p>If you can estimate value, you can give credit turn by turn: a turn that raised it was good, even inside an attempt that eventually failed.</p>`,
+      key: `Value is a running estimate of how things are going. A model trained to estimate it is called a critic.`,
+    },
+    {
       short: 'Critic', tag: 'technique', title: 'Learn the value of a history',
       show: ['critic'],
       callouts: { critic: 'V(h₃) ≈ 3/10 = 0.3' },
@@ -140,6 +146,12 @@
       metrics: { Speedup: 'up to 2.77× (AReaL)' },
       text: `<p>In synchronous RL every trajectory in a batch must finish before the update. Agent rollouts vary wildly in length, so GPUs that finish early sit idle.</p><figure class="fig" data-fig="flow" data-d="Wait for every attempt in the batch;fast machines sit idle>Update as attempts arrive;no waiting, slightly old data" data-hi="1"><figcaption>Synchronous against asynchronous training.</figcaption></figure>`,
       key: `The catch: some trajectories now come from an older policy. The data is stale.`,
+    },
+    {
+      short: "Reweighting", tag: "step", title: "First: why old samples need reweighting",
+      flows: [["policy", "verifier", 'hs', "made by an older me", "The attempt being scored was produced a few updates ago."]],
+      text: `<p>Suppose you want to know how a new recipe tastes, but all the tasting notes you have are from the old recipe. They are not useless. Dishes the new recipe would also produce are still informative. Dishes it would never produce are not.</p><p>Training has the same problem when it reuses attempts made by an earlier version of the model.</p><figure class="fig" data-fig="flow" data-d="An old attempt>How likely would the current model be to do this?>Much more likely;count it more>Much less likely;count it less" data-hi="-1"></figure><p>The correction is a single ratio: how likely the current model is to take that action, divided by how likely the old one was.</p>`,
+      key: `Old data can still teach, once each sample is weighted by how much the current model resembles the one that produced it.`,
     },
     {
       short: 'Importance', tag: 'technique', title: 'Reweight stale samples',

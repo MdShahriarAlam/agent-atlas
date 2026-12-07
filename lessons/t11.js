@@ -8,7 +8,7 @@
   minutes: 40,
   summary: 'The policy-gradient toolbox with the numbers worked: the optimal baseline, degenerate groups, GRPO vs DrGRPO, GAE as an n-step blend, credit granularity, the surrogate objective and PPO clipping cases, three sources of sampler–trainer mismatch, memory and cost, and reading the logs.',
   notePath: 'Topics/T11 - Policy-Gradient RL for Agents - REINFORCE, PPO and GRPO',
-  noteSections: ["1. The RL setting for agents: objective, trajectories and why SFT is not enough", "1. The RL setting for agents: objective, trajectories and why SFT is not enough", "3. Baselines and advantages: making rewards relative", "5. Group-relative advantages: GRPO, RLOO and DrGRPO", "5. Group-relative advantages: GRPO, RLOO and DrGRPO", "5. Group-relative advantages: GRPO, RLOO and DrGRPO", "4. Critics, temporal-difference errors and GAE", "8. Rewards, task selection and credit assignment in multi-turn agents", "6. Off-policy data: importance sampling and stale rollouts", "7. Stable updates: PPO clipping, its descendants, KL anchors and entropy", "6. Off-policy data: importance sampling and stale rollouts", "11. Staleness and train–inference mismatch: keeping the gradient estimate honest", "9. The RL training system: rollout workers, inference engine, rewards and trainer", "11. Staleness and train–inference mismatch: keeping the gradient estimate honest", "8. Rewards, task selection and credit assignment in multi-turn agents", "Design patterns, pitfalls and checklist"],
+  noteSections: ["1. The RL setting for agents: objective, trajectories and why SFT is not enough", "1. The RL setting for agents: objective, trajectories and why SFT is not enough", "3. Baselines and advantages: making rewards relative", "3. Baselines and advantages: making rewards relative", "5. Group-relative advantages: GRPO, RLOO and DrGRPO", "5. Group-relative advantages: GRPO, RLOO and DrGRPO", "5. Group-relative advantages: GRPO, RLOO and DrGRPO", "4. Critics, temporal-difference errors and GAE", "8. Rewards, task selection and credit assignment in multi-turn agents", "6. Off-policy data: importance sampling and stale rollouts", "6. Off-policy data: importance sampling and stale rollouts", "7. Stable updates: PPO clipping, its descendants, KL anchors and entropy", "6. Off-policy data: importance sampling and stale rollouts", "11. Staleness and train–inference mismatch: keeping the gradient estimate honest", "9. The RL training system: rollout workers, inference engine, rewards and trainer", "11. Staleness and train–inference mismatch: keeping the gradient estimate honest", "8. Rewards, task selection and credit assignment in multi-turn agents", "Design patterns, pitfalls and checklist"],
   glossary: {
     'Clip fraction': 'Share of tokens whose ratio fell outside [1 − ε, 1 + ε]; rises with staleness.',
     'Degenerate group': 'A group whose rewards are all equal; every advantage is zero, so it costs rollouts and teaches nothing.',
@@ -22,13 +22,13 @@
   },
   metrics: [['Advantage', '±'], ['Dead groups', '∅'], ['Ratio', '÷'], ['Memory', '▤']],
   learn: [
-    ["The optimal constant baseline", 2],
-    ["Degenerate-group odds and GRPO vs DrGRPO", 3],
-    ["GAE as a blend of n-step advantages", 6],
-    ["Credit at trajectory, turn, step and token level", 7],
-    ["The surrogate objective and PPO's clipping cases", 8],
-    ["Three sources of sampler–trainer mismatch", 11],
-    ["Memory, cost per step and the failure-mode table", 12],
+    ["The optimal constant baseline", 3],
+    ["Degenerate-group odds and GRPO vs DrGRPO", 4],
+    ["GAE as a blend of n-step advantages", 7],
+    ["Credit at trajectory, turn, step and token level", 8],
+    ["The surrogate objective and PPO's clipping cases", 10],
+    ["Three sources of sampler–trainer mismatch", 13],
+    ["Memory, cost per step and the failure-mode table", 14],
   ],
   // From the note's Practice questions.
   quiz: [
@@ -93,6 +93,12 @@
       key: `With B = 64, G = 8, T = 20 turns and 300 tokens per turn, one step generates ≈ 3.1M tokens, and generation plus environment time dominates the wall clock.`,
     },
     {
+      short: "Noise", tag: "step", title: "First: why the estimate jumps around",
+      flows: [["sampler", "trainer", 'hs', "a small sample", "A few attempts are all the trainer sees of each task."]],
+      text: `<p>Training does not know the true direction to improve the model. It <b>estimates</b> it from a handful of attempts, and a handful is a small sample.</p><p>Run the same estimate on a different handful and you get a different answer. That spread is called <b>variance</b>.</p><figure class="fig" data-fig="bars" data-d="Batch 1:62|Batch 2:18|Batch 3:91|Batch 4:40|Batch 5:55" data-unit="" data-hi="-1"><figcaption>Illustrative size of the estimated nudge from five batches of the same tasks. The true value is the same every time.</figcaption></figure><p>High variance means training lurches about and needs far more attempts to make steady progress. Most of the tricks in this lesson are ways to reduce it without pointing the estimate in the wrong direction.</p>`,
+      key: `A noisy estimate is still right on average, but slow to learn from. The goal is less noise with no bias added.`,
+    },
+    {
       short: 'Baseline', tag: 'technique', title: 'The best constant baseline isn\'t the mean',
       callouts: { verifier: 'b* = E[g²R] / E[g²]' },
       flows: [['verifier', 'trainer', 'res', 'b* = 0.75 → zero variance', "In L9's bandit (p(A) = 0.25), at b = 0.75 both samples give gradient 0.1875 exactly."]],
@@ -142,6 +148,12 @@
       flows: [['critic', 'trainer', 'hs', 'turn-level', "A successful trajectory can contain a mistake; a failed one can contain a helpful turn. A group weight sees neither."]],
       text: `<table><tr><th>Granularity</th><th>Source</th><th>Weakness</th></tr><tr><td>Trajectory</td><td>one outcome advantage</td><td>can't tell good turns from bad</td></tr><tr><td>Turn</td><td>turn rewards or critic</td><td>needs a good critic</td></tr><tr><td>Step</td><td>process reward model</td><td>labels cost; hackable</td></tr><tr><td>Token</td><td>on-policy distillation</td><td>needs a teacher</td></tr><tr><td>Across episodes</td><td>later task's success (SAGE)</td><td>complex rollouts</td></tr></table>`,
       key: `Tool outputs are context, never targets: Search-R1 masks retrieved passages out of the loss.`,
+    },
+    {
+      short: "Stale", tag: "step", title: "First: on-policy and off-policy",
+      flows: [["sampler", "trainer", 'hs', "made by which model?", "By the time attempts reach the trainer, the model may already have changed."]],
+      text: `<p>The attempts used for training were produced by some version of the model. Two cases matter.</p><figure class="fig" data-fig="flow" data-d="On-policy;the attempts came from the model as it is right now>Off-policy;they came from an earlier version, or a different model" data-hi="-1"></figure><p>On-policy data is exactly what the maths assumes, and it is expensive, because the model changes after every update and the attempts go out of date at once.</p><p>Off-policy data is cheaper to reuse. But it shows what an <i>older</i> model tended to do, so it has to be reweighted before it can teach the current one.</p>`,
+      key: `Fresh attempts are trustworthy and costly. Old attempts are cheap and need correcting. The next steps are about that correction.`,
     },
     {
       short: 'Surrogate', tag: 'technique', title: 'The importance-weighted surrogate',

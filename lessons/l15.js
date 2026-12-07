@@ -8,7 +8,7 @@
   minutes: 40,
   summary: 'When to fix a workflow instead of letting an agent choose: a support workflow in LangGraph with shared state, routing, checkpoints, interrupts, traces and tests; then monitoring thousands of runs with Docent (explaining a regression) and Hodoscope (finding behaviours nobody asked about).',
   notePath: 'Lectures/L15 - Orchestration and Monitoring',
-  noteSections: ["1. Structure around agent actions", "1. Structure around agent actions", "2. What fixing a workflow buys you", "3. The running example: a customer-support workflow", "3. The running example: a customer-support workflow", "4. Building the workflow in LangGraph", "4. Building the workflow in LangGraph", "5. Recoverable progress: checkpoints, resumes, retries and interrupts", "5. Recoverable progress: checkpoints, resumes, retries and interrupts", "6. Seeing and testing a workflow", "6. Seeing and testing a workflow", "7. Workflow tradeoffs and the framework landscape", "8. Monitoring at scale: why single traces are not enough", "9. Case study: diagnosing a Terminal-Bench regression with Docent", "9. Case study: diagnosing a Terminal-Bench regression with Docent", "10. Discovering behavioral patterns with Hodoscope", "11. Review at scale: the stakes"],
+  noteSections: ["1. Structure around agent actions", "1. Structure around agent actions", "2. What fixing a workflow buys you", "3. The running example: a customer-support workflow", "3. The running example: a customer-support workflow", "3. The running example: a customer-support workflow", "4. Building the workflow in LangGraph", "4. Building the workflow in LangGraph", "5. Recoverable progress: checkpoints, resumes, retries and interrupts", "5. Recoverable progress: checkpoints, resumes, retries and interrupts", "5. Recoverable progress: checkpoints, resumes, retries and interrupts", "6. Seeing and testing a workflow", "6. Seeing and testing a workflow", "7. Workflow tradeoffs and the framework landscape", "8. Monitoring at scale: why single traces are not enough", "9. Case study: diagnosing a Terminal-Bench regression with Docent", "9. Case study: diagnosing a Terminal-Bench regression with Docent", "10. Discovering behavioral patterns with Hodoscope", "11. Review at scale: the stakes"],
   glossary: {
     'Checkpointer': 'Persists workflow state between nodes (in-memory for tests, SQLite locally, Postgres in production).',
     'Command': 'A LangGraph return value that updates state and names the next node at once.',
@@ -25,12 +25,12 @@
   metrics: [['Path', '→'], ['Latency', '⏱'], ['Pass rate', '✓'], ['Runs', '≡']],
   learn: [
     ["Single agents vs explicit workflows", 1],
-    ["A support workflow as a graph with routing", 3],
-    ["State, nodes and the graph as an allow-list", 5],
-    ["Checkpoints, interrupts and idempotency", 7],
-    ["Traces and the four kinds of tests", 9],
-    ["Explaining a regression with paired comparisons", 12],
-    ["Finding unknown behaviours by density diffing", 15],
+    ["A support workflow as a graph with routing", 4],
+    ["State, nodes and the graph as an allow-list", 6],
+    ["Checkpoints, interrupts and idempotency", 9],
+    ["Traces and the four kinds of tests", 11],
+    ["Explaining a regression with paired comparisons", 14],
+    ["Finding unknown behaviours by density diffing", 17],
   ],
   // From the note's Self-check.
   quiz: [
@@ -106,6 +106,12 @@
       key: `Only a win when the procedure is really known. Open-ended debugging in a rigid graph routes around the problem.`,
     },
     {
+      short: "Graphs", tag: "step", title: "First: nodes and edges",
+      flows: [["inbox", "classify", 'hs', "one step, then the next", "Reading the email leads to classifying it because an arrow says so."]],
+      text: `<p>The workflow in the next step is drawn as a <b>graph</b>. In this sense a graph is not a chart. It is boxes joined by arrows.</p><p>Each box is a <b>node</b>: one step of work, such as "classify the email". Each arrow is an <b>edge</b>: it says which step may come next.</p><figure class="fig" data-fig="flow" data-d="Node;a step of work>Edge;an allowed next step>Node;another step" data-hi="-1"></figure><p>The useful property is what is <i>missing</i>. If no arrow connects two boxes, the workflow cannot go from one to the other, no matter what the model inside a box decides. The drawing is the rulebook.</p>`,
+      key: `In a workflow graph, nodes do the work and edges are the only permitted moves between them.`,
+    },
+    {
       short: 'Graph', tag: 'step', title: 'A support workflow as a graph',
       show: ['search', 'draft', 'send'],
       callouts: { search: 'question / feature / billing' },
@@ -136,6 +142,12 @@
       flows: [['classify', 'search', 'hs', 'Command(update, goto)', "The mapping from label to destination is ordinary Python; only the label comes from the model."]],
       text: `<span class="formula">g = StateGraph(SupportState)<br>g.add_node("classify_intent", classify_intent)<br>g.add_edge(START, "read_email")<br>return Command(update={...}, goto=destination)</span>`,
       key: `The model can never send straight from Classify, because no such edge exists. Same principle as tool allow-lists and sandboxes.`,
+    },
+    {
+      short: "Saving", tag: "step", title: "First: what a checkpoint is",
+      flows: [["inbox", "classify", 'hs', "remember where we were", "After each step, the state of the job is written down."]],
+      text: `<p>A <b>checkpoint</b> is a saved copy of where a job has got to. Video games do it: reach a certain point, and if you fail you restart from there instead of from the beginning.</p><figure class="fig" data-fig="flow" data-d="Do a step>Save the progress>Do the next step>Something crashes>Restart from the last save" data-hi="1"></figure><p>Workflows need this for two reasons. Things fail: a service is down, a machine restarts. And things <b>wait</b>: a step that needs a person's approval may sit for hours, and the job has to survive until they answer.</p>`,
+      key: `Checkpoints make a workflow resumable. A failure or a long wait costs one step, not the whole run.`,
     },
     {
       short: 'Checkpoint', tag: 'technique', title: 'Recoverable progress',
