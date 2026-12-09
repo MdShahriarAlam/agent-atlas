@@ -1,18 +1,14 @@
 ---
 tags: [cmu-ai-agents, ai-llms, topic-deep-dive, agents, reinforcement-learning, policy-gradient, ppo, grpo, llm-training]
-aliases: ["CMU T11", "Policy-Gradient RL for Agents: REINFORCE, PPO and GRPO"]
-source: "CMU 11-768 AI Agents, Fall 2026 — lecture slides and cited papers"
+aliases: ["Policy-Gradient RL for Agents: REINFORCE, PPO and GRPO"]
 ---
 
 # Topic 11 · Policy-Gradient RL for Agents: REINFORCE, PPO and GRPO
 
-[[T10 - Supervised Fine-Tuning on Agent Trajectories|← T10]] · [[CMU 11-768 AI Agents - Course Index|Course index]] · [[T12 - Rewards, Verifiers and Reward Hacking|T12 →]]
+[[T10 - Supervised Fine-Tuning on Agent Trajectories|← T10]] · [[Course Index|Course index]] · [[T12 - Rewards, Verifiers and Reward Hacking|T12 →]]
 
-> [!abstract] CMU 11-768 AI Agents (Fall 2026) · Topic deep dive
+> [!abstract] Topic deep dive
 > **Draws on:** [[L09 - RL Foundations]], [[L11 - Advanced RL]], [[L12 - RL Systems]], [[L20 - Search over Trajectories]], [[L21 - Search and Planning]]
-> **Source:** course lecture slides plus the papers listed in References.
-
-Deep dive · draws on lectures L9, L11, L12, L20, L21 · 11-768 AI Agents, Fall 2026
 
 ## Overview
 
@@ -33,17 +29,17 @@ Policy-gradient reinforcement learning (RL) trains an agent by sampling its own 
 
 **Which lectures cover it.**
 
-- **L9 (Fried), RL Foundations for Agents:** the core derivation. It goes from SFT to ReST, REINFORCE, baselines, advantages, GRPO and DrGRPO, all on a toy "Number Search" game.
-- **L11 (Neubig), Advanced RL Algorithms for Agents:** credit assignment with critics and GAE, asynchronous RL, importance sampling, PPO/CISPO/GSPO/DAPO, reward reliability, and distillation, on a coding bug-fix task.
+- **L9, RL Foundations for Agents:** the core derivation. It goes from SFT to ReST, REINFORCE, baselines, advantages, GRPO and DrGRPO, all on a toy "Number Search" game.
+- **L11, Advanced RL Algorithms for Agents:** credit assignment with critics and GAE, asynchronous RL, importance sampling, PPO/CISPO/GSPO/DAPO, reward reliability, and distillation, on a coding bug-fix task.
 - **L8 (SFT):** why RL starts from an SFT "cold start", and how much SFT to do before RL.
 - **L10 (Deep research agents):** RL with verifiable rewards for search agents, asynchronous rollouts, and rubric rewards for open-ended reports.
 - **L1, L4, L5, L6, L7:** training-system software (SkyRL, Miles), reward design for skill reuse, RL for reasoning (STaR, DeepSeek-R1), execution-reward RL for code, and resettable environments for computer-use RL.
 
-**Lectures 12–15.** L12 (Gandhi), RL Systems, is the one new lecture that bears directly on this topic: it shows the machinery that computes the policy-gradient update, a decode-heavy sampler and a gradient-heavy trainer joined by trajectory data and weight sync, and why keeping them consistent is part of the algorithm. Its additions are in Core concepts 10–12 (engines and their optimizations; staleness, train–inference mismatch, TITO and R3; system architectures, online and multi-LoRA RL), "L12 · RL Systems" under Across the lectures, M9 (mismatch bias, truncated importance sampling and the decoupled ratio), the L12–L15 patterns, a Landscape table, open problems 11–13, nine glossary terms and practice questions 16–22. L13–L15 (safety, OpenHands, orchestration) are covered in T13 and T14.
+**Lectures 12–15.** L12, RL Systems, is the one new lecture that bears directly on this topic: it shows the machinery that computes the policy-gradient update, a decode-heavy sampler and a gradient-heavy trainer joined by trajectory data and weight sync, and why keeping them consistent is part of the algorithm. Its additions are in Core concepts 10–12 (engines and their optimizations; staleness, train–inference mismatch, TITO and R3; system architectures, online and multi-LoRA RL), "L12 · RL Systems" under Across the lectures, M9 (mismatch bias, truncated importance sampling and the decoupled ratio), the L12–L15 patterns, a Landscape table, open problems 11–13, nine glossary terms and practice questions 16–22. L13–L15 (safety, OpenHands, orchestration) are covered in T13 and T14.
 
-**Lecture 20.** L20 (Fried, "Search over Trajectories") is about test-time search, but it puts a training question to this topic: RL on a pass@1 reward can sharpen the policy and shrink the coverage that search needs. Read the L20 entry before *Mechanics* (Rewarding the Unlikely, Differential Smoothing, MaxRL, fixed temperature, WHALE), "Patterns and pitfalls from L20", the "Added with L20" landscape table, four glossary terms and practice questions 23–26. Selection, verifiers and search themselves are in T12, T9 and T5.
+**Lecture 20.** L20 ("Search over Trajectories") is about test-time search, but it puts a training question to this topic: RL on a pass@1 reward can sharpen the policy and shrink the coverage that search needs. Read the L20 entry before *Mechanics* (Rewarding the Unlikely, Differential Smoothing, MaxRL, fixed temperature, WHALE), "Patterns and pitfalls from L20", the "Added with L20" landscape table, four glossary terms and practice questions 23–26. Selection, verifiers and search themselves are in T12, T9 and T5.
 
-**Lecture 21.** L21 (Koh, "Search and Planning") treats search as a policy-improvement operator: Expert Iteration, AlphaZero's distillation of visit counts, and Stream of Search with STaR and APA. Read the L21 entry before *Mechanics*, "Patterns and pitfalls from L21", the "Added with L21" landscape table, four glossary terms and practice questions 27–30. Search algorithms are in T5 and web search in T7.
+**Lecture 21.** L21 ("Search and Planning") treats search as a policy-improvement operator: Expert Iteration, AlphaZero's distillation of visit counts, and Stream of Search with STaR and APA. Read the L21 entry before *Mechanics*, "Patterns and pitfalls from L21", the "Added with L21" landscape table, four glossary terms and practice questions 27–30. Search algorithms are in T5 and web search in T7.
 
 **Prerequisites.** Basic probability (expectations, sampling, variance), the chain rule and gradients, and softmax/log-probabilities of a language model. It helps to have read the SFT sheet (L8): the policy gradient reuses the SFT loss computation with a different weight per token.
 
@@ -62,9 +58,9 @@ This section builds the whole policy-gradient family from one idea: raise the pr
 
 ### 1. The RL setting for agents: objective, trajectories and why SFT is not enough
 
-**The agent–environment loop.** An agent is a *policy* πθ: a model with parameters θ that maps a history to a probability distribution over the next action. At each step t the agent emits an action a\_t; the environment answers with an observation o\_{t+1} and, sometimes, a reward r\_{t+1}. L9 (Fried) shows the same loop at three scales: for plain text generation the action is the next token and the reward is a judge's score; for a web agent the action is a click or keystroke and the reward counts completed sub-tasks; for the toy game *Number Search* the action is a guess and the reward is 1 only for the correct number.
+**The agent–environment loop.** An agent is a *policy* πθ: a model with parameters θ that maps a history to a probability distribution over the next action. At each step t the agent emits an action a\_t; the environment answers with an observation o\_{t+1} and, sometimes, a reward r\_{t+1}. L9 shows the same loop at three scales: for plain text generation the action is the next token and the reward is a judge's score; for a web agent the action is a click or keystroke and the reward counts completed sub-tasks; for the toy game *Number Search* the action is a guess and the reward is 1 only for the correct number.
 
-**Number Search**, the running example of L9, is worth memorizing because every later idea is shown on it. A hidden integer lies in 1 to 16. The agent has four guesses, and after each wrong guess the environment says "higher" or "lower". L9 samples four trajectories for hidden number 11: τ1 = 8, 12, 10, 11 (success), τ2 = 4, 8, 12, 11 (success), τ3 = 16, 8, 9, 10 (timeout), τ4 = 1, 2, 3, 4 (timeout). L11 (Neubig) uses a more realistic task: fix `retry_count(config)`, which returns `config.get("retries") or 3` and so wrongly turns 0 into 3. Four tests judge each attempt, and the reward is 1 only if all four pass.
+**Number Search**, the running example of L9, is worth memorizing because every later idea is shown on it. A hidden integer lies in 1 to 16. The agent has four guesses, and after each wrong guess the environment says "higher" or "lower". L9 samples four trajectories for hidden number 11: τ1 = 8, 12, 10, 11 (success), τ2 = 4, 8, 12, 11 (success), τ3 = 16, 8, 9, 10 (timeout), τ4 = 1, 2, 3, 4 (timeout). L11 uses a more realistic task: fix `retry_count(config)`, which returns `config.get("retries") or 3` and so wrongly turns 0 into 3. Four tests judge each attempt, and the reward is 1 only if all four pass.
 
 **Histories and trajectories.** The *history* h\_t = (o\_0, a\_0, o\_1, …, o\_t) is everything the agent has seen and done before step t. It is not the full environment *state*: in Number Search the hidden number is state the agent cannot see. A *trajectory* (also called an episode or rollout) τ = (o\_0, a\_0, r\_1, o\_1, …, a\_{T−1}, r\_T, o\_T) is one complete attempt, and its *return* R(τ) is the sum of its rewards. With only a final reward, as in both running examples, R(τ) is just the outcome: 1 or 0.
 
@@ -344,7 +340,7 @@ Common misconception: "asynchronous RL is just an engineering speed-up." It chan
 
 ### 10. Running policy-gradient RL at scale: sampler, trainer and the consistency between them
 
-**From the formula to a system.** L12 (Gandhi) starts from the same update this sheet derived in sections 2–3, θ += Σ\_t (R(τ) − b(h\_t)) ∇θ log πθ(a\_t|h\_t), and asks which operations a framework must provide to compute it. Each symbol becomes a system call:
+**From the formula to a system.** L12 starts from the same update this sheet derived in sections 2–3, θ += Σ\_t (R(τ) − b(h\_t)) ∇θ log πθ(a\_t|h\_t), and asks which operations a framework must provide to compute it. Each symbol becomes a system call:
 
 | Piece of the update | Operation | Who runs it |
 | --- | --- | --- |
@@ -455,11 +451,11 @@ Two lectures carry the algorithms (L9 builds the foundations, L11 makes them sta
 
 **L8 (SFT).** L8 frames RL from the other side. SFT learns from "a target for every token"; RL from "one number per rollout". RL is "good at sharpening what the model can already attempt" and gets "stuck when the start is too weak, or the reward cannot be checked". L8 recounts DeepSeek-R1-Zero versus R1 (RL without SFT gave hard-to-read, language-mixing outputs) and cites OpenThoughts-Agent and MAI-Thinking-1 to argue that the SFT checkpoint should be chosen with RL in mind. It also names "expert iteration" as the loop in which the model trains on its own passing runs, which L9 formalizes as ReST.
 
-**L9 (RL foundations, Fried).** L9 is the mathematical core. It motivates RL through three SFT failures (task mismatch, data mismatch, exposure bias), defines trajectories and the expected-reward objective, and presents ReST-EM as filtered SFT. It then derives the policy gradient with the log-derivative trick and shows that the environment drops out. It proves baselines are unbiased, quantifies their variance reduction on a two-armed bandit, and ends with GRPO's group-relative advantages and DrGRPO's removal of the standard-deviation and length normalizations. Its closing table unifies the methods as one gradient with different weights. It deliberately leaves out ratios, clipping and KL terms: "The advanced RL lecture covers ratios, clipping, and reference-model terms."
+**L9 (RL foundations).** L9 is the mathematical core. It motivates RL through three SFT failures (task mismatch, data mismatch, exposure bias), defines trajectories and the expected-reward objective, and presents ReST-EM as filtered SFT. It then derives the policy gradient with the log-derivative trick and shows that the environment drops out. It proves baselines are unbiased, quantifies their variance reduction on a two-armed bandit, and ends with GRPO's group-relative advantages and DrGRPO's removal of the standard-deviation and length normalizations. Its closing table unifies the methods as one gradient with different weights. It deliberately leaves out ratios, clipping and KL terms: "The advanced RL lecture covers ratios, clipping, and reference-model terms."
 
 **L10 (Deep research agents).** L10 applies RLVR to search agents: Search-R1's exact-match reward, GRPO on groups of search trajectories, and asynchronous rollouts from Tongyi DeepResearch and DR Tulu. It writes out the full GRPO objective with clipping and a KL penalty. It then moves beyond verifiable answers: open-ended reports need rewards for coverage, relevance, factuality and supported citations, and DR Tulu's evolving rubrics outperform static rubrics and random rewards. L10 also shows SFT as an RL warm start: even 5% of the SFT data helps, and the full mixture gives the strongest RL results.
 
-**L11 (Advanced RL, Neubig).** L11 turns L9's foundations into a working recipe with three themes: useful feedback, stable updates and reliable rewards. On feedback, it covers group baselines, reward-to-go, critics, TD errors, GAE and process reward models. On stability, it covers asynchronous RL, importance sampling, the explosion of trajectory ratios, CTPO's cumulative ratios, clipping in PPO and CISPO, reference-model KL and entropy bonuses, summarized in a six-algorithm table. On rewards, it covers degenerate groups, false negatives and positives, reward hacking, DAPO dynamic sampling, partial rewards and exploration collapse. It closes with teachers: curricula, distillation, on-policy distillation and self-distillation.
+**L11 (Advanced RL).** L11 turns L9's foundations into a working recipe with three themes: useful feedback, stable updates and reliable rewards. On feedback, it covers group baselines, reward-to-go, critics, TD errors, GAE and process reward models. On stability, it covers asynchronous RL, importance sampling, the explosion of trajectory ratios, CTPO's cumulative ratios, clipping in PPO and CISPO, reference-model KL and entropy bonuses, summarized in a six-algorithm table. On rewards, it covers degenerate groups, false negatives and positives, reward hacking, DAPO dynamic sampling, partial rewards and exploration collapse. It closes with teachers: curricula, distillation, on-policy distillation and self-distillation.
 
 **How the ideas connect.** Read L9 and L11 as one arc. L9's baseline becomes L11's critic. L9's "fresh rollouts" assumption is dropped in L11 when asynchronous systems make data stale. L9's degenerate groups are diagnosed in L11 as verifier errors, capability gaps or collapsed exploration. The domain lectures (L6, L7, L10) show that the algorithm is rarely the bottleneck; the environment and the reward are.
 
@@ -470,7 +466,7 @@ Two lectures carry the algorithms (L9 builds the foundations, L11 makes them sta
 - *What RL can do.* L8 is cautious (RL sharpens existing abilities and needs a good cold start). L5 is hopeful that RL can fix long-horizon self-conditioning. L11 sits between them: teachers, curricula and partial rewards are how you get RL started when the model rarely succeeds.
 - *Algorithm choice.* L9, L10 and L11 centre on GRPO-style critic-free methods; L7's CUA-Gym result uses GSPO; L11 covers PPO's critic and GAE as the way to get turn-level credit that group baselines cannot provide.
 
-### L12 · RL Systems (Gandhi): the machinery under the update
+### L12 · RL Systems: the machinery under the update
 
 **What it contributes.** L9 and L11 gave the estimator; L12 shows the machine that computes it. Its first content slide annotates the policy-gradient update with system verbs (env.verify, env.step plus harness, forward, backward, optim\_step) and its last content slide, Tinker, exposes almost exactly those verbs as an API. In between it explains why the verbs split into a decode-heavy sampler (vLLM, SGLang) and a gradient-heavy trainer (Megatron, FSDP2), and what each needs: KV and prefix caching, continuous batching and speculative decoding on one side; activation checkpointing, prefix sharing and sharding on the other. Core concepts 10–12 hold the details and numbers.
 
@@ -482,7 +478,7 @@ Two lectures carry the algorithms (L9 builds the foundations, L11 makes them sta
 
 **What it adds beyond algorithms.** Two regimes change the shape of the problem. Online RL turns the product into the sampler (Cursor Composer: a new checkpoint from real user interaction every 5 hours). Multi-LoRA training lets eight concurrent runs beat eight serial ones in throughput on shared GPUs. Both keep the same update, but with a different answer to "who generated this token, with which weights?".
 
-### L20 · Search over Trajectories (Fried): training for coverage
+### L20 · Search over Trajectories: training for coverage
 
 L20 is about spending inference compute: sample many trajectories, then select, refine or reuse them. Coverage, pass@k = 1 − (1 − p)^k, is the ceiling for all of it, and that puts a training question to this sheet: does the policy-gradient update raise p on the hardest tasks, or only on tasks the model already solves? The selection and search material is in T12, T9 and T5.
 
@@ -498,7 +494,7 @@ L20's own summary table names the risk: diversity-aware RL raises coverage at la
 
 **WHALE alternates weight training with harness search.** Kim et al. (2026) train the weights under the current harness with online rejection-sampling fine-tuning, the ReST-style 0/1-weighted update of Concept 2, then run Meta-Harness search under the new weights. For small Qwen3.5 agents it reaches 48.3 / 24.8 / 29.8% on SearchQA / Math / Chess, against 38.3 / 15.4 / 22.2% for rejection SFT alone and 38.3 / 0.4 / 19.8% for harness search alone. The harness is part of the environment the policy gradient sees, so it can be co-optimized rather than fixed.
 
-### L21 · Search and Planning (Koh): search as a policy-improvement operator
+### L21 · Search and Planning: search as a policy-improvement operator
 
 L21 is mostly about test-time search, but its first part is a training loop. Search finds better decisions than the raw policy, and the policy is then trained on those decisions. In RL terms, search is a policy-improvement operator and training distils its output. The search mechanics (MCTS, PUCT, the AlphaZero loss) are in T5 (core concepts 17–18, M10); web search and reset-and-replay are in T7.
 
@@ -1006,7 +1002,7 @@ held-out success after 60 iterations (mean of 3 seeds):
 The fastest way to check that you understand a slide is to recompute its numbers from the definitions. This program does that for the expected reward, the bandit gradients and their variance, group advantages, the critic's squared error, TD errors, GAE, importance weights, PPO's clipped term, partial rewards, entropy collapse and the distillation KL. Each output line is tagged with the slide it reproduces; lines tagged "beyond" go past the slides. Change any input (a probability, λ, ε, a reward vector) and rerun to build intuition.
 
 ```python
-'''Reproduce the worked numbers on the L9 (Fried) and L11 (Neubig) slides.
+'''Reproduce the worked numbers on the L9 and L11 slides.
 
 Every quantity is computed from its definition, so you can change an input
 and see how the result moves. numpy only; no language model is involved.
@@ -1424,7 +1420,7 @@ The field moved from PPO with a learned critic (2017–2022) to critic-free grou
 
 ### Added with L12–L15
 
-Systems that make policy-gradient RL run at scale, from L12 (Gandhi). Numbers come from the slides or the linked abstracts and posts.
+Systems that make policy-gradient RL run at scale, from L12. Numbers come from the slides or the linked abstracts and posts.
 
 | Name | What it is | Key numbers or results | Source |
 | --- | --- | --- | --- |
@@ -1446,7 +1442,7 @@ Systems that make policy-gradient RL run at scale, from L12 (Gandhi). Numbers co
 
 ### Added with L20
 
-Training methods L20 (Fried) cites for protecting coverage, plus WHALE. Numbers come from the L20 slides or the linked abstracts.
+Training methods L20 cites for protecting coverage, plus WHALE. Numbers come from the L20 slides or the linked abstracts.
 
 | Name | What it is | Key numbers or results | Source |
 | --- | --- | --- | --- |
@@ -1457,7 +1453,7 @@ Training methods L20 (Fried) cites for protecting coverage, plus WHALE. Numbers 
 
 ### Added with L21
 
-Search-then-train loops L21 (Koh) cites. Numbers come from the L21 slides unless marked as from the paper abstract.
+Search-then-train loops L21 cites. Numbers come from the L21 slides unless marked as from the paper abstract.
 
 | Name | What it is | Key numbers or results | Source |
 | --- | --- | --- | --- |
@@ -1679,8 +1675,6 @@ Start with the two lecture decks, then Spinning Up for the derivation, then Deep
 
 ### From the lectures
 
-- RL Foundations for Agents: From SFT to policy gradients (L9 slides) — Daniel Fried, CMU 11-768, 2026 — Number Search, REINFORCE, baselines, GRPO and DrGRPO with worked numbers.
-- Advanced RL Algorithms for Agents (L11 slides) — Graham Neubig, CMU 11-768, 2026 — critics, GAE, async RL, importance ratios, clipping, reward reliability and distillation.
 - [Reinforced Self-Training (ReST) for Language Modeling](https://arxiv.org/abs/2308.08998) — Gulcehre et al., Google DeepMind, 2023 — the grow/improve loop in L9.
 - [Beyond Human Data: Scaling Self-Training for Problem-Solving with Language Models](https://arxiv.org/abs/2312.06585) — Singh et al., Google DeepMind, 2023 — ReST-EM, the binary-reward form L9 equates with REINFORCE.
 - [Let's Verify Step by Step](https://arxiv.org/abs/2305.20050) — Lightman et al., OpenAI, 2023 — process reward models and PRM800K, L11's surrogate for value.
@@ -1696,7 +1690,6 @@ Start with the two lecture decks, then Spinning Up for the derivation, then Deep
 
 ### Added for L12–L15
 
-- Reinforcement Learning Systems (L12 slides) — Apurva Gandhi, CMU 11-768, 2026 — the sampler/trainer split, weight sync, R3, TITO, async RL and the metrics table behind Core concepts 10–12 and M9.
 - [PipelineRL: Faster On-policy Reinforcement Learning for Long Sequence Generation](https://arxiv.org/abs/2509.19128) — Piché, Kamalloo, Pardinas, Chen, Bahdanau, 2025 — in-flight weight updates; cited on L12's async slide.
 - [AReaL: A Large-Scale Asynchronous Reinforcement Learning System for Language Reasoning](https://arxiv.org/abs/2505.24298) — Fu et al., 2025 — staleness-controlled async RL and the behaviour/proximal split used in M9 (code and AReaL 2.0 at [github.com/areal-project/AReaL](https://github.com/areal-project/AReaL)).
 - [On the Rollout-Training Mismatch in Modern RL Systems](https://neurips.cc/virtual/2025/124259) — Yao, Liu, Zhang, Dong, Shang, Gao, 2025 — truncated importance sampling for the vLLM–FSDP gap (blog version: [Your Efficient RL Framework Secretly Brings You Off-Policy RL Training](https://fengyao.notion.site/off-policy-rl)).
@@ -1739,7 +1732,7 @@ Start with the two lecture decks, then Spinning Up for the derivation, then Deep
 
 ## Related
 
-- Course index: [[CMU 11-768 AI Agents - Course Index]]
+- Course index: [[Course Index]]
 - Lecture: [[L09 - RL Foundations]]
 - Lecture: [[L11 - Advanced RL]]
 - Lecture: [[L12 - RL Systems]]
@@ -1749,4 +1742,4 @@ Start with the two lecture decks, then Spinning Up for the derivation, then Deep
 - [[Fine-Tuning Concept Primer]]
 - [[5 Techniques to Fine-Tune LLMs]]
 
-[[T10 - Supervised Fine-Tuning on Agent Trajectories|← T10]] · [[CMU 11-768 AI Agents - Course Index|Course index]] · [[T12 - Rewards, Verifiers and Reward Hacking|T12 →]]
+[[T10 - Supervised Fine-Tuning on Agent Trajectories|← T10]] · [[Course Index|Course index]] · [[T12 - Rewards, Verifiers and Reward Hacking|T12 →]]

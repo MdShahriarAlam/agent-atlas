@@ -1,24 +1,20 @@
 ---
 tags: [cmu-ai-agents, ai-llms, topic-deep-dive, agents, context-engineering, kv-cache, long-context]
-aliases: ["CMU T3", "Context Engineering: KV Cache, Prefix Caching and Compaction"]
-source: "CMU 11-768 AI Agents, Fall 2026 — lecture slides and cited papers"
+aliases: ["Context Engineering: KV Cache, Prefix Caching and Compaction"]
 ---
 
 # Topic 3 · Context Engineering: KV Cache, Prefix Caching and Compaction
 
-[[T02 - Tool Calling, Schemas, MCP and Constrained Decoding|← T2]] · [[CMU 11-768 AI Agents - Course Index|Course index]] · [[T04 - Agent Memory and Skills|T4 →]]
+[[T02 - Tool Calling, Schemas, MCP and Constrained Decoding|← T2]] · [[Course Index|Course index]] · [[T04 - Agent Memory and Skills|T4 →]]
 
-> [!abstract] CMU 11-768 AI Agents (Fall 2026) · Topic deep dive
+> [!abstract] Topic deep dive
 > **Draws on:** [[L03 - Long-Context Agents]], [[L06 - Coding Agents]], [[L10 - Deep Research Agents]], [[L12 - RL Systems]], [[L14 - OpenHands]], [[L15 - Orchestration and Monitoring]], [[L18 - Multi-agent Systems]], [[L21 - Search and Planning]]
-> **Source:** course lecture slides plus the papers listed in References.
-
-Deep dive · draws on lectures L3, L6, L10, L12, L14, L15, L18, L21 · 11-768 AI Agents, Fall 2026
 
 ## Overview
 
 Context engineering is the discipline of deciding what an agent's model sees on each call, and paying for it efficiently, as history grows from a few thousand tokens to hundreds of thousands. It matters because every agent step re-reads the whole transcript, so context is simultaneously the agent's working memory, its largest cost line and its main source of silent failure.
 
-**Why it matters for real agents.** An agent loop appends each action and each tool result to the prompt, then calls the model again. History grows linearly, but the tokens you process (and pay for) grow roughly quadratically in the number of steps. L3 (Neubig) measured a mean of 77,922 tokens per session across 1,500 OpenHands sessions, with tool results alone taking 37% of the prompt. At that scale three things go wrong at once. Cost and latency balloon, GPU memory for the key-value (KV) cache runs out, and the model starts missing evidence it technically "has". Context engineering is the set of techniques that keep all three under control: serving tricks (KV caching, paging, prefix reuse), model architecture (sparse, local and recurrent attention; position extrapolation) and harness policy (truncation, compaction, externalized memory, sub-agents).
+**Why it matters for real agents.** An agent loop appends each action and each tool result to the prompt, then calls the model again. History grows linearly, but the tokens you process (and pay for) grow roughly quadratically in the number of steps. L3 measured a mean of 77,922 tokens per session across 1,500 OpenHands sessions, with tool results alone taking 37% of the prompt. At that scale three things go wrong at once. Cost and latency balloon, GPU memory for the key-value (KV) cache runs out, and the model starts missing evidence it technically "has". Context engineering is the set of techniques that keep all three under control: serving tricks (KV caching, paging, prefix reuse), model architecture (sparse, local and recurrent attention; position extrapolation) and harness policy (truncation, compaction, externalized memory, sub-agents).
 
 **Key questions this sheet answers.**
 
@@ -33,26 +29,26 @@ Context engineering is the discipline of deciding what an agent's model sees on 
 
 **Which lectures cover it.**
 
-- **L3 (Long-context agents, Neubig)** is the main lecture. It covers context growth, inference phases, attention cost, long-context architectures, position encodings and training, KV/prompt caching and compaction with continuation-based evaluation.
+- **L3 (Long-context agents)** is the main lecture. It covers context growth, inference phases, attention cost, long-context architectures, position encodings and training, KV/prompt caching and compaction with continuation-based evaluation.
 - **L1 (Agents)** frames "coherence over long context" as a core capability, solved by harness engineering (compaction, memory lookup, sub-agent delegation) and by long-context training. It also names vLLM and SGLang as the KV-cache-reusing inference layer.
 - **L4 (Memory and skills)** treats the context window as one place to store what the agent learned, contrasted with external artifacts and weights, and shows progressive disclosure for skills.
 - **L5 (Planning)** shows a real compaction (128k → 14k tokens) followed by a poor decision, sub-agent delegation (`launch_subagent`, RAO) and the warning that summary handoffs can drop needed context.
 - **L6 (Coding agents)** defines a harness as prompts + tools + agent loop + context management, and shows long-context mid-training for code (Qwen2.5-Coder 8K → 32K with YaRN to 128K).
 - **L7 (Computer-use agents)** shows interleaved screenshot tokens as a fast-growing context and notes that long contexts are expensive in prefill.
 - **L10 (Deep research agents)** shows retrieved text becoming context at every step and that BrowseComp accuracy rises with the context budget (8K → 128K) in Tongyi DeepResearch; it also mentions cached tool results for efficient RL rollouts.
-- **L12 (RL systems, Gandhi)** carries KV and prefix caching into the RL sampler and trainer, and shows that compaction and reasoning-stripping templates break sequence extension, so rollouts should travel token-in, token-out (sections 11–12).
+- **L12 (RL systems)** carries KV and prefix caching into the RL sampler and trainer, and shows that compaction and reasoning-stripping templates break sequence extension, so rollouts should travel token-in, token-out (sections 11–12).
 - **L14 (OpenHands)** shows a production condenser over an append-only event log, plus skills, MCP tools and the single-agent choice as context decisions (sections 13–14, M9).
-- **L15 (Orchestration and monitoring, Fried)** replaces the transcript with typed shared state, so code assembles each node's context; checkpoints make that state durable (section 15).
+- **L15 (Orchestration and monitoring)** replaces the transcript with typed shared state, so code assembles each node's context; checkpoints make that state durable (section 15).
 
 **Prerequisites.** You should know what a token is, the basic agent loop (think, call a tool, read the result) and the outline of a transformer. Matrix multiplication and big-O notation help for the cost sections. No GPU programming is needed.
 
 **Suggested reading path.** Read Core concepts sections 1–3 for the cost picture, then 4–5 for KV and prefix caching. If you build harnesses rather than models, skim 6–7 and read 8–10 closely. Then do the Hands-on programs, work through the checklist, and test yourself with the practice questions. The Mechanics section is the reference for derivations when a number looks surprising.
 
-**Newer lectures.** Three later lectures move context engineering out of the serving stack and into training and frameworks. **L12 (RL systems, Gandhi)** shows the same KV and prefix caches inside the RL sampler, where GRPO groups share prompts and every weight update can invalidate the cache; it also shows that compaction breaks the "sequence extension" property and so raises training cost. **L14 (OpenHands)** gives a production condenser (`LLMSummarizingCondenser` with `max_size` and `keep_first`) that rewrites only the LLM's view while the full event log is kept, and treats skills as instructions loaded on demand. **L15 (Orchestration, Fried)** shows a different answer altogether: in an explicit workflow, typed shared state decides what each model call sees, so context is assembled by code per node instead of accumulated in one transcript. Core concepts sections 11–15 cover this material; the L12, L14 and L15 notes under Across the lectures, Mechanics M9 (the condenser's rhythm and cache cost), the L12–L15 patterns, Landscape rows, open problems 10–12, new glossary terms and practice questions 16–22 extend it.
+**Newer lectures.** Three later lectures move context engineering out of the serving stack and into training and frameworks. **L12 (RL systems)** shows the same KV and prefix caches inside the RL sampler, where GRPO groups share prompts and every weight update can invalidate the cache; it also shows that compaction breaks the "sequence extension" property and so raises training cost. **L14 (OpenHands)** gives a production condenser (`LLMSummarizingCondenser` with `max_size` and `keep_first`) that rewrites only the LLM's view while the full event log is kept, and treats skills as instructions loaded on demand. **L15 (Orchestration)** shows a different answer altogether: in an explicit workflow, typed shared state decides what each model call sees, so context is assembled by code per node instead of accumulated in one transcript. Core concepts sections 11–15 cover this material; the L12, L14 and L15 notes under Across the lectures, Mechanics M9 (the condenser's rhythm and cache cost), the L12–L15 patterns, Landscape rows, open problems 10–12, new glossary terms and practice questions 16–22 extend it.
 
-**Lecture 18.** L18 (Multi-agent systems, Vaduguru) treats context as the first limit of a single stream. It adds RAO's evidence that delegation substitutes for window size, and shared context through blackboards and DeLM's append-only typed log. See section 16, "L18 · Multi-agent systems" under Across the lectures, and open problem 13. L17 adds nothing specific to this topic; see T15.
+**Lecture 18.** L18 (Multi-agent systems) treats context as the first limit of a single stream. It adds RAO's evidence that delegation substitutes for window size, and shared context through blackboards and DeLM's append-only typed log. See section 16, "L18 · Multi-agent systems" under Across the lectures, and open problem 13. L17 adds nothing specific to this topic; see T15.
 
-**Lecture 21.** L21 (Search and Planning, Koh) adds Recursive Language Models, which keep a long prompt in a REPL instead of the window, RAO's delegation results at 256K context, and search traces and imagined rollouts that grow the context. See "L21 · Search and planning" under Across the lectures; T5 covers the search itself.
+**Lecture 21.** L21 (Search and Planning) adds Recursive Language Models, which keep a long prompt in a REPL instead of the window, RAO's delegation results at 256K context, and search traces and imagined rollouts that grow the context. See "L21 · Search and planning" under Across the lectures; T5 covers the search itself.
 
 ## Concept map
 
@@ -69,7 +65,7 @@ This section builds the topic in sixteen steps. Steps 1–10 run from why agent 
 
 An **agent loop** repeatedly calls a language model with the full transcript so far. The **context** (or prompt) of call *t* is everything the model reads on that call: the system prompt, tool definitions, the user's request, and every earlier reasoning step, tool call and tool result. A **token** is the unit the model reads, roughly three-quarters of an English word. The model has no memory between calls, so the harness must resend history each time.
 
-L3 (Neubig) writes the input of call *t* as "fixed prefix + history before call *t*". In the slide's example the prefix is 6K tokens and each step adds 5K tokens (the model's output plus the tool result). The five calls read 6K, 11K, 16K, 21K and 26K tokens, for 80K cumulative input tokens. History grew by 20K tokens, but the model processed 80K. This is "quadratic input from linear history growth": if each step adds Δ tokens to a prefix of P tokens, *T* calls read T·P + Δ·T(T−1)/2 tokens in total.
+L3 writes the input of call *t* as "fixed prefix + history before call *t*". In the slide's example the prefix is 6K tokens and each step adds 5K tokens (the model's output plus the tool result). The five calls read 6K, 11K, 16K, 21K and 26K tokens, for 80K cumulative input tokens. History grew by 20K tokens, but the model processed 80K. This is "quadratic input from linear history growth": if each step adds Δ tokens to a prefix of P tokens, *T* calls read T·P + Δ·T(T−1)/2 tokens in total.
 
 The quadratic term dominates quickly. With P = 6K and Δ = 5K, 10 calls read 285K tokens, 30 calls read 2.36M and 60 calls read 9.2M (see the Hands-on program). Manus reports that a typical task takes around 50 tool calls and that its input-to-output token ratio is around 100:1. Beyond the lecture: Anthropic reports that agents use about 4× more tokens than chat, and multi-agent systems about 15×.
 
@@ -362,8 +358,8 @@ Common misconception: "Compaction is summarization." Summarization is one replac
 
 **What the lectures say about the trade-offs.**
 
-- L5 (Gandhi) presents RAO, where the agent calls `launch_subagent(goal)` to run a copy of itself on a subtask, recursively. Each node is scored on its own task plus how often its children succeeded. Trained only on medium tasks, it learns to delegate deeper on hard ones. L5 also cites Recursive Language Models (Zhang et al., 2025) and ADaPT (Prasad et al., 2024).
-- L5 (Neubig) warns against fixed role decompositions for coding: roles are fixed before the task arrives, and *handoffs are summary reports, which can drop context the next agent needs*. A sub-agent report is a compaction, with all of section 9's risks.
+- L5 presents RAO, where the agent calls `launch_subagent(goal)` to run a copy of itself on a subtask, recursively. Each node is scored on its own task plus how often its children succeeded. Trained only on medium tasks, it learns to delegate deeper on hard ones. L5 also cites Recursive Language Models (Zhang et al., 2025) and ADaPT (Prasad et al., 2024).
+- L5 warns against fixed role decompositions for coding: roles are fixed before the task arrives, and *handoffs are summary reports, which can drop context the next agent needs*. A sub-agent report is a compaction, with all of section 9's risks.
 - Beyond the lecture, Anthropic's research system (a Claude Opus 4 lead with Claude Sonnet 4 sub-agents) outperformed single-agent Claude Opus 4 by 90.2% on its internal research evaluation, but multi-agent systems used about 15× the tokens of chat. Token usage alone explained 80% of the performance variance on BrowseComp. Isolation buys breadth with tokens; it does not make work cheaper.
 
 A sub-agent fits when subtasks are independent, exploration-heavy and summarizable (search, reading a large file, running a test sweep). It fits poorly when subtasks share tightly coupled state, such as editing interdependent files, where L5's "global state" open problem bites: cross-subtask constraints resist both decomposition and longer context.
@@ -384,7 +380,7 @@ Common misconception: "Multi-agent systems are always better at long tasks becau
 
 ### 11. KV and prefix caching inside the RL sampler
 
-An RL training loop for agents runs the same serving machinery as section 3, under conditions that make caching both more valuable and more fragile. L12 (Gandhi) splits an RL framework into two workloads. The *inference engine* (vLLM or SGLang) samples trajectories; it is decode-heavy, sequential and needs no gradients. The *trainer engine* (Megatron or FSDP2) recomputes log-probabilities and gradients; it is prefill-style, parallel and runs autograd. One training step is: sample, verify (rewards), forward, backward, then optimizer step plus weight sync back to the inference engine.
+An RL training loop for agents runs the same serving machinery as section 3, under conditions that make caching both more valuable and more fragile. L12 splits an RL framework into two workloads. The *inference engine* (vLLM or SGLang) samples trajectories; it is decode-heavy, sequential and needs no gradients. The *trainer engine* (Megatron or FSDP2) recomputes log-probabilities and gradients; it is prefill-style, parallel and runs autograd. One training step is: sample, verify (rewards), forward, backward, then optimizer step plus weight sync back to the inference engine.
 
 **Each inference optimization has a trainer counterpart.** L12 lists them side by side:
 
@@ -576,7 +572,7 @@ Common misconception: "Skills are free because they are optional." Always-on ski
 
 ### 15. State instead of transcript: context in explicit workflows
 
-L15 (Fried) gives a third answer to context growth. Sections 9–14 manage one growing transcript; an explicit workflow never builds one. The developer fixes the steps as a graph, the steps share a typed state object, and code assembles each model call's prompt from only the fields that step needs.
+L15 gives a third answer to context growth. Sections 9–14 manage one growing transcript; an explicit workflow never builds one. The developer fixes the steps as a graph, the steps share a typed state object, and code assembles each model call's prompt from only the fields that step needs.
 
 **The support example.** L15 uses LangGraph's "Thinking in LangGraph" email workflow. The shared state, "passed between nodes in the workflow":
 
@@ -633,7 +629,7 @@ Common misconception: "Workflows avoid context engineering." They move it from r
 
 ### 16. Context across agents: delegation, isolation and shared boards
 
-L18 (Vaduguru) names four limits of a single agent that "typically works in a single stream". The first is context management: "the entire interaction builds up in context". So a multi-agent design is partly a context design. For every agent you decide what it sees, what it returns, and what all agents share. Section 10 covered the isolation half; this section adds the shared half and L18's evidence.
+L18 names four limits of a single agent that "typically works in a single stream". The first is context management: "the entire interaction builds up in context". So a multi-agent design is partly a context design. For every agent you decide what it sees, what it returns, and what all agents share. Section 10 covered the isolation half; this section adds the shared half and L18's evidence.
 
 **Three context topologies.** The L18 systems fall into three shapes:
 
@@ -667,7 +663,7 @@ Context engineering is taught mainly in L3, but nearly every other lecture eithe
 
 **L2 — Tool use: where observations come from.** L2 does not discuss context length directly, but it defines the tool results that become 37% of the prompt in L3's measurement. Its structured-output material also touches caching: constrained decoding precomputes and caches token-mask decisions for context-independent tokens and only checks context-dependent ones at run time. The lesson carries over: cache whatever does not depend on the changing part.
 
-**L3 — Long-context agents: the core lecture.** L3 (Neubig) supplies almost all the mechanisms and numbers here. It measures growth (80K cumulative tokens after five calls; 77,922 mean tokens across 1,500 OpenHands sessions), splits the problem into capacity and efficiency, and then covers the whole stack: prefill/decode and serving metrics, attention and its local, recurrent, sparse and compressed variants, 2026 hybrid models, position encodings from sinusoids to YaRN and NoPE, long-context data and context parallelism, KV and prompt caching (PagedAttention, RadixAttention, cache-aware routing, API prices), and finally compaction as state estimation with continuation-based evaluation. Its closing slide stacks the ideas as growth, inference, architecture, caching and compaction.
+**L3 — Long-context agents: the core lecture.** L3 supplies almost all the mechanisms and numbers here. It measures growth (80K cumulative tokens after five calls; 77,922 mean tokens across 1,500 OpenHands sessions), splits the problem into capacity and efficiency, and then covers the whole stack: prefill/decode and serving metrics, attention and its local, recurrent, sparse and compressed variants, 2026 hybrid models, position encodings from sinusoids to YaRN and NoPE, long-context data and context parallelism, KV and prompt caching (PagedAttention, RadixAttention, cache-aware routing, API prices), and finally compaction as state estimation with continuation-based evaluation. Its closing slide stacks the ideas as growth, inference, architecture, caching and compaction.
 
 **L4 — Memory and skills: context as one of three stores.** L4 places the context window in a table with external artifacts and model weights. The context window has high fidelity to what happened but is costly, noisy and "does not decide what matters". External artifacts are inspectable and retrievable but must be induced and maintained. Its progressive-disclosure design for skills (metadata always loaded, body loaded on trigger, bundled files read on demand) is context engineering applied to instructions rather than history.
 
@@ -692,7 +688,7 @@ Context engineering is taught mainly in L3, but nearly every other lecture eithe
 
 ### L12 · RL systems: the training side of the cache
 
-L12 (Gandhi) takes the serving machinery of L3 into the RL loop, and two of L3's assumptions stop holding. L3 treats KV and prefix caching as pure cost tools under fixed weights. In RL the weights change after every optimizer step, so the prefix cache is warm within one policy version and cold after each sync; SGLang's weight-update calls flush it by default (section 11). With async RL and in-place pausing, one trajectory can even mix KV from two policies, which turns cache policy into part of the off-policy correction that L12's staleness and `importance_weight_max` metrics track.
+L12 takes the serving machinery of L3 into the RL loop, and two of L3's assumptions stop holding. L3 treats KV and prefix caching as pure cost tools under fixed weights. In RL the weights change after every optimizer step, so the prefix cache is warm within one policy version and cold after each sync; SGLang's weight-update calls flush it by default (section 11). With async RL and in-place pausing, one trajectory can even mix KV from two policies, which turns cache policy into part of the off-policy correction that L12's staleness and `importance_weight_max` metrics track.
 
 L3 also shows that compaction breaks the serving cache. L12 adds a second bill: compaction breaks the sequence extension property, so one trajectory becomes several training datums whose repeated task and summary tokens "have zero direct loss, but still require context computation". The rule "Preserve exact prefixes and concatenate for as long as practical" is section 5's cache rule restated for the trainer. Section 12's simulation puts numbers on it: compacting every 2 turns cut sampler prefill by about a third but cost 55% more trainer tokens.
 
@@ -712,7 +708,7 @@ The automation half reframes context as an input to be assembled. An automation 
 
 ### L15 · Orchestration: context assembled by code
 
-L15 (Fried) moves context decisions from run time to design time (section 15). In an explicit workflow, typed shared state passes between nodes, and each node's prompt is built from the fields it reads. The trade-off slide names the price directly: "Information flow has to be explicitly managed." A single agent avoids that price by keeping everything in one context window, which is exactly the growth that sections 1–9 then have to manage.
+L15 moves context decisions from run time to design time (section 15). In an explicit workflow, typed shared state passes between nodes, and each node's prompt is built from the fields it reads. The trade-off slide names the price directly: "Information flow has to be explicitly managed." A single agent avoids that price by keeping everything in one context window, which is exactly the growth that sections 1–9 then have to manage.
 
 L15 connects backwards on its first slide: skills (L4), planning and decomposition (MACU, RAO, RLM in L5 and L12) and automations (L14) all add structure around agent actions. Its efficiency argument is also a context argument. A step that only polls needs code, and a classification step can use a smaller model with a short prompt, so many calls never see the long context at all. Checkpointing makes the state durable: saved search results let a crashed generation restart without searching again, the workflow analogue of OpenHands' event log.
 
@@ -722,7 +718,7 @@ L15 does not contradict L14's single-agent advice; its own comparison slide cite
 
 ### L18 · Multi-agent systems: what each agent sees
 
-L18 (Vaduguru) is a multi-agent lecture, but its first argument is a context argument. Of the four single-stream limits on slide 4, "context management" comes first, and the L18 notes map it to one fix: subagents with fresh contexts. The other three limits (serial execution, lack of specialization, limited exploration) belong to T5 and T13. Section 16 holds the concepts; this note places them against earlier lectures.
+L18 is a multi-agent lecture, but its first argument is a context argument. Of the four single-stream limits on slide 4, "context management" comes first, and the L18 notes map it to one fix: subagents with fresh contexts. The other three limits (serial execution, lack of specialization, limited exploration) belong to T5 and T13. Section 16 holds the concepts; this note places them against earlier lectures.
 
 **It supplies the evidence L5 lacked.** L5 introduced RAO's `launch_subagent` and warned that summary handoffs drop context. L18 adds RAO's 8K-context table (0.24 → 0.95 overall) and the curve where a recursive 8K agent matches a single 40K agent. It also shows MACU's gains growing with task length. On Odysseys, which runs to 500 actions, the single agent stalls near 8% while the multi-agent system passes 32% (8.5 → 34.0 in the table). On OSWorld and Online-Mind2Web, where curves flatten by about 100 actions, the gain is small. Read together: isolation pays when one stream would outgrow its window.
 
@@ -736,7 +732,7 @@ L18's second part treats a human user as another agent and trains against user s
 
 ### L21 · Search and planning: the prompt as data, and the length of a search
 
-L21 (Jing Yu Koh, guest) is a search lecture; T5 holds its general search and decomposition material. Three threads bear on context: a long input kept outside the window, subtasks isolated in child contexts, and search that grows the context.
+L21 is a search lecture; T5 holds its general search and decomposition material. Three threads bear on context: a long input kept outside the window, subtasks isolated in child contexts, and search that grows the context.
 
 **RLM: the prompt is data, not context.** In Recursive Language Models (Zhang, Kraska & Khattab), the root LM never reads the long input. The input is loaded as a variable (`prompt = long_document`) in a persistent REPL. The root writes code to inspect, filter, split and compute over it, and that code can call an LM on selected snippets. Those subcalls can themselves be RLMs; in the evaluated implementation they run sequentially. The appendix figure shows the computation change: the root prints the first 100 characters of a book, splits it by "Chapter", sends each part to a depth-1 RLM with a focused question, and assembles their structured returns. "Recursive calls isolate context and return structured intermediate results."
 
@@ -1823,7 +1819,7 @@ Every link below was checked; start with the core papers for the mechanisms, the
 
 ## Related
 
-- Course index: [[CMU 11-768 AI Agents - Course Index]]
+- Course index: [[Course Index]]
 - Lecture: [[L03 - Long-Context Agents]]
 - Lecture: [[L06 - Coding Agents]]
 - Lecture: [[L10 - Deep Research Agents]]
@@ -1835,4 +1831,4 @@ Every link below was checked; start with the core papers for the mechanisms, the
 - [[Context Engineering - Concepts and Tutorials]]
 - [[DeepSeek-V4 a million-token context that agents can actually use]]
 
-[[T02 - Tool Calling, Schemas, MCP and Constrained Decoding|← T2]] · [[CMU 11-768 AI Agents - Course Index|Course index]] · [[T04 - Agent Memory and Skills|T4 →]]
+[[T02 - Tool Calling, Schemas, MCP and Constrained Decoding|← T2]] · [[Course Index|Course index]] · [[T04 - Agent Memory and Skills|T4 →]]

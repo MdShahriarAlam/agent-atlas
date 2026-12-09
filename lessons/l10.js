@@ -91,8 +91,8 @@
     {
       short: 'One search', tag: 'step', title: 'Simple questions need one search',
       show: ['user', 'agent', 'search'],
-      callouts: { search: 'CMU LTI profile → GHC 5507' },
-      flows: [['user', 'agent', 'req', "Akari Asai's office number?", "A single authoritative source answers it."], ['agent', 'search', 'req', 'one query', "Classic retrieval-augmented generation: retrieve once, copy the answer."], ['search', 'agent', 'res', 'GHC 5507', "One search, done."]],
+      callouts: { search: 'faculty page → room 5507' },
+      flows: [['user', 'agent', 'req', "A professor's office number?", "A single authoritative source answers it."], ['agent', 'search', 'req', 'one query', "Classic retrieval-augmented generation: retrieve once, copy the answer."], ['search', 'agent', 'res', 'GHC 5507', "One search, done."]],
       metrics: { Accuracy: '—', Searches: '1', Context: '—', Citations: '—' },
       text: `<p>A <b>deep research agent</b> answers questions whose answer cannot be found in one place. It must plan, issue many searches, read and compare sources, notice gaps, search again, and write a synthesis with citations.</p>`,
       key: `RAG handles lookup. Deep research is for questions with no single page that holds the answer.`,

@@ -1,18 +1,14 @@
 ---
 tags: [cmu-ai-agents, ai-llms, topic-deep-dive, agents, human-agent-interaction, evaluation, future-of-work]
-aliases: ["CMU T15", "Human–Agent Interaction and Agents for Real-World Work"]
-source: "CMU 11-768 AI Agents, Fall 2026 — lecture slides and cited papers"
+aliases: ["Human–Agent Interaction and Agents for Real-World Work"]
 ---
 
 # Topic 15 · Human–Agent Interaction and Agents for Real-World Work
 
-[[T14 - Agent Safety and Security - Sandboxes, Permissions, Injection and Monitoring|← T14]] · [[CMU 11-768 AI Agents - Course Index|Course index]] · [[T16 - Test-Time Search and Compute Scaling for Agents|T16 →]]
+[[T14 - Agent Safety and Security - Sandboxes, Permissions, Injection and Monitoring|← T14]] · [[Course Index|Course index]] · [[T16 - Test-Time Search and Compute Scaling for Agents|T16 →]]
 
-> [!abstract] CMU 11-768 AI Agents (Fall 2026) · Topic deep dive
+> [!abstract] Topic deep dive
 > **Draws on:** [[L07 - Computer Use Agents]], [[L10 - Deep Research Agents]], [[L13 - Agent Safety]], [[L14 - OpenHands]], [[L17 - AI Agents for Human Work]], [[L18 - Multi-agent Systems]], [[L19 - Human-AI Collaboration]], [[L22 - How to Trust Your AI Agents]]
-> **Source:** course lecture slides plus the papers listed in References.
-
-Deep dive · draws on lectures L7, L10, L13, L14, L17, L18, L19, L22 · 11-768 AI Agents, Fall 2026
 
 ## Overview
 
@@ -33,13 +29,13 @@ Human–agent interaction and agents for real-world work is the study of how age
 
 **Which lectures cover it.**
 
-- **L17 (Zora Wang, "AI Agents for Human Work")** is the main lecture: the reality check, the task / environment / evaluation triad, and "capable agents are not enough" (collaboration, efficiency, safety, joy of work, labour market).
-- **L18 (Vaduguru, multi-agent systems)** supplies the training side: human–agent interaction as a two-agent, partially observed problem; user simulators; PPP's three-part reward; simulator collapse; Generative Agents and agentic marketplaces as simulations of people.
+- **L17 ("AI Agents for Human Work")** is the main lecture: the reality check, the task / environment / evaluation triad, and "capable agents are not enough" (collaboration, efficiency, safety, joy of work, labour market).
+- **L18 (multi-agent systems)** supplies the training side: human–agent interaction as a two-agent, partially observed problem; user simulators; PPP's three-part reward; simulator collapse; Generative Agents and agentic marketplaces as simulations of people.
 - **L7 (computer use)** gives the environments and judge-error arithmetic; **L10 (deep research)** gives expert rubrics and DR Tulu's evolving rubrics; **L13 (safety)** gives confirmation, stop controls and alert fatigue; **L14 (OpenHands)** gives interfaces (CLI, IDE, GUI, integrations) and the "Code with Me or for Me?" human study; **L15 (orchestration)** gives the human-approval interrupt as a workflow node.
 
-**Lecture 19.** L19 (Valerie Chen, Stanford, "Rethinking Human-AI Collaboration in the Agentic Era") is a second core lecture for this topic. It moves from simulated to real users: mixed-initiative guidelines mapped onto before / during / after (Core concept 10), proactive agents and timing (11), learning from implicit interaction with PULSE, critics and real-time RL (12, Mechanics 11), and downstream effects on comprehension, maintainability and upskilling (13).
+**Lecture 19.** L19 ("Rethinking Human-AI Collaboration in the Agentic Era") is a second core lecture for this topic. It moves from simulated to real users: mixed-initiative guidelines mapped onto before / during / after (Core concept 10), proactive agents and timing (11), learning from implicit interaction with PULSE, critics and real-time RL (12, Mechanics 11), and downstream effects on comprehension, maintainability and upskilling (13).
 
-**Lecture 22.** L22 (Karthik Narasimhan, guest, Princeton, "How to Trust Your AI Agents") is mainly an evaluation lecture (T9), but its second pillar, trust between person and agent, belongs here. It adds calibrated reliance, show-your-work evidence, targeted human attention and earned autonomy levels 1–5 (Core concept 14, Mechanics 12).
+**Lecture 22.** L22 ("How to Trust Your AI Agents") is mainly an evaluation lecture (T9), but its second pillar, trust between person and agent, belongs here. It adds calibrated reliance, show-your-work evidence, targeted human attention and earned autonomy levels 1–5 (Core concept 14, Mechanics 12).
 
 **Prerequisites.** The agent loop and benchmarks (T1), computer-use environments (T7), rubric rewards and verifiers (T12), basic policy-gradient RL (T11), and evaluation methodology in general (T9). Multi-agent coordination beyond the human case lives in T5; safety controls in T14.
 
@@ -253,7 +249,7 @@ A collaboration benchmark scores the human–agent *pair*, not the agent alone, 
 
 **Field studies with real developers.** L14's "Code with Me or for Me?" (Chen, Talwalkar, Brennan and Neubig, 2025) is the first controlled comparison of a copilot with an agent: 20 regular Copilot users on Python tasks. The agent (OpenHands) raised correctness from about 0.25 to about 0.60 and cut active effort from about 25 to about 12.5 minutes. The paper's caveat is that users may not fully understand what the agent did, which is why IDEs, GUIs and PR integrations invest in diffs, previews and review.
 
-**Collaboration as a two-agent problem.** L18 (Vaduguru) recasts human–agent interaction as a multi-agent system with private observations. SWEET-RL's collaborative benchmark (ColBench) has two task types: *backend programming*, where the human holds a hidden reference function and the agent must ask clarifying questions before submitting code checked by unit tests; and *frontend design*, where the human holds a reference web page and the agent iterates on drafts scored by image similarity. Because the human knows what the agent needs, the agent's job includes eliciting it.
+**Collaboration as a two-agent problem.** L18 recasts human–agent interaction as a multi-agent system with private observations. SWEET-RL's collaborative benchmark (ColBench) has two task types: *backend programming*, where the human holds a hidden reference function and the agent must ask clarifying questions before submitting code checked by unit tests; and *frontend design*, where the human holds a reference web page and the agent iterates on drafts scored by image similarity. Because the human knows what the agent needs, the agent's job includes eliciting it.
 
 **What to measure.** Combining L14, L17 and L18 gives a practical scorecard for any collaboration study:
 
@@ -271,7 +267,7 @@ A collaboration benchmark scores the human–agent *pair*, not the agent alone, 
 
 ### 8. User simulators and training from simulated interaction
 
-A **user simulator** is a model, usually an LLM with a persona and a goal, that plays the human so an agent can be trained or evaluated without real people in every episode. L18 (Vaduguru) explains why it is needed and how it fails.
+A **user simulator** is a model, usually an LLM with a persona and a goal, that plays the human so an agent can be trained or evaluated without real people in every episode. L18 explains why it is needed and how it fails.
 
 **Why simulate.** RL needs thousands of episodes (T11). Running each with a real person is slow, expensive and unrepeatable. From the agent's point of view the simulator is simply the environment, so the quality of training depends on how human-like it is.
 
@@ -323,7 +319,7 @@ Even a capable, collaborative agent can fail at work if it is too slow or costly
 
 ### 10. Mixed-initiative interaction, from 2019 guidelines to agents (before / during / after)
 
-L19 (Valerie Chen, Stanford) argues that in the agentic era an agent is judged by the **process** it supports, not only by its final output. Her coffee-shop case makes the point. A user asks a data-science agent whether to open a coffee shop in Seattle using provided data, approves a three-step plan, and then sees one of two trajectories.
+L19 argues that in the agentic era an agent is judged by the **process** it supports, not only by its final output. Her coffee-shop case makes the point. A user asks a data-science agent whether to open a coffee shop in Seattle using provided data, approves a three-step plan, and then sees one of two trajectories.
 
 - **Trajectory A (end-to-end).** The agent works alone and returns 270 words plus 770 lines of code. Something is wrong, so the user must read everything and ask "What did you do for…?". All verification lands on the human, at the end.
 - **Trajectory B (collaborative).** The agent does part of the work, shows initial data statistics, and asks "Is that correct? By the way, how is this data collected?". The user checks cheaply and adds domain context.
@@ -418,7 +414,7 @@ Agent users' small extension edge comes mostly from starting with more complete 
 
 ### 14. Trust between people and agents: evidence, attention and earned autonomy
 
-L22 (Karthik Narasimhan, guest, Princeton) opens with a poll (slide 2). On the left, **Review every line**: "Who reads everything an agent writes before using it?" Its cost is your hours. On the right, **YOLO**: "Who has merged or sent agent output they didn't fully read?" Its cost is silent errors. A bar beneath runs from "All human time" to "All risk", and the middle card asks "What goes in the middle?" Most practitioners answer yes to both at different times, which shows there is no principled middle yet. This subsection covers L22's answer on the human side; the measurement side (the verification ladder, pass^k, continuous evaluation, outcome versus process scoring) is in T9.
+L22 opens with a poll (slide 2). On the left, **Review every line**: "Who reads everything an agent writes before using it?" Its cost is your hours. On the right, **YOLO**: "Who has merged or sent agent output they didn't fully read?" Its cost is silent errors. A bar beneath runs from "All human time" to "All risk", and the middle card asks "What goes in the middle?" Most practitioners answer yes to both at different times, which shows there is no principled middle yet. This subsection covers L22's answer on the human side; the measurement side (the verification ladder, pass^k, continuous evaluation, outcome versus process scoring) is in T9.
 
 **Why the middle is urgent now.** L22's thesis is "Generation is cheap. Verification is expensive." Slide 15 sketches human time against task length ("a sketch, not data"): time to generate is almost flat, while time to verify crosses it early and climbs steeply. Two causes are named: errors are subtle ("hard for a person to spot") and there is too much output ("more than anyone can review"). With 50% time horizons doubling every 4–7 months (slide 14, after METR), review load grows faster than the work it replaces. Mechanics 6 shows why this matters for value: review time sits directly in the break-even condition.
 
@@ -472,7 +468,7 @@ The human appears in almost every lecture, but usually as an assumption (the per
 
 **L1–L2 (agent loop, tools).** The loop is defined as observe → think → act until done, with the user only at the start and the end. L17 asks what that loop is *for*: which jobs, and with how much human involvement. In HAS terms, the L1 loop is an H1 design by default; T1's harness is where steering hooks and approval gates must later be inserted.
 
-**L3–L4 (context, memory, skills).** L17's NANDA barriers ("doesn't learn from our feedback", "too much manual context each time") are the L3–L4 problems seen from the customer's side. Agent Workflow Memory, Zora Wang's earlier work covered in L4, is one concrete answer: induce reusable workflows from past episodes. L13's OpenClaw incident adds a warning from L3: an instruction that lives only in context can be compacted away.
+**L3–L4 (context, memory, skills).** L17's NANDA barriers ("doesn't learn from our feedback", "too much manual context each time") are the L3–L4 problems seen from the customer's side. Agent Workflow Memory, covered in L4, is one concrete answer: induce reusable workflows from past episodes. L13's OpenClaw incident adds a warning from L3: an instruction that lives only in context can be compacted away.
 
 **L5 (planning, multi-agent).** Plan-then-execute creates natural checkpoints for human review. L18 generalises multi-agent coordination and shows its cost; L17's efficiency slide shows the redundancy of large agent systems. See T5 for coordination patterns.
 
@@ -490,7 +486,7 @@ The human appears in almost every lecture, but usually as an assumption (the per
 
 **L17 (Wang).** The organising lecture: reality check, the task / environment / evaluation triad, and "capable agents are not enough".
 
-**L18 (Vaduguru).** Recasts the human as another agent with private information, then trains against simulated humans. Its practical rule (always evaluate on held-out simulators and real users) is the training-side version of L17's construct-validity critique.
+**L18.** Recasts the human as another agent with private information, then trains against simulated humans. Its practical rule (always evaluate on held-out simulators and real users) is the training-side version of L17's construct-validity critique.
 
 **Where lectures disagree or pull in different directions.**
 
@@ -514,7 +510,7 @@ L19 is the third lecture in a row on humans and agents, and it moves the topic f
 
 **What stays unresolved.** No study yet rewards an agent for making its user more capable over months, and most participants are students or developers. See Open problems 11–12.
 
-### L22 · How to trust your AI agents (Narasimhan)
+### L22 · How to trust your AI agents
 
 L22 is an evaluation lecture with a human-factors ending. Its first two parts trace who supplies ground truth: human labels, environment reward (WebShop), developer tests (SWE-bench), and simulated users with final-state checks (τ-bench). They show that no rung yet checks a week of agent work (T9 covers this ladder, pass^k and continuous evaluation). Its third part, "two pillars", lands squarely in this topic. Pillar 2 defines trust as a property of the person and the agent together and asks what replaces line-by-line review (Core concept 14).
 
@@ -1436,7 +1432,7 @@ Every link below was checked against the paper's page or the course's verified l
 
 ## Related
 
-- Course index: [[CMU 11-768 AI Agents - Course Index]]
+- Course index: [[Course Index]]
 - Lecture: [[L07 - Computer Use Agents]]
 - Lecture: [[L10 - Deep Research Agents]]
 - Lecture: [[L13 - Agent Safety]]
@@ -1450,4 +1446,4 @@ Every link below was checked against the paper's page or the course's verified l
 - [[AI Agent Frameworks]]
 - [[4 Ways to Test ML Models in Production]]
 
-[[T14 - Agent Safety and Security - Sandboxes, Permissions, Injection and Monitoring|← T14]] · [[CMU 11-768 AI Agents - Course Index|Course index]] · [[T16 - Test-Time Search and Compute Scaling for Agents|T16 →]]
+[[T14 - Agent Safety and Security - Sandboxes, Permissions, Injection and Monitoring|← T14]] · [[Course Index|Course index]] · [[T16 - Test-Time Search and Compute Scaling for Agents|T16 →]]

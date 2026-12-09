@@ -1,18 +1,14 @@
 ---
 tags: [cmu-ai-agents, ai-llms, lecture-notes, agents, memory, skills]
-aliases: ["CMU L4", "11-768 Lecture 4", "Memory and Skills"]
-source: "CMU 11-768 AI Agents, Fall 2026 — lecture-04-memory-and-skills.pdf"
+aliases: ["Memory and Skills"]
 ---
 
 # Lecture 4 · Memory and Skills
 
-[[L03 - Long-Context Agents|← L3]] · [[CMU 11-768 AI Agents - Course Index|Course index]] · [[L05 - Planning and Task Decomposition|L5 →]]
+[[L03 - Long-Context Agents|← L3]] · [[Course Index|Course index]] · [[L05 - Planning and Task Decomposition|L5 →]]
 
-> [!info] CMU 11-768 AI Agents (Fall 2026) · Lecture 4 · Daniel Fried
-> **Source:** lecture slides `lecture-04-memory-and-skills.pdf` (course folder *CMU AI Agents 2026 Lectures*), expanded with added context and references.
+> [!info] Lecture 4
 > **Deep dives:** [[T04 - Agent Memory and Skills]]
-
-Daniel Fried · 11-768 AI Agents, Fall 2026 · source slides: lecture-04-memory-and-skills.pdf (46 slides)
 
 ## Overview
 
@@ -233,7 +229,7 @@ The update shows two things. Each new task moves the average by at most 1/(t+1),
 - **Use:** memory → select/retrieve → act → outcomes
 - **Maintain:** outcomes → add → repair → retire → memory
 
-**Textual skills: Agent Workflow Memory (AWM).** AWM (Wang et al., ICLR 2025; slides credit Zora Wang) induces text workflows. The example episode: "Tell me the number of reviews that our store received so far that mention the term 'satisfied'." The actions were `click("Marketing")`, `click("All Reviews")`, `fill(757, "satisfied")`, `click("Search")`, `send_msg_to_user("2")`.
+**Textual skills: Agent Workflow Memory (AWM).** AWM (Wang et al., ICLR 2025) induces text workflows. The example episode: "Tell me the number of reviews that our store received so far that mention the term 'satisfied'." The actions were `click("Marketing")`, `click("All Reviews")`, `fill(757, "satisfied")`, `click("Search")`, `send_msg_to_user("2")`.
 
 1. **Judge.** An LM evaluator predicts whether the final state is correct. If not, the episode is passed over.
 2. **Induce.** Few-shot prompting turns the episode into a workflow: "Task: Search for reviews matching '{term}'", with a reasoning comment ("To find reviews for {term}, I will search for '{term}' in the reviews page") and abstracted actions `click("All reviews")`, `fill(757, "{term}")`, `click("Search")`.
@@ -397,7 +393,7 @@ This section walks through all 46 slides in order, describing what each shows (i
 
 ### Slides 1–6 · Framing: what should persist, and where
 
-**Slide 1 — Memory and Skills.** Title slide: "How agents improve without starting over", Daniel Fried, 11-768 AI Agents, CMU Language Technologies Institute.
+**Slide 1 — Memory and Skills.** Title slide: "How agents improve without starting over".
 
 **Slide 2 — Shared task structure.** The slide is a two-row diagram. Each row is one web-shopping task drawn as a chain of boxed actions. Task 1, "Add Sony headphones to my wish list", runs goto store → find search box → fill("sony headphones") → click Search, then open Sony result → Add to Wish List. Task 2, "Find the wireless keyboard price range", runs goto store → find search box → fill("wireless keyboards") → click Search, then read result prices → report min–max. A blue bracket labels the first four boxes of both rows "SHARED SEARCH PROCEDURE"; a grey bracket labels the last two "TASK-SPECIFIC FINISH". The caption says "Lots of structure recurs in agent tasks." The only difference inside the shared part is the argument to fill, which is exactly the slot a parameterized skill will later expose.
 
@@ -481,7 +477,7 @@ This protocol is test-time learning with no separate training split. Its metric 
 
 **Slide 25 — The lifecycle of an induced skill.** Three rows of rounded boxes joined by red arrows. LEARN: episode (dashed) → judge → induce → admit → memory (shaded). USE: memory (shaded) → select/retrieve → act → outcomes (dashed). MAINTAIN: outcomes (dashed) → add → repair → retire → memory (shaded). Dashed boxes are data that come from the world; solid boxes are decisions; shaded boxes are the shared memory store. The rows chain into a loop: learning writes memory, use reads it and produces outcomes, and maintenance turns outcomes back into memory edits. Later slides carry a small breadcrumb (for example "LEARN judge → induce → admit" with one box highlighted) to say which stage they address. Use this slide as the index for the rest of the lecture.
 
-**Slide 26 — Inducing textual representations of skills.** Breadcrumb: LEARN with induce highlighted. A photo credits Zora Wang (first author of AWM and ASI). Left, an episode panel: the NL query "Tell me the number of reviews that our store received so far that mention the term 'satisfied'", then five actions with coloured backgrounds: click("Marketing") and click("All Reviews") in purple, fill(757, "satisfied") and click("Search") in orange, send\_msg\_to\_user("2") in grey. A pink "Memory" tag sits beside the actions, showing the agent already had memory in context. Below, a Judge box asks "Final state predicted to be correct?" with YES ▸ continuing and NO ▾ pass. Centre, "Few-Shot Prompting → LM → Induce". Right, the induced workflow: "Task: Search for reviews matching '{term}'", "Actions:", a comment "# To find reviews for {term}, I will search for '{term}' in the reviews page", then click("All reviews"), fill(757, "{term}"), click("Search"). An arrow sends it to a pink Memory oval.
+**Slide 26 — Inducing textual representations of skills.** Breadcrumb: LEARN with induce highlighted. Left, an episode panel: the NL query "Tell me the number of reviews that our store received so far that mention the term 'satisfied'", then five actions with coloured backgrounds: click("Marketing") and click("All Reviews") in purple, fill(757, "satisfied") and click("Search") in orange, send\_msg\_to\_user("2") in grey. A pink "Memory" tag sits beside the actions, showing the agent already had memory in context. Below, a Judge box asks "Final state predicted to be correct?" with YES ▸ continuing and NO ▾ pass. Centre, "Few-Shot Prompting → LM → Induce". Right, the induced workflow: "Task: Search for reviews matching '{term}'", "Actions:", a comment "# To find reviews for {term}, I will search for '{term}' in the reviews page", then click("All reviews"), fill(757, "{term}"), click("Search"). An arrow sends it to a pink Memory oval.
 
 Notice what the inducer dropped. click("Marketing") is gone, perhaps judged task-specific navigation, and send\_msg\_to\_user("2") is gone because the answer is instance-specific. The literal "satisfied" became {term}, but the element id 757 stayed concrete. The colours hint at the two sub-routines that ASI will later split into separate functions (slide 30).
 
@@ -515,7 +511,7 @@ A teal call, search\_product('595', 'Macbook'), is labelled "Usable as a tool". 
 
 The docstring is not decoration. It becomes the tool description the model sees, so it plays the same routing role as the SKILL.md description on slide 9. The Examples line doubles as a test case. The single most important difference is who executes: with text the model re-generates each action; with code the runtime does.
 
-**Slide 30 — Inducing code skills.** Breadcrumb: LEARN with induce and admit highlighted; photo credit Zora Wang. The left half repeats slide 26's episode (the "satisfied" reviews query and its five actions) feeding Few-Shot Prompting → LM → Induce. The right half, labelled skills, shows two induced Python functions. search\_reviews(search\_box\_id, search\_button\_id, search\_term), docstring "Search for reviews with a specific term. Args: search\_box\_id: … Examples: search\_reviews('757', '704', 'great')", body fill(search\_box\_id, search\_term) and click(search\_button\_id). open\_marketing\_reviews(), docstring "Navigate to All Reviews under Marketing. Examples: open\_marketing\_reviews()", body click("Marketing") and click("All Reviews"). Below, a test panel re-solves the task with open\_marketing\_reviews() (purple), search\_reviews('757', '704', "satisfied") (orange) and send\_msg\_to\_user("2") (struck through). The Judge asks "Final state predicted to be correct? Skills used?" and on YES the skills go to Memory. Footer: after ASI (Wang et al., COLM 2025); lineage, Voyager grew a memory of code skills in Minecraft.
+**Slide 30 — Inducing code skills.** Breadcrumb: LEARN with induce and admit highlighted. The left half repeats slide 26's episode (the "satisfied" reviews query and its five actions) feeding Few-Shot Prompting → LM → Induce. The right half, labelled skills, shows two induced Python functions. search\_reviews(search\_box\_id, search\_button\_id, search\_term), docstring "Search for reviews with a specific term. Args: search\_box\_id: … Examples: search\_reviews('757', '704', 'great')", body fill(search\_box\_id, search\_term) and click(search\_button\_id). open\_marketing\_reviews(), docstring "Navigate to All Reviews under Marketing. Examples: open\_marketing\_reviews()", body click("Marketing") and click("All Reviews"). Below, a test panel re-solves the task with open\_marketing\_reviews() (purple), search\_reviews('757', '704', "satisfied") (orange) and send\_msg\_to\_user("2") (struck through). The Judge asks "Final state predicted to be correct? Skills used?" and on YES the skills go to Memory. Footer: after ASI (Wang et al., COLM 2025); lineage, Voyager grew a memory of code skills in Minecraft.
 
 Compare with slide 26: the purple and orange action groups each became a function, and the search button id 704 became a parameter. The struck-through send\_msg\_to\_user shows the test checks the path to the answer, not the instance-specific reply. The extra judge question, "Skills used?", blocks a subtle failure: a rewritten solution that succeeds by ignoring the new skill proves nothing about the skill.
 
@@ -1041,7 +1037,7 @@ All links below were checked; the first list covers every source the slides cite
 - [Not All Skills Help: Measuring and Repairing Agent Knowledge](https://arxiv.org/abs/2606.15390) — Wang et al., 2026 — skills that help one task type can hurt another.
 - [Reinforcement Learning for Self-Improving Agent with Skill Library (SAGE)](https://arxiv.org/abs/2512.17102) — Wang et al., ACL 2026 — rewarding skill reuse across paired tasks.
 - [Agentic Memory (AgeMem)](https://arxiv.org/abs/2601.01885) — Yu et al., ACL 2026 — RL-trained unified long- and short-term memory management.
-- Assignment 1, §1.4 "Load skills" — 11-768 course materials — the `invoke_skill` tool you implement.
+- Assignment 1, §1.4 "Load skills" — course materials — the `invoke_skill` tool you implement.
 
 ### Further reading
 
@@ -1062,9 +1058,9 @@ All links below were checked; the first list covers every source the slides cite
 
 ## Related
 
-- Course index: [[CMU 11-768 AI Agents - Course Index]]
+- Course index: [[Course Index]]
 - Topic deep dive: [[T04 - Agent Memory and Skills]]
 - [[Context Engineering - Concepts and Tutorials]]
 - [[DeepSeek-V4 a million-token context that agents can actually use]]
 
-[[L03 - Long-Context Agents|← L3]] · [[CMU 11-768 AI Agents - Course Index|Course index]] · [[L05 - Planning and Task Decomposition|L5 →]]
+[[L03 - Long-Context Agents|← L3]] · [[Course Index|Course index]] · [[L05 - Planning and Task Decomposition|L5 →]]

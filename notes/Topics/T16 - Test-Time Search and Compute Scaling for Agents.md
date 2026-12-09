@@ -1,18 +1,14 @@
 ---
 tags: [cmu-ai-agents, ai-llms, topic-deep-dive, agents, test-time-compute, search, evaluation]
-aliases: ["CMU T16", "Test-Time Search and Compute Scaling for Agents"]
-source: "CMU 11-768 AI Agents, Fall 2026 — lecture slides and cited papers"
+aliases: ["Test-Time Search and Compute Scaling for Agents"]
 ---
 
 # Topic 16 · Test-Time Search and Compute Scaling for Agents
 
-[[T15 - Human-Agent Interaction and Agents for Real-World Work|← T15]] · [[CMU 11-768 AI Agents - Course Index|Course index]]
+[[T15 - Human-Agent Interaction and Agents for Real-World Work|← T15]] · [[Course Index|Course index]]
 
-> [!abstract] CMU 11-768 AI Agents (Fall 2026) · Topic deep dive
+> [!abstract] Topic deep dive
 > **Draws on:** [[L05 - Planning and Task Decomposition]], [[L06 - Coding Agents]], [[L09 - RL Foundations]], [[L11 - Advanced RL]], [[L18 - Multi-agent Systems]], [[L20 - Search over Trajectories]], [[L21 - Search and Planning]], [[L22 - How to Trust Your AI Agents]]
-> **Source:** course lecture slides plus the papers listed in References.
-
-Deep dive · draws on lectures L5, L6, L9, L11, L18, L20, L21, L22 · 11-768 AI Agents, Fall 2026
 
 ## Overview
 
@@ -33,13 +29,13 @@ Test-time search is the practice of spending extra inference compute on one task
 
 **Which lectures cover it, and from what angle.**
 
-- **L20 (Fried, "Search over Trajectories")** is the core: repeated sampling, pass@k, coverage levers, verifiers, best-of-N, self-consistency as minimum Bayes risk, execution consensus, the imperfect-verifier ceiling, refinement and its limits, Parallel-Distill-Refine (PDR), Recursive Self-Aggregation (RSA), trajectory summaries with Recursive Tournament Voting (RTV), and harness search (Meta-Harness, WHALE).
-- **L21 (Koh, "Search and Planning")** moves from whole attempts to partial states: frontiers, Monte Carlo tree search (MCTS) with PUCT, Expert Iteration and AlphaGo Zero, Tree and Graph of Thoughts, Stream of Search, DeepSeek-Prover, LATS, web tree search with reset-and-replay, world models (RAP, WebDreamer, CWM) and decomposition (RLM, RAO, LLMCompiler, MACU, CAID).
+- **L20 ("Search over Trajectories")** is the core: repeated sampling, pass@k, coverage levers, verifiers, best-of-N, self-consistency as minimum Bayes risk, execution consensus, the imperfect-verifier ceiling, refinement and its limits, Parallel-Distill-Refine (PDR), Recursive Self-Aggregation (RSA), trajectory summaries with Recursive Tournament Voting (RTV), and harness search (Meta-Harness, WHALE).
+- **L21 ("Search and Planning")** moves from whole attempts to partial states: frontiers, Monte Carlo tree search (MCTS) with PUCT, Expert Iteration and AlphaGo Zero, Tree and Graph of Thoughts, Stream of Search, DeepSeek-Prover, LATS, web tree search with reset-and-replay, world models (RAP, WebDreamer, CWM) and decomposition (RLM, RAO, LLMCompiler, MACU, CAID).
 - **L5 (planning)** supplies explicit plans, replanning budgets and the "thinking versus acting" result: at matched tokens, taking more environment steps beat both longer reasoning and per-step best-of-N.
 - **L6 (coding agents)** supplies tests as verifiers, the Codex reranking gap and SWE-Gym's learned verifier.
 - **L9 and L11 (RL)** supply the training side: pass@1 versus pass@k, sharpening and diversity collapse, and rejection sampling as policy improvement.
 - **L18 (multi-agent systems)** supplies debate and team@k versus pass@k at equal compute.
-- **L22 (Narasimhan)** supplies pass^k reliability and the warning that verification, not generation, becomes the bottleneck once generation is cheap.
+- **L22** supplies pass^k reliability and the warning that verification, not generation, becomes the bottleneck once generation is cheap.
 
 **Prerequisites.** The agent loop and harness (T1), basic probability (independent trials, binomial and geometric series, Bayes' rule), and the vocabulary of policy, value and reward (T11). Familiarity with verifiers (T12) and evaluation metrics (T9) helps but is not required; the needed parts are restated here.
 
@@ -169,7 +165,7 @@ The pattern is consistent with L18's debate table (Du et al., ICML 2024): single
 
 PDR and RSA use agreement between candidates as a feedback signal without a verifier: self-consistency turned into a refinement input. They are close cousins of multi-agent debate, and inherit its weakness: sharing correlates attempts and can erase the diversity that breadth paid for.
 
-**Agent-scale sharing: summaries and tournaments.** Agent trajectories break the short-answer methods. A SWE-bench run is tens of thousands of tokens; patches differ textually; a judge cannot read sixteen runs in one context. Kim et al. (2026, "Scaling Test-Time Compute for Agentic Coding", co-authored by Fried) change the representation. An LLM turns each trajectory into a structured summary (key discoveries, solution approach, failure modes). *Recursive Tournament Voting* (RTV) then splits N summaries into groups of G, asks a judge V times per group, advances the majority winner and repeats. In L20's figure (N = 4, G = 2, V = 8) the only correct rollout wins its first match 6–2 and then the final.
+**Agent-scale sharing: summaries and tournaments.** Agent trajectories break the short-answer methods. A SWE-bench run is tens of thousands of tokens; patches differ textually; a judge cannot read sixteen runs in one context. Kim et al. (2026, "Scaling Test-Time Compute for Agentic Coding") change the representation. An LLM turns each trajectory into a structured summary (key discoveries, solution approach, failure modes). *Recursive Tournament Voting* (RTV) then splits N summaries into groups of G, asks a judge V times per group, advances the majority winner and repeats. In L20's figure (N = 4, G = 2, V = 8) the only correct rollout wins its first match 6–2 and then the final.
 
 The same summaries feed the next round. On 100 SWE-bench tasks, mean rollout success before final selection went from 69.87 to 70.87 (Claude-4.5-Sonnet) when conditioned on one prior summary, to 75.06 on K random summaries, and to 78.06 on K summaries chosen by RTV; Gemini-3.1-Pro went from 72.69 to 73.75, 76.94 and 79.25. Because the metric is measured before final selection, the gain is in the rollouts themselves. Headline results with Claude-4.5-Opus: SWE-bench Verified 70.9% → 77.6% and Terminal-Bench v2.0 46.9% → 59.1%. The authors frame long-horizon test-time scaling as *representation, selection and reuse*.
 
@@ -316,11 +312,11 @@ The course builds test-time search in three layers: L5 and L6 introduce the ingr
 
 **L18 (multi-agent systems): communication as search with shared state.** L18 measures what talking between attempts is worth at equal compute. Debate beat majority voting on Du et al.'s arithmetic (81.8% against 69.0%), while single-agent reflection hurt on grade-school math. Park et al.'s team@k versus pass@k comparison cut the other way on Terminal-Bench 2.0. The connection to L20 is direct: PDR and RSA are debate with a bounded digest, and RTV is a judge tournament. L18's caution, that sharing correlates attempts and that only verified progress should be shared, is the multi-agent version of L20's "refinement is only as good as its feedback".
 
-**L20 (Fried): search over whole trajectories.** L20 is the backbone: coverage versus selection, the ceiling pq / (pq + (1 − p)r), refinement and its limits, PDR and RSA, summaries plus RTV for long agent runs, and harness search. Its organizing picture is the breadth × rounds grid with sharing and selection, and its closing rule is diagnostic: low pass@k means improve the generator; low selected accuracy relative to pass@k means improve the selector.
+**L20: search over whole trajectories.** L20 is the backbone: coverage versus selection, the ceiling pq / (pq + (1 − p)r), refinement and its limits, PDR and RSA, summaries plus RTV for long agent runs, and harness search. Its organizing picture is the breadth × rounds grid with sharing and selection, and its closing rule is diagnostic: low pass@k means improve the generator; low selected accuracy relative to pass@k means improve the selector.
 
-**L21 (Koh): search over partial states, simulated states and subtasks.** L21 starts where L20 stops and changes the unit of search. Frontiers and MCTS let a search prune early, but need a value function for unfinished work. Grounded search gets real feedback but pays for backtracking and side effects. World models remove side effects but add prediction error that compounds with horizon. Decomposition changes OR into AND and adds a speed limit set by the critical path. Its summary rule, "search must improve the decision enough to justify its cost", is the cost-side counterpart to L20's diagnostic rules.
+**L21: search over partial states, simulated states and subtasks.** L21 starts where L20 stops and changes the unit of search. Frontiers and MCTS let a search prune early, but need a value function for unfinished work. Grounded search gets real feedback but pays for backtracking and side effects. World models remove side effects but add prediction error that compounds with horizon. Decomposition changes OR into AND and adds a speed limit set by the critical path. Its summary rule, "search must improve the decision enough to justify its cost", is the cost-side counterpart to L20's diagnostic rules.
 
-**L22 (Narasimhan): what deployment needs from search.** L22 adds pass^k: the chance that all k runs succeed. It also argues that once generation is cheap, verification is the bottleneck. Both points press on L20's machinery. A search-and-select system is good for pass@k-style use (a human or checker picks the best attempt). An unattended agent needs pass^k, and search only helps it if the selector is reliable enough that the returned answer is consistently right.
+**L22: what deployment needs from search.** L22 adds pass^k: the chance that all k runs succeed. It also argues that once generation is cheap, verification is the bottleneck. Both points press on L20's machinery. A search-and-select system is good for pass@k-style use (a human or checker picks the best attempt). An unattended agent needs pass^k, and search only helps it if the selector is reliable enough that the returned answer is consistently right.
 
 **Where the lectures agree.**
 
@@ -962,7 +958,7 @@ The list starts with the papers that define the topic's core quantities, then th
 
 ## Related
 
-- Course index: [[CMU 11-768 AI Agents - Course Index]]
+- Course index: [[Course Index]]
 - Lecture: [[L05 - Planning and Task Decomposition]]
 - Lecture: [[L06 - Coding Agents]]
 - Lecture: [[L09 - RL Foundations]]
@@ -975,4 +971,4 @@ The list starts with the papers that define the topic's core quantities, then th
 - Topic deep dive: [[T09 - Evaluating Agents - Benchmarks, Verifiers and Metrics]]
 - Topic deep dive: [[T12 - Rewards, Verifiers and Reward Hacking]]
 
-[[T15 - Human-Agent Interaction and Agents for Real-World Work|← T15]] · [[CMU 11-768 AI Agents - Course Index|Course index]]
+[[T15 - Human-Agent Interaction and Agents for Real-World Work|← T15]] · [[Course Index|Course index]]

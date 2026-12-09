@@ -1,22 +1,18 @@
 ---
 tags: [cmu-ai-agents, ai-llms, lecture-notes, agents, reinforcement-learning, policy-gradient, llm-training]
-aliases: ["CMU L9", "11-768 Lecture 9", "RL Foundations for Agents"]
-source: "CMU 11-768 AI Agents, Fall 2026 — lecture-09-rl-basics.pdf"
+aliases: ["RL Foundations for Agents"]
 ---
 
 # Lecture 9 · RL Foundations for Agents
 
-[[L08 - SFT for Agents|← L8]] · [[CMU 11-768 AI Agents - Course Index|Course index]] · [[L10 - Deep Research Agents|L10 →]]
+[[L08 - SFT for Agents|← L8]] · [[Course Index|Course index]] · [[L10 - Deep Research Agents|L10 →]]
 
-> [!info] CMU 11-768 AI Agents (Fall 2026) · Lecture 9 · Daniel Fried
-> **Source:** lecture slides `lecture-09-rl-basics.pdf` (course folder *CMU AI Agents 2026 Lectures*), expanded with added context and references.
+> [!info] Lecture 9
 > **Deep dives:** [[T10 - Supervised Fine-Tuning on Agent Trajectories]], [[T11 - Policy-Gradient RL for Agents - REINFORCE, PPO and GRPO]]
-
-Daniel Fried · 11-768 AI Agents, Fall 2026 · source slides: lecture-09-rl-basics.pdf (46 slides)
 
 ## Overview
 
-Sampling trajectories from the agent itself and weighting their action log-probabilities by (relative) reward fixes three problems of supervised fine-tuning: task mismatch, data mismatch and exposure bias. Daniel Fried builds this idea up in steps, using one toy task (Number Search: find a hidden integer in 1 to 16 with four higher/lower guesses). He starts from the SFT loss, moves to filtered self-training (ReST / ReST-EM), derives the policy gradient (REINFORCE), adds baselines and advantages, and ends at group-relative advantages (GRPO and DrGRPO). The unifying message is that every method is the same SFT-style gradient with a different per-action weight.
+Sampling trajectories from the agent itself and weighting their action log-probabilities by (relative) reward fixes three problems of supervised fine-tuning: task mismatch, data mismatch and exposure bias. The lecture builds this idea up in steps, using one toy task (Number Search: find a hidden integer in 1 to 16 with four higher/lower guesses). It starts from the SFT loss, moves to filtered self-training (ReST / ReST-EM), derives the policy gradient (REINFORCE), adds baselines and advantages, and ends at group-relative advantages (GRPO and DrGRPO). The unifying message is that every method is the same SFT-style gradient with a different per-action weight.
 
 **Learning objectives.** After this lecture you can:
 
@@ -613,11 +609,11 @@ The first list is everything the slides cite; the second adds the most useful ba
 
 ## Related
 
-- Course index: [[CMU 11-768 AI Agents - Course Index]]
+- Course index: [[Course Index]]
 - Topic deep dive: [[T10 - Supervised Fine-Tuning on Agent Trajectories]]
 - Topic deep dive: [[T11 - Policy-Gradient RL for Agents - REINFORCE, PPO and GRPO]]
 - [[Fine-Tuning Concept Primer]]
 - [[5 Techniques to Fine-Tune LLMs]]
 - [[The State of LLM Reasoning Model Inference]]
 
-[[L08 - SFT for Agents|← L8]] · [[CMU 11-768 AI Agents - Course Index|Course index]] · [[L10 - Deep Research Agents|L10 →]]
+[[L08 - SFT for Agents|← L8]] · [[Course Index|Course index]] · [[L10 - Deep Research Agents|L10 →]]

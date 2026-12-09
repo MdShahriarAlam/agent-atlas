@@ -1,22 +1,18 @@
 ---
 tags: [cmu-ai-agents, ai-llms, lecture-notes, agents, computer-use, gui-agents]
-aliases: ["CMU L7", "11-768 Lecture 7", "Computer Use Agents"]
-source: "CMU 11-768 AI Agents, Fall 2026 — lecture-07-computer-use-agents.pdf"
+aliases: ["Computer Use Agents"]
 ---
 
 # Lecture 7 · Computer Use Agents
 
-[[L06 - Coding Agents|← L6]] · [[CMU 11-768 AI Agents - Course Index|Course index]] · [[L08 - SFT for Agents|L8 →]]
+[[L06 - Coding Agents|← L6]] · [[Course Index|Course index]] · [[L08 - SFT for Agents|L8 →]]
 
-> [!info] CMU 11-768 AI Agents (Fall 2026) · Lecture 7 · Jing Yu Koh
-> **Source:** lecture slides `lecture-07-computer-use-agents.pdf` (course folder *CMU AI Agents 2026 Lectures*), expanded with added context and references.
+> [!info] Lecture 7
 > **Deep dives:** [[T05 - Planning, Task Decomposition and Multi-Agent Systems]], [[T07 - Computer-Use and Web Agents - Perception, Grounding and Action]], [[T09 - Evaluating Agents - Benchmarks, Verifiers and Metrics]], [[T12 - Rewards, Verifiers and Reward Hacking]], [[T15 - Human-Agent Interaction and Agents for Real-World Work]]
-
-Jing Yu Koh · 11-768 AI Agents, Fall 2026 · source slides: lecture-07-computer-use-agents.pdf (94 slides)
 
 ## Overview
 
-Computer use agents (CUAs) are vision-language models that operate software the way people do, by looking at rendered screens and emitting clicks, keystrokes and scrolls, and making them good requires matching evaluations to the behavior you care about and training them in resettable, verifiable environments. The guest lecture by Jing Yu Koh (15 Sep 2026) walks from the observe-reason-act loop, through a decade of benchmarks, to how today's frontier CUAs are modeled and trained, and ends with what is still unsolved.
+Computer use agents (CUAs) are vision-language models that operate software the way people do, by looking at rendered screens and emitting clicks, keystrokes and scrolls, and making them good requires matching evaluations to the behavior you care about and training them in resettable, verifiable environments. The lecture walks from the observe-reason-act loop, through a decade of benchmarks, to how today's frontier CUAs are modeled and trained, and ends with what is still unsolved.
 
 **Learning objectives.** After this lecture you can:
 
@@ -368,7 +364,7 @@ This companion walks through all 94 pages of the PDF in order, describing each f
 
 ### Slides 1–16 · What a CUA is, the loop, and a short history
 
-**Slide 1 — Title.** "Computer Use Agents", JY Koh (Jing Yu Koh), 11-768: AI Agents, 15 Sep 2026, with the CMU logo.
+**Slide 1 — Title.** "Computer Use Agents".
 
 **Slide 2 — Computer Use Agents (CUAs).** The one-line definition reads: "CUAs observe rendered GUIs, execute actions, and checks what changed." Three grey cards show the three platforms. *Browser* shows a web page with three mugs, the middle (blue) one highlighted, captioned "Shop across pages". *Desktop* shows two overlapping document windows, captioned "Edit files across apps". *Mobile* shows a phone with a grid of app icons, one highlighted red, captioned "Navigate screens and gestures". The point is that one idea covers three very different surfaces. The input is always a *rendered* interface, the pixels a human would see, not an API. The output is always a low-level input event: a click, keystroke, scroll or gesture. The word "checks" matters. A CUA does not fire actions blindly; after each action it looks again to see whether the screen changed as expected. For an RPA background this is the key contrast. A classic RPA bot replays a recorded script against fixed selectors, while a CUA decides each next action from what it sees now. Everything else in the lecture (benchmarks, models, training) is about making that decision reliable.
 
@@ -602,7 +598,7 @@ The *Generator* loads task and skills and applies `initial_setup.py` and `golden
 
 ### Slides 75–85 · Summary, open problems, and the reference appendix
 
-**Slide 75 — Summary.** Four numbered cards. (1) "CUAs operate directly on the GUI. They observe and act within the same interface as humans." (2) "Evaluations should target the right metrics and level of behavior. Static actions, end-to-end tasks, and long horizon workflows are measured differently." (3) "Models predict actions from interleaved visual history. CUAs are vision-language models that emit GUI actions, some also use code and tools." (4) "Pretraining → SFT → RL. Models are trained through large scale pretraining, SFT on human annotated and synthetic trajectories, and RL within simulated environments." Footer: "11-768 · GUI Agents". The four points map one-to-one onto the lecture's four parts. Point 2 is the one the lecturer spent the most slides on. Read it as a warning: a CUA number means nothing until you know which level it measures and which evaluator produced it.
+**Slide 75 — Summary.** Four numbered cards. (1) "CUAs operate directly on the GUI. They observe and act within the same interface as humans." (2) "Evaluations should target the right metrics and level of behavior. Static actions, end-to-end tasks, and long horizon workflows are measured differently." (3) "Models predict actions from interleaved visual history. CUAs are vision-language models that emit GUI actions, some also use code and tools." (4) "Pretraining → SFT → RL. Models are trained through large scale pretraining, SFT on human annotated and synthetic trajectories, and RL within simulated environments." Footer: "GUI Agents". The four points map one-to-one onto the lecture's four parts. Point 2 is the one the lecturer spent the most slides on. Read it as a warning: a CUA number means nothing until you know which level it measures and which evaluator produced it.
 
 **Slide 76 — Section divider: What's remaining?**
 
@@ -1128,7 +1124,7 @@ Links below were checked against arXiv or the publisher; items without a link co
 
 ## Related
 
-- Course index: [[CMU 11-768 AI Agents - Course Index]]
+- Course index: [[Course Index]]
 - Topic deep dive: [[T05 - Planning, Task Decomposition and Multi-Agent Systems]]
 - Topic deep dive: [[T07 - Computer-Use and Web Agents - Perception, Grounding and Action]]
 - Topic deep dive: [[T09 - Evaluating Agents - Benchmarks, Verifiers and Metrics]]
@@ -1138,4 +1134,4 @@ Links below were checked against arXiv or the publisher; items without a link co
 - [[Building AI Agents - Tutorials and Toolkits]]
 - [[AI Agent Frameworks]]
 
-[[L06 - Coding Agents|← L6]] · [[CMU 11-768 AI Agents - Course Index|Course index]] · [[L08 - SFT for Agents|L8 →]]
+[[L06 - Coding Agents|← L6]] · [[Course Index|Course index]] · [[L08 - SFT for Agents|L8 →]]

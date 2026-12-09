@@ -1,22 +1,18 @@
 ---
 tags: [cmu-ai-agents, ai-llms, lecture-notes, agents, reinforcement-learning, ppo, grpo, llm-training]
-aliases: ["CMU L11", "11-768 Lecture 11", "Advanced RL Algorithms for Agents"]
-source: "CMU 11-768 AI Agents, Fall 2026 — lecture-11-rl-advanced.pdf"
+aliases: ["Advanced RL Algorithms for Agents"]
 ---
 
 # Lecture 11 · Advanced RL Algorithms for Agents
 
-[[L10 - Deep Research Agents|← L10]] · [[CMU 11-768 AI Agents - Course Index|Course index]] · [[L12 - RL Systems|L12 →]]
+[[L10 - Deep Research Agents|← L10]] · [[Course Index|Course index]] · [[L12 - RL Systems|L12 →]]
 
-> [!info] CMU 11-768 AI Agents (Fall 2026) · Lecture 11 · Graham Neubig
-> **Source:** lecture slides `lecture-11-rl-advanced.pdf` (course folder *CMU AI Agents 2026 Lectures*), expanded with added context and references.
+> [!info] Lecture 11
 > **Deep dives:** [[T06 - Coding Agents and Software-Engineering Benchmarks]], [[T11 - Policy-Gradient RL for Agents - REINFORCE, PPO and GRPO]], [[T12 - Rewards, Verifiers and Reward Hacking]]
-
-Graham Neubig · 11-768 AI Agents, Fall 2026 · source slides: lecture-11-rl-advanced.pdf (58 slides)
 
 ## Overview
 
-Plain "sample, score, update" RL is too slow, too noisy and too easy to fool for real agents, so practical agent RL adds four things: finer credit assignment, overlapping rollouts with updates, controlled (clipped, importance-weighted) policy updates, and trustworthy rewards on tasks of the right difficulty, with teacher distillation as a denser alternative signal. Graham Neubig builds every idea on one running task: a coding agent that must fix `retry_count(config)` so that `retries=0` disables retries, judged by four unit tests.
+Plain "sample, score, update" RL is too slow, too noisy and too easy to fool for real agents, so practical agent RL adds four things: finer credit assignment, overlapping rollouts with updates, controlled (clipped, importance-weighted) policy updates, and trustworthy rewards on tasks of the right difficulty, with teacher distillation as a denser alternative signal. The lecture builds every idea on one running task: a coding agent that must fix `retry_count(config)` so that `retries=0` disables retries, judged by four unit tests.
 
 **After this lecture you can…**
 
@@ -584,7 +580,6 @@ The first list covers every source linked on the slides; the second adds backgro
 
 ### Cited in the lecture
 
-- [Lecture 6: Coding Agents (slides)](https://cmu-agents.vercel.app/slides/lecture-06-coding-agents.pdf) — CMU 11-768, 2026 — origin of the `retry_count` bug-fix example.
 - [Sequence Level Training with Recurrent Neural Networks (MIXER)](https://michaelauli.github.io/papers/iclr2016_mixer.pdf) — Ranzato, Chopra, Auli, Zaremba, ICLR 2016 — §3.2.1: squared-error baseline and a value head on the policy body.
 - [Training language models to follow instructions with human feedback (InstructGPT)](https://arxiv.org/abs/2203.02155) — Ouyang et al., 2022 — App. C.4: PPO with a separate value network for LLMs.
 - [High-Dimensional Continuous Control Using Generalized Advantage Estimation](https://arxiv.org/abs/1506.02438) — Schulman et al., ICLR 2016 — the GAE estimator.
@@ -629,7 +624,7 @@ The first list covers every source linked on the slides; the second adds backgro
 
 ## Related
 
-- Course index: [[CMU 11-768 AI Agents - Course Index]]
+- Course index: [[Course Index]]
 - Topic deep dive: [[T06 - Coding Agents and Software-Engineering Benchmarks]]
 - Topic deep dive: [[T11 - Policy-Gradient RL for Agents - REINFORCE, PPO and GRPO]]
 - Topic deep dive: [[T12 - Rewards, Verifiers and Reward Hacking]]
@@ -637,4 +632,4 @@ The first list covers every source linked on the slides; the second adds backgro
 - [[Fine-Tuning Concept Primer]]
 - [[5 Techniques to Fine-Tune LLMs]]
 
-[[L10 - Deep Research Agents|← L10]] · [[CMU 11-768 AI Agents - Course Index|Course index]] · [[L12 - RL Systems|L12 →]]
+[[L10 - Deep Research Agents|← L10]] · [[Course Index|Course index]] · [[L12 - RL Systems|L12 →]]

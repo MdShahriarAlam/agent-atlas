@@ -3,11 +3,31 @@
 //   notes/manifest.js  list of note paths (for [[wikilinks]] and the reader)
 //   notes/refs.js      the reading list: every link under a note's "References and further reading" heading
 //   notes/search.js    a section-level search index: note, heading, and the first lines of the section
+// It also removes the source attribution the Obsidian copies carry (bylines, slide file names, "Source:" lines),
+// so re-copying the notes and running this script always leaves them clean.
 // Usage: node scripts/build-notes.js          (add --check to fail if any generated file is out of date)
 const fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '..', 'notes');
 const files = [];
 (function walk(dir) { for (const f of fs.readdirSync(dir).sort()) { const p = path.join(dir, f); if (fs.statSync(p).isDirectory()) { if (f !== 'images') walk(p); } else if (f.endsWith('.md')) files.push(path.relative(root, p).replace(/\\/g, '/').slice(0, -3)); } })(root);
+
+// The course index is published as "Course Index", without the course code. A fresh copy from Obsidian
+// arrives under its old name and replaces the published one.
+const OLD_INDEX = 'CMU 11-768 AI Agents - Course Index', NEW_INDEX = 'Course Index';
+if (fs.existsSync(path.join(root, OLD_INDEX + '.md')) && !process.argv.includes('--check')) {
+  fs.renameSync(path.join(root, OLD_INDEX + '.md'), path.join(root, NEW_INDEX + '.md'));
+  files.splice(files.indexOf(OLD_INDEX), 1, ...(files.includes(NEW_INDEX) ? [] : [NEW_INDEX]));
+}
+if (process.argv.includes('--check') && files.includes(OLD_INDEX)) { console.log(`FAIL notes/${OLD_INDEX}.md should be renamed: run node scripts/build-notes.js`); process.exitCode = 1; }
+
+// Remove source attribution (see clean-notes.js). Running it twice changes nothing.
+const clean = require('./clean-notes');
+let cleaned = 0;
+for (const note of files) {
+  const p = path.join(root, note + '.md'), before = fs.readFileSync(p, 'utf8'), after = clean(before);
+  if (after !== before) { cleaned++; if (!process.argv.includes('--check')) fs.writeFileSync(p, after); }
+}
+if (process.argv.includes('--check') && cleaned) { console.log(`FAIL ${cleaned} notes still carry source attribution: run node scripts/build-notes.js`); process.exitCode = 1; }
 // the course index first, then lectures, then topics: the order the site has always used
 files.sort((a, b) => (a.includes('/') - b.includes('/')) || a.localeCompare(b));
 

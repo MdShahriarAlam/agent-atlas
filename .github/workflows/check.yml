@@ -11,4 +11,4 @@ jobs:
       - run: node scripts/check-lessons.js
       - run: node scripts/build-notes.js --check
       - name: Parse every script
-        run: for f in app.js calc.js features.js figs.js icons.js labs.js vars.js reader.js sw.js lessons/*.js; do node --check "$f"; done
+        run: for f in app.js calc.js features.js figs.js icons.js labs.js vars.js reader.js sw.js scripts/*.js lessons/*.js; do node --check "$f"; done

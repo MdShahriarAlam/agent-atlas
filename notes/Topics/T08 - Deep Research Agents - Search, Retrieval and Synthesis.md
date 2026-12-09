@@ -1,24 +1,20 @@
 ---
 tags: [cmu-ai-agents, ai-llms, topic-deep-dive, agents, deep-research, rag, retrieval]
-aliases: ["CMU T8", "Deep Research Agents: Search, Retrieval and Synthesis"]
-source: "CMU 11-768 AI Agents, Fall 2026 — lecture slides and cited papers"
+aliases: ["Deep Research Agents: Search, Retrieval and Synthesis"]
 ---
 
 # Topic 8 · Deep Research Agents: Search, Retrieval and Synthesis
 
-[[T07 - Computer-Use and Web Agents - Perception, Grounding and Action|← T7]] · [[CMU 11-768 AI Agents - Course Index|Course index]] · [[T09 - Evaluating Agents - Benchmarks, Verifiers and Metrics|T9 →]]
+[[T07 - Computer-Use and Web Agents - Perception, Grounding and Action|← T7]] · [[Course Index|Course index]] · [[T09 - Evaluating Agents - Benchmarks, Verifiers and Metrics|T9 →]]
 
-> [!abstract] CMU 11-768 AI Agents (Fall 2026) · Topic deep dive
+> [!abstract] Topic deep dive
 > **Draws on:** [[L10 - Deep Research Agents]]
-> **Source:** course lecture slides plus the papers listed in References.
-
-Deep dive · draws on lectures L10 · 11-768 AI Agents, Fall 2026
 
 ## Overview
 
 A deep research agent is a language model that plans, runs many searches, reads what it finds and writes a well-attributed answer; it matters because most valuable questions cannot be settled by one lookup.
 
-L10 (Asai) opens with the contrast that defines the topic. "What is Akari Asai's office number at CMU?" needs one search and one span (GHC 5507). "Can AI agents synthesize scientific literature as well as human experts?" needs a plan, several searches, a reflection that notices two studies measure different things, a second search, and a qualified answer with citations. Everything in this sheet is about making the second kind of question work: finding evidence, reasoning over it, writing it up faithfully, measuring whether that happened, and training models to do it better and cheaper.
+L10 opens with the contrast that defines the topic. "What is a professor's office number?" needs one search and one span (room 5507). "Can AI agents synthesize scientific literature as well as human experts?" needs a plan, several searches, a reflection that notices two studies measure different things, a second search, and a qualified answer with citations. Everything in this sheet is about making the second kind of question work: finding evidence, reasoning over it, writing it up faithfully, measuring whether that happened, and training models to do it better and cheaper.
 
 **Why it matters for building real agents.** Search is the most common tool an agent calls; L2 lists it first among tool scenarios (current information, search, fresh evidence). Almost every practical agent, from a support bot to an engineering-document reviewer, has a retrieval step, and its answer quality is capped by what that step returns. Deep research is also where several hard agent problems meet: long trajectories that overflow context (L3), planning and replanning (L5), judge-based evaluation of open-ended output (L7), and RL with rewards that are not simply right or wrong (L9, L11). Build a good deep research agent and you have practised most of the course.
 
@@ -35,7 +31,7 @@ L10 (Asai) opens with the contrast that defines the topic. "What is Akari Asai's
 
 **Which lectures cover it**
 
-- **L10 (Asai), the main lecture**: tasks, benchmarks and evaluation; agent modeling and training (Tongyi DeepResearch, DR Tulu); retrieval for deep research (dense retrieval, AgentIR).
+- **L10, the main lecture**: tasks, benchmarks and evaluation; agent modeling and training (Tongyi DeepResearch, DR Tulu); retrieval for deep research (dense retrieval, AgentIR).
 - **L2 (tool use)**: search and browsing as tools; call a tool only when its benefit beats latency, cost, failure and risk.
 - **L3 (long context)**: why long search histories need compaction, externalized evidence and retrieval back from history.
 - **L4 (memory and skills)**: embedding-based retrieval of past experience, and the finding that over-retrieval can hurt.
@@ -1006,10 +1002,10 @@ Start with the L10 papers (OpenScholar, DR Tulu, AgentIR, BrowseComp), then the 
 
 ## Related
 
-- Course index: [[CMU 11-768 AI Agents - Course Index]]
+- Course index: [[Course Index]]
 - Lecture: [[L10 - Deep Research Agents]]
 - [[RAG - Evolution and Complexity]]
 - [[RAG and Agentic RAG Tooling]]
 - [[What is Agentic RAG Use Cases and Top Agentic RAG Tools (2025)]]
 
-[[T07 - Computer-Use and Web Agents - Perception, Grounding and Action|← T7]] · [[CMU 11-768 AI Agents - Course Index|Course index]] · [[T09 - Evaluating Agents - Benchmarks, Verifiers and Metrics|T9 →]]
+[[T07 - Computer-Use and Web Agents - Perception, Grounding and Action|← T7]] · [[Course Index|Course index]] · [[T09 - Evaluating Agents - Benchmarks, Verifiers and Metrics|T9 →]]

@@ -1,22 +1,18 @@
 ---
 tags: [cmu-ai-agents, ai-llms, lecture-notes, agents, evaluation, reliability, trust]
-aliases: ["CMU L22", "11-768 Lecture 22", "How to Trust Your AI Agents"]
-source: "CMU 11-768 AI Agents, Fall 2026 — 2026-11-19-karthik-narasimhan.pdf"
+aliases: ["How to Trust Your AI Agents"]
 ---
 
 # Lecture 22 · How to Trust Your AI Agents
 
-[[L21 - Search and Planning|← L21]] · [[CMU 11-768 AI Agents - Course Index|Course index]]
+[[L21 - Search and Planning|← L21]] · [[Course Index|Course index]]
 
-> [!info] CMU 11-768 AI Agents (Fall 2026) · Lecture 22 · Karthik Narasimhan (guest)
-> **Source:** lecture slides `2026-11-19-karthik-narasimhan.pdf` (course folder *CMU AI Agents 2026 Lectures*), expanded with added context and references.
+> [!info] Lecture 22
 > **Deep dives:** [[T09 - Evaluating Agents - Benchmarks, Verifiers and Metrics]], [[T12 - Rewards, Verifiers and Reward Hacking]], [[T13 - Workflow Orchestration and Agent Monitoring]], [[T14 - Agent Safety and Security - Sandboxes, Permissions, Injection and Monitoring]], [[T15 - Human-Agent Interaction and Agents for Real-World Work]]
-
-Karthik Narasimhan (guest, Princeton University) · 11-768 AI Agents, Fall 2026 · 19 November 2026 · source slides: 2026-11-19-karthik-narasimhan.pdf (25 slides)
 
 ## Overview
 
-Generating agent output is now cheap, but checking it is expensive, so trusting agents requires verification that keeps pace: reliability measured at scale, evidence delivered with the output, human attention aimed where it matters, and autonomy earned through a track record. Karthik Narasimhan (Princeton) builds this argument in three parts. Part 1 shows that every era of AI was shaped by *who* supplied ground truth and *what it cost*. Part 2 walks up a "verification ladder" of agent benchmarks, several of them from his own group (WebShop, SWE-bench, τ-bench), and shows that the next rung is missing for week-long tasks. Part 3 proposes two pillars for that missing rung: **reliability** (a property of the agent) and **trust** (a property of the person and the agent together).
+Generating agent output is now cheap, but checking it is expensive, so trusting agents requires verification that keeps pace: reliability measured at scale, evidence delivered with the output, human attention aimed where it matters, and autonomy earned through a track record. The lecture builds this argument in three parts. Part 1 shows that every era of AI was shaped by *who* supplied ground truth and *what it cost*. Part 2 walks up a "verification ladder" of agent benchmarks, several of them from his own group (WebShop, SWE-bench, τ-bench), and shows that the next rung is missing for week-long tasks. Part 3 proposes two pillars for that missing rung: **reliability** (a property of the agent) and **trust** (a property of the person and the agent together).
 
 **Learning objectives.** After this lecture you can:
 
@@ -351,7 +347,7 @@ The deck has 25 slides and no printed numbers; they are numbered here in page or
 
 ### Slides 1–8: the question and the history
 
-**Slide 1 — How to Trust Your AI Agents.** Title slide: "Evaluation when generation is cheap", Karthik Narasimhan, Princeton University. On a dark background, four rounded bars rise left to right (three grey, the fourth light blue), followed by a dashed pink outline with a question mark. The bars are the verification ladder's rungs; the dashed box is the missing fifth rung that the lecture tries to fill. The same graphic returns on slide 25, where the fifth box is filled in.
+**Slide 1 — How to Trust Your AI Agents.** Title slide: "Evaluation when generation is cheap". On a dark background, four rounded bars rise left to right (three grey, the fourth light blue), followed by a dashed pink outline with a question mark. The bars are the verification ladder's rungs; the dashed box is the missing fifth rung that the lecture tries to fill. The same graphic returns on slide 25, where the fifth box is filled in.
 
 **Slide 2 — A quick poll.** Three cards. Left, with a clock icon: "Review every line: Who reads everything an agent writes before using it?" and a blue tag "Cost: your hours". Right, with a lightning icon: "YOLO: Who has merged or sent agent output they didn't fully read?" and a red tag "Cost: silent errors". Centre: a dashed red box with a large question mark, "What goes in the middle?" Beneath, a gradient bar runs from "All human time" (blue) to "All risk" (red). The poll frames verification as a trade-off between two costs that both grow with agent output. Most people answer yes to both questions at different times, which shows there is no principled middle yet. The lecture's final slide answers the middle box: measured reliability, evidence, targeted attention and earned autonomy let you sit at a chosen point on that bar instead of swinging between the ends.
 
@@ -907,7 +903,7 @@ Links were checked in November 2026; arXiv abstract pages are used where they ex
 
 ## Related
 
-- Course index: [[CMU 11-768 AI Agents - Course Index]]
+- Course index: [[Course Index]]
 - Previous lecture: [[L21 - Search and Planning]]
 - Topic deep dive: [[T09 - Evaluating Agents - Benchmarks, Verifiers and Metrics]]
 - Topic deep dive: [[T12 - Rewards, Verifiers and Reward Hacking]]
@@ -919,4 +915,4 @@ Links were checked in November 2026; arXiv abstract pages are used where they ex
 - [[AI Agent Frameworks]]
 - [[4 Ways to Test ML Models in Production]]
 
-[[L21 - Search and Planning|← L21]] · [[CMU 11-768 AI Agents - Course Index|Course index]]
+[[L21 - Search and Planning|← L21]] · [[Course Index|Course index]]

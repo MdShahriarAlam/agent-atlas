@@ -1,24 +1,20 @@
 ---
 tags: [cmu-ai-agents, ai-llms, topic-deep-dive, agents, agent-loop, harness, react]
-aliases: ["CMU T1", "The Agent Loop and Harness Design"]
-source: "CMU 11-768 AI Agents, Fall 2026 — lecture slides and cited papers"
+aliases: ["The Agent Loop and Harness Design"]
 ---
 
 # Topic 1 · The Agent Loop and Harness Design
 
-[[CMU 11-768 AI Agents - Course Index|Course index]] · [[T02 - Tool Calling, Schemas, MCP and Constrained Decoding|T2 →]]
+[[Course Index|Course index]] · [[T02 - Tool Calling, Schemas, MCP and Constrained Decoding|T2 →]]
 
-> [!abstract] CMU 11-768 AI Agents (Fall 2026) · Topic deep dive
+> [!abstract] Topic deep dive
 > **Draws on:** [[L01 - What Are Agents]], [[L02 - Tool Use]], [[L03 - Long-Context Agents]], [[L06 - Coding Agents]], [[L13 - Agent Safety]], [[L14 - OpenHands]], [[L15 - Orchestration and Monitoring]]
-> **Source:** course lecture slides plus the papers listed in References.
-
-Deep dive · draws on lectures L1, L2, L3, L6, L13, L14, L15 · 11-768 AI Agents, Fall 2026
 
 ## Overview
 
 An LLM agent is a language model running inside a loop of observing, thinking and acting, and the **harness** is the software that runs that loop; together they decide whether an agent is useful, affordable and safe.
 
-The model only predicts tokens. Everything else that makes an "agent" is engineering: turning some of those tokens into tool calls, executing them in a controlled place, feeding results back, keeping the history within budget, refusing dangerous actions, recovering from failures, deciding when to stop, and recording what happened. L1 (Fried and Neubig) states the core idea in one line: *an agent is a model in a loop*. The rest of this sheet unpacks that line.
+The model only predicts tokens. Everything else that makes an "agent" is engineering: turning some of those tokens into tool calls, executing them in a controlled place, feeding results back, keeping the history within budget, refusing dangerous actions, recovering from failures, deciding when to stop, and recording what happened. L1 states the core idea in one line: *an agent is a model in a loop*. The rest of this sheet unpacks that line.
 
 ### Why it matters for building real agents
 
@@ -43,14 +39,14 @@ The model only predicts tokens. Everything else that makes an "agent" is enginee
 
 | Lecture | Angle on this topic |
 | --- | --- |
-| L1 · What are agents? (Fried, Neubig) | Definitions, actions as tokens, the model-in-a-loop picture, the mini-swe-agent loop, six capabilities, harness vs training, the systems stack (harness, sandbox, inference, training, observability) |
-| L2 · Tool use (Neubig) | Tool schemas, chat templates, model-specific call formats, OpenHands dispatch, validation and constrained decoding, MCP and credentials, parallel calls, operational failures |
-| L3 · Long context (Neubig) | Why context grows, quadratic input cost, prompt caching, compaction policies and compaction drift |
-| L6 · Coding agents (Neubig) | Localize–edit–verify, shell-only toolsets, edit formats, Agentless as a fixed workflow, multi-harness training |
+| L1 · What are agents? | Definitions, actions as tokens, the model-in-a-loop picture, the mini-swe-agent loop, six capabilities, harness vs training, the systems stack (harness, sandbox, inference, training, observability) |
+| L2 · Tool use | Tool schemas, chat templates, model-specific call formats, OpenHands dispatch, validation and constrained decoding, MCP and credentials, parallel calls, operational failures |
+| L3 · Long context | Why context grows, quadratic input cost, prompt caching, compaction policies and compaction drift |
+| L6 · Coding agents | Localize–edit–verify, shell-only toolsets, edit formats, Agentless as a fixed workflow, multi-harness training |
 | L5, L7–L9, L11 (supporting) | Plan Mode and plans as security boundaries (L5); GUI agent action loops (L7); trajectories as SFT data (L8) and RL rollouts (L9, L11) |
 | L13 · Agent safety | Safety limits as harness components: sandbox boundaries, scoped and brokered credentials, confirmation and pre-execution monitors, alert precision (section 11; full treatment in T14) |
 | L14 · OpenHands (Frameworks 1) | A production harness as an SDK: stateless agent, event-sourced conversation, workspaces, typed tools, condensers, confirmation policies, interfaces and automations; single agent versus multi-agent (sections 12, 13, M1) |
-| L15 · Orchestration and monitoring (Fried) | Moving control flow from the model into code; checkpoints, interrupts, retries, traces and tests; trace analysis at scale (sections 14, 15, M1; full treatment in T13) |
+| L15 · Orchestration and monitoring | Moving control flow from the model into code; checkpoints, interrupts, retries, traces and tests; trace analysis at scale (sections 14, 15, M1; full treatment in T13) |
 
 ### Prerequisites
 
@@ -634,19 +630,19 @@ Common misconception: "Checkpointing makes a run exactly-once." It makes state d
 
 The agent loop is introduced in L1, made precise in L2 and L3, stress-tested in L6, and then reappears as the unit of planning, data and training in every later lecture.
 
-### L1 · What are agents? (Fried, Neubig)
+### L1 · What are agents?
 
 L1 supplies the vocabulary and the architecture. It starts from Russell and Norvig's sensor–actuator definition and maps it onto repositories, webpages, tool results, shell commands and test-based rewards. It then builds the LLM agent in three steps: tool definitions rendered by the chat template, tool calls and results linked by ids, and "actions as tokens" executed by a harness. The slide "An agent is a model in a loop" cites ReAct, and the mini-swe-agent code shows how little code the loop needs. L1's second half is the systems view: six capabilities, each buildable by training or by harness engineering, and a stack of harness, sandbox, inference, training and observability. Its opening exercise (autonomous, ask first, never) frames safety as a design question from day one.
 
-### L2 · Tool use (Neubig)
+### L2 · Tool use
 
 L2 zooms into one step of the loop. Its principle, "the model proposes; external software decides whether and how to execute", is the harness in one sentence. It covers everything the harness does to a single call: rendering schemas, parsing model-specific formats (Qwen, Mistral, DeepSeek), OpenHands' register-then-dispatch pipeline, validation at four levels (syntax, shape, types, values), and grammar-constrained decoding with XGrammar. It widens to the security of tool access (curl exposes keys; MCP brokers credentials), to orchestration (parallel calls cut 6.4 s to 2.8 s in its example) and to evaluation at four levels plus operational failure rates. L2 also introduces CodeAct, where each action is a program: more expressive, harder to constrain.
 
-### L3 · Long context (Neubig)
+### L3 · Long context
 
 L3 explains why the loop gets expensive. Linear history growth creates quadratic cumulative input (6K to 80K after five calls in its example), and OpenHands sessions average 77,922 tokens, with tool results the largest share. Most of L3 is about the model and serving side (attention variants, position encodings, long-context training, KV caching), but its last third is pure harness design: keep prompts cache-friendly, compact history with explicit policies for trigger, selection, replacement and recovery, and evaluate compaction by whether the agent continues correctly. Its compaction-drift example (CUDA 12.4 decaying to nothing) is the clearest illustration of harness-induced failure in the course.
 
-### L6 · Coding agents (Neubig)
+### L6 · Coding agents
 
 L6 is the case study where harness choices are measured. It defines a harness as "prompts + tools + agent loop + context management", presents the localize–edit–verify loop, and compares a shell-only toolset (mini-SWE-agent) with specialized edit formats. Aider's 20% versus 61% result for two edit formats is the course's strongest evidence that interface design changes outcomes. L6 also shows the opposite design, Agentless's fixed workflow, and the training view: runnable environments (SWE-Gym, R2E-Gym, SWE-smith), terminal rewards and multi-harness training so a model does not overfit to one harness.
 
@@ -1632,7 +1628,7 @@ Start with ReAct, mini-swe-agent and "Building effective agents"; then read by n
 
 ## Related
 
-- Course index: [[CMU 11-768 AI Agents - Course Index]]
+- Course index: [[Course Index]]
 - Lecture: [[L01 - What Are Agents]]
 - Lecture: [[L02 - Tool Use]]
 - Lecture: [[L03 - Long-Context Agents]]
@@ -1644,4 +1640,4 @@ Start with ReAct, mini-swe-agent and "Building effective agents"; then read by n
 - [[Building AI Agents - Tutorials and Toolkits]]
 - [[AI Agent Frameworks]]
 
-[[CMU 11-768 AI Agents - Course Index|Course index]] · [[T02 - Tool Calling, Schemas, MCP and Constrained Decoding|T2 →]]
+[[Course Index|Course index]] · [[T02 - Tool Calling, Schemas, MCP and Constrained Decoding|T2 →]]

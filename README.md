@@ -1,6 +1,6 @@
 # AI Agents
 
-Interactive, step-by-step visual lessons for **CMU 11-768 AI Agents**, built from my course notes.
+Interactive, step-by-step visual lessons on **AI agents**, built from my course notes.
 
 Each lesson is an animated isometric diagram with a step-by-step explanation: messages play one at a time with captions, metrics update as you go, and every step links to the matching section of the full notes. Lessons end with an 8-question quiz.
 
@@ -50,7 +50,7 @@ vercel deploy --prod --project ai-agents
 | `index.html`, `styles.css` | Page shell and the paper theme. Text is set in IBM Plex Sans and Mono, loaded from Google Fonts; without a connection the site falls back to system fonts |
 | `labs.js` | The labs: each is a small self-contained exercise with its own logic check |
 | `vars.js` | Formula legends: what each symbol means, per lesson step |
-| `scripts/build-notes.js` | Run after the notes change: regenerates `notes/manifest.js`, the reading list (`notes/refs.js`) and the notes search index (`notes/search.js`) |
+| `scripts/build-notes.js` | Run after the notes change: strips source attribution (rules in `scripts/clean-notes.js`) and regenerates `notes/manifest.js`, the reading list (`notes/refs.js`) and the notes search index (`notes/search.js`) |
 | `icons.js` | The one line-icon set used across the interface: `icon('check')` |
 | `figs.js` | Charts and diagrams inside step text (bars, intervals, stacked bar, line chart, flow). A step writes `<figure class="fig" data-fig="bars" data-d="…">`; the file header lists the types |
 | `app.js` | Routing, isometric renderer, animation timeline, quiz, glossary, autoplay, and zoom, pan and hover-trace on the diagram |

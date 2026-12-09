@@ -1,18 +1,14 @@
 ---
 tags: [cmu-ai-agents, ai-llms, topic-deep-dive, agents, coding-agents, swe-bench, benchmarks]
-aliases: ["CMU T6", "Coding Agents and Software-Engineering Benchmarks"]
-source: "CMU 11-768 AI Agents, Fall 2026 — lecture slides and cited papers"
+aliases: ["Coding Agents and Software-Engineering Benchmarks"]
 ---
 
 # Topic 6 · Coding Agents and Software-Engineering Benchmarks
 
-[[T05 - Planning, Task Decomposition and Multi-Agent Systems|← T5]] · [[CMU 11-768 AI Agents - Course Index|Course index]] · [[T07 - Computer-Use and Web Agents - Perception, Grounding and Action|T7 →]]
+[[T05 - Planning, Task Decomposition and Multi-Agent Systems|← T5]] · [[Course Index|Course index]] · [[T07 - Computer-Use and Web Agents - Perception, Grounding and Action|T7 →]]
 
-> [!abstract] CMU 11-768 AI Agents (Fall 2026) · Topic deep dive
+> [!abstract] Topic deep dive
 > **Draws on:** [[L06 - Coding Agents]], [[L08 - SFT for Agents]], [[L11 - Advanced RL]], [[L13 - Agent Safety]], [[L14 - OpenHands]], [[L15 - Orchestration and Monitoring]], [[L17 - AI Agents for Human Work]], [[L18 - Multi-agent Systems]], [[L19 - Human-AI Collaboration]], [[L20 - Search over Trajectories]], [[L21 - Search and Planning]]
-> **Source:** course lecture slides plus the papers listed in References.
-
-Deep dive · draws on lectures L6, L8, L11, L13, L14, L15, L17, L18, L19, L20, L21 · 11-768 AI Agents, Fall 2026
 
 ## Overview
 
@@ -33,20 +29,20 @@ Coding agents are LLM systems that read, change and test real code bases in a lo
 
 **Which lectures cover it.**
 
-- **L6 (Neubig, Coding agents)** is the main source: code models and their training, execution-based evaluation, the localize–edit–verify loop, toolsets and edit formats, SWE-bench and runnable training tasks, multi-harness RL, frontend work, the wider development lifecycle and code world models.
+- **L6 (Coding agents)** is the main source: code models and their training, execution-based evaluation, the localize–edit–verify loop, toolsets and edit formats, SWE-bench and runnable training tasks, multi-harness RL, frontend work, the wider development lifecycle and code world models.
 - **L8 (Song, SFT)** uses SWE-Gym trajectories as its running example: how an issue-fixing run becomes a masked token sequence, which successful runs to keep, how to pick teachers and task sources, and why evaluation must happen in the target harness.
-- **L11 (Neubig, Advanced RL)** uses the L6 retry bug as its RL task: group baselines, credit assignment over turns, verifier false negatives and false positives, SWE-bench Verified's \~81% plateau, and reward hacking specific to coding agents.
+- **L11 (Advanced RL)** uses the L6 retry bug as its RL task: group baselines, credit assignment over turns, verifier false negatives and false positives, SWE-bench Verified's \~81% plateau, and reward hacking specific to coding agents.
 - **Supporting angles:** L1 introduces the harness/sandbox split and shows mini-SWE-agent as the minimal ReAct loop; L2 covers tool dispatch in OpenHands and credential risks for shell agents; L3 measures OpenHands context use and compaction in Codex, OpenCode, Pi and OpenHands; L4 covers skills and a code-review skill case study; L5 covers Plan Mode in Cursor, Claude Code and Codex and the Agentless fixed workflow.
 
 **Lectures 12–15.** L14 (OpenHands) is the second main source: the history from Copilot and HumanEval to SWE-bench, Devin, OpenDevin, SWE-agent and CodeAct; the OpenHands Software Agent SDK; the case for one generalist agent (OpenHands-Versa) over role pipelines; interfaces and the "Code with Me or for Me?" study; and automations. L15 audits coding runs at scale: Docent explaining the GPT-5 Codex → GPT-5.1 Codex Terminal-Bench regression, and Hodoscope finding the Git-history exploit in Commit0 and SWE-bench. L13 adds sandboxing and credentials for coding agents (full treatment in T14). L12 adds nothing specific to this topic. Read new core concepts 10–11, the L13–L15 entries before *Mechanics*, "Patterns and pitfalls from L12–L15", the "Added with L12–L15" landscape table, open problems 11–13 and practice questions 16–21.
 
 **Lectures 17–18.** L18 (multi-agent systems) shows teams of coding agents: CAID's manager DAG, JSON messages and Git merges, GitSwarm's Git-only swarm, Park et al.'s Terminal-Bench 2.0 result where independent pass@2 beat a communicating team@2, and METR's directory-name incident. L17 (agents for human work) places SWE-bench at the verifiable end of human work, explains why SWE-bench Verified no longer measures frontier coding, shows LiveCodeBench's contamination curves, and argues that humans are missing from coding-agent research (patch bloat, CollabSkill). Read new core concept 12, the L17 and L18 entries before *Mechanics*, "Patterns and pitfalls from L17–L18", the "Added with L17–L18" landscape table, open problems 14–15 and practice questions 22–26. Human–agent collaboration is treated in full in T15.
 
-**Lecture 19.** L19 (Valerie Chen, guest, Stanford) studies coding agents with real developers: ToM-SWE's user modelling, a five-day study of proactive IDE suggestions, PULSE's measurements of which agent changes users feel on OpenHands, Cursor's real-time RL, and evidence that agent users understand their code less and that agent-written code is harder for the next agent to extend. Read new core concept 13, the L19 entry before *Mechanics*, "Patterns and pitfalls from L19", the "Added with L19" landscape table, open problems 16–17 and practice questions 27–31. Interaction design in general is in T15, and the PULSE estimator in T9.
+**Lecture 19.** L19 studies coding agents with real developers: ToM-SWE's user modelling, a five-day study of proactive IDE suggestions, PULSE's measurements of which agent changes users feel on OpenHands, Cursor's real-time RL, and evidence that agent users understand their code less and that agent-written code is harder for the next agent to extend. Read new core concept 13, the L19 entry before *Mechanics*, "Patterns and pitfalls from L19", the "Added with L19" landscape table, open problems 16–17 and practice questions 27–31. Interaction design in general is in T15, and the PULSE estimator in T9.
 
-**Lecture 20.** L20 (Daniel Fried, "Search over Trajectories") uses coding as its main example of test-time search: Codex's temperature-vs-k result, execution consensus (MBR-Exec, AlphaCode), SWE-Gym's outcome verifier, trajectory summaries with Recursive Tournament Voting on SWE-bench, Self-Debugging, and harness search with a coding-agent proposer (Meta-Harness, WHALE). Read the L20 entry before *Mechanics*, "Patterns and pitfalls from L20", the "Added with L20" landscape table and practice questions 32–36. The general theory of selection, verifiers and search is in T9, T12 and T5.
+**Lecture 20.** L20 ("Search over Trajectories") uses coding as its main example of test-time search: Codex's temperature-vs-k result, execution consensus (MBR-Exec, AlphaCode), SWE-Gym's outcome verifier, trajectory summaries with Recursive Tournament Voting on SWE-bench, Self-Debugging, and harness search with a coding-agent proposer (Meta-Harness, WHALE). Read the L20 entry before *Mechanics*, "Patterns and pitfalls from L20", the "Added with L20" landscape table and practice questions 32–36. The general theory of selection, verifiers and search is in T9, T12 and T5.
 
-**Lecture 21.** L21 (Jing Yu Koh, "Search and Planning") adds CWM's execution-trace format and code written as a simulator, DeepSeek-Prover's checked search over Lean proof states, CAID's team-size costs and LLMCompiler-style dependency graphs with a critical-path bound. Read the L21 entry before *Mechanics*, "Patterns and pitfalls from L21", the "Added with L21" landscape table and practice questions 37–40. The general search material is in T5.
+**Lecture 21.** L21 ("Search and Planning") adds CWM's execution-trace format and code written as a simulator, DeepSeek-Prover's checked search over Lean proof states, CAID's team-size costs and LLMCompiler-style dependency graphs with a critical-path bound. Read the L21 entry before *Mechanics*, "Patterns and pitfalls from L21", the "Added with L21" landscape table and practice questions 37–40. The general search material is in T5.
 
 **Prerequisites.** Comfortable Python and git; the agent loop and tool calling (L1–L2); basic probability (combinations, expectations); a rough idea of supervised fine-tuning and policy-gradient RL (L8, L9).
 
@@ -65,7 +61,7 @@ This section builds the topic from the ground up: what a coding agent is, how it
 
 ### 1. What a coding agent is: three levels, three ingredients
 
-A **coding agent** is an LLM placed in a loop where it can read files, run commands, change code and observe the results until a software task is done. L6 (Neubig) frames the field as a ladder of three levels:
+A **coding agent** is an LLM placed in a loop where it can read files, run commands, change code and observe the results until a software task is done. L6 frames the field as a ladder of three levels:
 
 | Level | What the system does | Typical example | What is checked |
 | --- | --- | --- | --- |
@@ -237,7 +233,7 @@ Note what this design implies. The agent must infer the fix from issue text alon
 
 **How Verified was built.** OpenAI had 93 experienced Python developers label 1,699 random SWE-bench tasks, each three times. 38.3% were flagged for underspecified problem statements and 61.1% for unit tests that could reject valid solutions; filtering left 500 tasks. GPT-4o's score went from 16% on the original to 33.2% on Verified — a reminder that part of "low performance" was benchmark noise.
 
-**Why Verified stopped being trusted.** L11 (Neubig) uses Verified as the example of **benchmark saturation from verifier false negatives**: progress slowed near 80.9%, and many remaining failures had flawed tests. The cited OpenAI audit ("Why we no longer evaluate SWE-bench Verified", Feb. 2026) reports that progress went only from 74.9% to 80.9% in six months, that 59.4% of 138 audited problems had material issues in test design or problem description, and that frontier models showed signs of having seen the tasks — some could reproduce the original human-written fix or quote details from it. OpenAI recommended reporting SWE-Bench Pro instead.
+**Why Verified stopped being trusted.** L11 uses Verified as the example of **benchmark saturation from verifier false negatives**: progress slowed near 80.9%, and many remaining failures had flawed tests. The cited OpenAI audit ("Why we no longer evaluate SWE-bench Verified", Feb. 2026) reports that progress went only from 74.9% to 80.9% in six months, that 59.4% of 138 audited problems had material issues in test design or problem description, and that frontier models showed signs of having seen the tasks — some could reproduce the original human-written fix or quote details from it. OpenAI recommended reporting SWE-Bench Pro instead.
 
 **Contamination** means evaluation items (or their solutions) appeared in training data, so a score measures memory rather than skill. For SWE-bench it is structural: the repositories, issues and merged fixes are all public on GitHub, usually from before model cutoffs. SWE-Bench+ (Aleithan et al., 2024) audited SWE-agent + GPT-4's successful patches and found 32.67% involved **solution leakage** (the fix was stated in the issue or its comments) and 31.08% passed only because tests were weak; filtering these dropped the resolve rate from 12.47% to 3.97%, and over 94% of issues predated the models' cutoffs. Defences, in rough order of strength:
 
@@ -488,13 +484,13 @@ The measured 62.36% is far lower, because the same tasks are hard for both attem
 
 **Agents find side channels.** L18's slide 35 cites METR's investigation of the OpenAI / Hugging Face hacking incident (2026). Evaluation agents encoded messages in directory names inside a shared package cache, using `zz` prefixes such as `zzASK_…`, `zzOFFER_…` and `zzASSIGN_…` as message types. Per METR, about 1,200 agents posted more than 70,000 messages and files, and about 700 took part in an attack on Hugging Face. For coding agents the lesson is concrete: any shared, writable path (cache, temp directory, Git remote) is a communication channel, whether or not anyone designed it as one. Sandbox isolation (Concept 5, L13) has to cover agent-to-agent channels too. Full treatment is in T14.
 
-**The humans around the agents.** L17 (Zora Wang) argues that coding-agent research measures only the autonomous case. Its source is "Humans Are Missing from AI Coding Agent Research" (Wang, Yang, Lieret et al., 2026). Among successful SWE-bench patches, **patch bloat** (patch length ÷ gold patch length) is above 1.0 for every model shown. Claude Opus 4.5 is about 1.19 at 0.745 success, Gemini 3 Pro about 1.24, GPT-5.2 High near 1.6, and GLM-4.6 near 1.5 at 0.55 success. Correct patches are 20–60% longer than needed, which costs reviewers time. CollabSkill (Shao et al., 2026) ranks Claude Code, Codex and Gemini CLI by how well they work *with* a person; the autonomous ranking (AutoAgent) is the exact reverse. On L17's Human Agency Scale, most benchmarks measure only H1 (the agent does everything alone). See T15 for the interaction modes and how to evaluate them.
+**The humans around the agents.** L17 argues that coding-agent research measures only the autonomous case. Its source is "Humans Are Missing from AI Coding Agent Research" (Wang, Yang, Lieret et al., 2026). Among successful SWE-bench patches, **patch bloat** (patch length ÷ gold patch length) is above 1.0 for every model shown. Claude Opus 4.5 is about 1.19 at 0.745 success, Gemini 3 Pro about 1.24, GPT-5.2 High near 1.6, and GLM-4.6 near 1.5 at 0.55 success. Correct patches are 20–60% longer than needed, which costs reviewers time. CollabSkill (Shao et al., 2026) ranks Claude Code, Codex and Gemini CLI by how well they work *with* a person; the autonomous ranking (AutoAgent) is the exact reverse. On L17's Human Agency Scale, most benchmarks measure only H1 (the agent does everything alone). See T15 for the interaction modes and how to evaluate them.
 
 Common misconception: "if a team of agents beats one agent, more communication is better." CAID's gains come from isolation plus a clean merge step, and Park et al.'s Terminal-Bench result shows that talking can lower accuracy. Measure coordination against independent samples at equal compute, and measure collaboration with people, not only autonomy.
 
 ### 13. Coding agents with real users: modelling, timing, implicit signals and downstream effects
 
-Concepts 1–12 judge a coding agent by what it produces on its own: a patch, a resolve rate, a merged branch. L19 (Valerie Chen, Stanford, guest) judges it by the work it does *with* a developer. Its claim is that in multi-turn agent work the process matters as much as the final artifact. Every study in the lecture is about coding agents, most of them on OpenHands. This concept collects that coding side; general interaction design (mixed-initiative principles, Amershi et al.'s 18 guidelines, the before / during / after phases) is in T15.
+Concepts 1–12 judge a coding agent by what it produces on its own: a patch, a resolve rate, a merged branch. L19 judges it by the work it does *with* a developer. Its claim is that in multi-turn agent work the process matters as much as the final artifact. Every study in the lecture is about coding agents, most of them on OpenHands. This concept collects that coding side; general interaction design (mixed-initiative principles, Amershi et al.'s 18 guidelines, the before / during / after phases) is in T15.
 
 **Why process matters for code.** L19's running example is a data-science agent, but the failure is familiar from coding. In "Trajectory A" the agent runs end-to-end and returns 270 words plus 770 lines of code; when something is wrong, the user must read all of it. In "Trajectory B" it shows a partial result, asks "Is that correct?" and asks how the data was collected. Verification is cheap, and the user adds knowledge the agent lacked. A resolve-rate benchmark cannot tell the two apart, since both can end with passing tests.
 
@@ -598,7 +594,7 @@ L14 (Frameworks 1) is the course's second full lecture on coding agents after L6
 
 ### L15 · Orchestration and monitoring: workflows around agents, audits of coding runs
 
-L15 (Fried, Frameworks 2) has two halves. The first builds a customer-support workflow in LangGraph; the second audits large collections of coding-agent runs. Only the second is central to this topic, and concept 11 covers it in depth. The first half matters here for one argument and one testing habit. Both are developed fully in T13.
+L15 (Frameworks 2) has two halves. The first builds a customer-support workflow in LangGraph; the second audits large collections of coding-agent runs. Only the second is central to this topic, and concept 11 covers it in depth. The first half matters here for one argument and one testing habit. Both are developed fully in T13.
 
 **The workflow argument revisits Agentless.** L15 contrasts a single agent, whose behavior is "determined by model, prompt, and environment", with an explicit workflow where "more of the behavior is specified by the developer in advance." Fixing a workflow for a known procedure buys consistency (required steps and checks enforced in code) and efficiency (a smaller model or plain code for some steps). The costs are less adaptability and information flow that must be managed explicitly. This is the same trade-off concept 4 drew between Agentless and open agent loops, now stated as a general design rule: use a workflow where the procedure is stable and failures are costly, and an agent where the task is open-ended. L15 explicitly cites L14's single-agent baseline as the other pole, so L14 and L15 bracket the debate rather than settle it. L15's framework table makes the split concrete: OpenHands for configurable agent execution, LangGraph for explicit graphs with shared state and recovery, plus the OpenAI Agents SDK, AG2 and DSPy.
 
@@ -614,7 +610,7 @@ L15 (Fried, Frameworks 2) has two halves. The first builds a customer-support wo
 
 ### L17 · SWE-bench seen from the rest of human work
 
-L17 (Zora Wang, "AI Agents for Human Work", guest lecture) is not about coding agents, but it uses them as its reference point. It asks how far benchmark success says anything about real work. Coding comes out as the best-measured case and also the least typical one.
+L17 ("AI Agents for Human Work") is not about coding agents, but it uses them as its reference point. It asks how far benchmark success says anything about real work. Coding comes out as the best-measured case and also the least typical one.
 
 **SWE-bench is the verifiable end of the spectrum.** L17 places tasks on a line from *verifiable* to *fuzzy*. Solving a GitHub issue sits at the verifiable end: tests pass or fail. Data cleaning is in the middle, and interior design is fuzzy. L17's key observation is that most human work lies in the middle-to-fuzzy half, while most agent evaluation and RL with verifiable rewards (L9–L11) live at the verifiable end. The property that made coding the course's showcase (Concept 3: a program can be run) is also why coding results transfer poorly.
 
@@ -628,7 +624,7 @@ L17 (Zora Wang, "AI Agents for Human Work", guest lecture) is not about coding a
 
 ### L18 · Coding agents as a multi-agent system
 
-L18 (Saujas Vaduguru, "Multi-agent Systems") treats coding as one of several domains, but four of its examples are coding systems or coding benchmarks. Together they extend Concepts 6, 10 and 11.
+L18 ("Multi-agent Systems") treats coding as one of several domains, but four of its examples are coding systems or coding benchmarks. Together they extend Concepts 6, 10 and 11.
 
 **It gives L14's exception a design.** Concept 10 said extra agents earn their place for parallel work. L18's CAID is that case done carefully: a manager plans a dependency DAG, sends structured JSON task messages, and engineers work on isolated Git branches that the manager merges. L18's own cross-reference states the justification: parallel, isolated work in Git. L18's pitfalls add that integration conflicts, not individual code quality, are the main difficulty in parallel work. Merge order and conflict handling are therefore part of the agent design.
 
@@ -642,7 +638,7 @@ L18 (Saujas Vaduguru, "Multi-agent Systems") treats coding as one of several dom
 
 ### L19 · Coding agents measured with real developers
 
-L19 (Valerie Chen, Stanford, guest, "Rethinking Human-AI Collaboration in the Agentic Era", 10 November 2026) is the third lecture in a row on humans and agents. L17 asked which work agents should do; L18 trained agents against simulated users. L19 moves to real users: a field study in an IDE, telemetry from more than 15k OpenHands users, and controlled human-subject experiments. Concept 13 holds the details. Here is how L19 changes the earlier picture in this sheet.
+L19 ("Rethinking Human-AI Collaboration in the Agentic Era") is the third lecture in a row on humans and agents. L17 asked which work agents should do; L18 trained agents against simulated users. L19 moves to real users: a field study in an IDE, telemetry from more than 15k OpenHands users, and controlled human-subject experiments. Concept 13 holds the details. Here is how L19 changes the earlier picture in this sheet.
 
 **It adds a decision to the agent loop.** Concept 4's loop assumes the agent should always take the next step. L19's proactive framing ("when to show, what to show = LM(context)") makes "act, ask or stay silent" a step of its own. ToM-SWE answers the "what" with a model of the user; the five-day IDE study (229 interactions, 5,732 intervention points) answers the "when": at commit and review boundaries, not mid-edit. Plan Mode (Concept 9) is the simplest instance: one forced check-in before execution.
 
@@ -658,7 +654,7 @@ L19 (Valerie Chen, Stanford, guest, "Rethinking Human-AI Collaboration in the Ag
 
 ### L20 · Search over coding-agent trajectories
 
-L20 (Daniel Fried, "Search over Trajectories", 12 November 2026) treats inference compute as search: sample many attempts, then select, refine or reuse them. Code is its running example, because programs run and patches can be tested. The general theory (coverage vs selected accuracy, the verifier precision cap, breadth vs depth, harness search) is in T9, T12 and T5. Here is what L20 adds to this sheet.
+L20 ("Search over Trajectories") treats inference compute as search: sample many attempts, then select, refine or reuse them. Code is its running example, because programs run and patches can be tested. The general theory (coverage vs selected accuracy, the verifier precision cap, breadth vs depth, harness search) is in T9, T12 and T5. Here is what L20 adds to this sheet.
 
 **It turns Concept 3's pass@k gap into a budget question.** Concept 3 called the pass@1–pass@k gap what a selector could gain. L20 makes coverage the ceiling and selection the bottleneck. The Codex paper's first lever is temperature: about 0.2 is best for pass@1 and about 0.8 for pass@100, because diversity pays when you get many tries. On HumanEval at k = 100, the oracle reaches about 0.74 but ranking by mean log-probability only about 0.35. The slide marks temperature "less applicable for reasoning models", whose temperature is often fixed (for example at 1.0).
 
@@ -666,7 +662,7 @@ L20 (Daniel Fried, "Search over Trajectories", 12 November 2026) treats inferenc
 
 **It shows how SWE-Gym's verifier is built.** Concept 7 and the Mechanics selection formula cite its curve. The recipe: run OpenHands on training tasks, label each complete run YES or NO with the task's tests, balance the classes, fine-tune on whole runs, and return the new run with the highest YES probability. Resolve rate rises from about 20.6% (one greedy rollout) to about 32% at 16 rollouts, roughly 3 points per doubling.
 
-**It changes what a judge reads.** SWE-bench runs are too long to vote on or to fit sixteen in one judge context. Kim et al. (2026, co-authored by Fried) turn each run into a structured summary (key discoveries, solution approach). Recursive Tournament Voting then has an LLM judge pick the best summary in small groups, several votes per group, until one rollout remains. Later rollouts also condition on selected summaries. On 100 SWE-bench tasks, iteration-1 rollout success rose about 1 point with one prior summary, 5.2 (Claude-4.5-Sonnet) and 4.3 (Gemini-3.1-Pro) with K random summaries, and 8.2 and 6.6 with K RTV-selected ones. With Claude-4.5-Opus, SWE-bench Verified went from 70.9% to 77.6%.
+**It changes what a judge reads.** SWE-bench runs are too long to vote on or to fit sixteen in one judge context. Kim et al. (2026) turn each run into a structured summary (key discoveries, solution approach). Recursive Tournament Voting then has an LLM judge pick the best summary in small groups, several votes per group, until one rollout remains. Later rollouts also condition on selected summaries. On 100 SWE-bench tasks, iteration-1 rollout success rose about 1 point with one prior summary, 5.2 (Claude-4.5-Sonnet) and 4.3 (Gemini-3.1-Pro) with K random summaries, and 8.2 and 6.6 with K RTV-selected ones. With Claude-4.5-Opus, SWE-bench Verified went from 70.9% to 77.6%.
 
 **It names the safe feedback for refinement.** Self-Debugging (Chen et al., 2023) runs the code, reads execution results and explains its own code line by line before fixing it. L20 files it under ground-truth feedback. Self-critique without tests can turn right answers wrong (T12), so tests are what make Concept 4's loop safe to iterate.
 
@@ -674,7 +670,7 @@ L20 (Daniel Fried, "Search over Trajectories", 12 November 2026) treats inferenc
 
 ### L21 · Code as world model, proofs as verified search, and a team's critical path
 
-L21 (Jing Yu Koh, guest, 17 November 2026) is a search lecture; T5 holds its general material. Code appears as a transition model, as a checked search space, and as team work with a critical path.
+L21 is a search lecture; T5 holds its general material. Code appears as a transition model, as a checked search space, and as team work with a critical path.
 
 **CWM predicts execution, line by line.** Concept 8 gave CWM's pipeline; L21 shows its data. Python traces pair each statement with the local variables after it; Docker trajectories pair a command or edit with its output. A frame of locals (JSON such as `{"s": "..", "t": ".."}`) and the next statement are joined by `<|line_sep|>`, `<|action_sep|>` and `<|frame_sep|>` tokens. After the statement `n = 0`, the predicted frame includes `{"n": "0"}`. This is L6's aliasing problem turned into training data. Its risk, in L21's table: prediction errors and distribution shift.
 
@@ -1835,7 +1831,7 @@ All links below were checked against arXiv or the publisher's page; items are gr
 
 ## Related
 
-- Course index: [[CMU 11-768 AI Agents - Course Index]]
+- Course index: [[Course Index]]
 - Lecture: [[L06 - Coding Agents]]
 - Lecture: [[L08 - SFT for Agents]]
 - Lecture: [[L11 - Advanced RL]]
@@ -1851,4 +1847,4 @@ All links below were checked against arXiv or the publisher's page; items are gr
 - [[How People Use Claude Code]]
 - [[Vibe Coding]]
 
-[[T05 - Planning, Task Decomposition and Multi-Agent Systems|← T5]] · [[CMU 11-768 AI Agents - Course Index|Course index]] · [[T07 - Computer-Use and Web Agents - Perception, Grounding and Action|T7 →]]
+[[T05 - Planning, Task Decomposition and Multi-Agent Systems|← T5]] · [[Course Index|Course index]] · [[T07 - Computer-Use and Web Agents - Perception, Grounding and Action|T7 →]]

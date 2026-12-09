@@ -1,24 +1,20 @@
 ---
 tags: [cmu-ai-agents, ai-llms, lecture-notes, agents, sft, fine-tuning, llm-training]
-aliases: ["CMU L8", "11-768 Lecture 8", "Supervised Fine-Tuning for Agents"]
-source: "CMU 11-768 AI Agents, Fall 2026 — lecture-08-sft.pdf"
+aliases: ["Supervised Fine-Tuning for Agents"]
 ---
 
 # Lecture 8 · Supervised Fine-Tuning for Agents
 
-[[L07 - Computer Use Agents|← L7]] · [[CMU 11-768 AI Agents - Course Index|Course index]] · [[L09 - RL Foundations|L9 →]]
+[[L07 - Computer Use Agents|← L7]] · [[Course Index|Course index]] · [[L09 - RL Foundations|L9 →]]
 
-> [!info] CMU 11-768 AI Agents (Fall 2026) · Lecture 8 · Yueqi Song
-> **Source:** lecture slides `lecture-08-sft.pdf` (course folder *CMU AI Agents 2026 Lectures*), expanded with added context and references.
+> [!info] Lecture 8
 > **Deep dives:** [[T06 - Coding Agents and Software-Engineering Benchmarks]], [[T10 - Supervised Fine-Tuning on Agent Trajectories]]
-
-Yueqi Song · 11-768 AI Agents, Fall 2026 · source slides: lecture-08-sft.pdf (49 slides)
 
 ## Overview
 
 Supervised fine-tuning (SFT) turns recorded agent trajectories into weights by rendering each run as one token sequence and training the model to predict only the agent's own tokens, and nearly every result depends on which trajectories you choose, how you format and mask them, and whether the checkpoint makes a good starting point for RL.
 
-The lecture (Yueqi Song, CMU Language Technologies Institute) follows one trajectory from the sandbox to the optimizer. It covers how the run is templated, which tokens carry the loss, how data is chosen and unified, how training is configured, how to tell whether it worked, and how much SFT to do before reinforcement learning.
+The lecture follows one trajectory from the sandbox to the optimizer. It covers how the run is templated, which tokens carry the loss, how data is chosen and unified, how training is configured, how to tell whether it worked, and how much SFT to do before reinforcement learning.
 
 **Learning objectives.** After this lecture you can:
 
@@ -378,7 +374,7 @@ This section walks through all 49 slides in order, describing each figure and ta
 
 ### Slides 1–9 · Weight updates as a capability
 
-**Slide 1 — Title.** "Supervised Fine-Tuning for Agents: Turning recorded trajectories into weights," Yueqi Song, CMU Language Technologies Institute; labelled 11-768 · AI Agents | Training 1, the first lecture of the course's training block.
+**Slide 1 — Title.** "Supervised Fine-Tuning for Agents: Turning recorded trajectories into weights," labelled Training 1, the first lecture of the course's training block.
 
 **Slide 2 — Today.** The seven-part agenda: weight updates as a capability; trajectories as token sequences; choosing the trajectories; one format for many datasets; running the training; knowing it worked; handing off to RL. The Detailed notes above follow the same order.
 
@@ -1057,10 +1053,10 @@ The first list covers every source the slides cite; the second adds background w
 
 ## Related
 
-- Course index: [[CMU 11-768 AI Agents - Course Index]]
+- Course index: [[Course Index]]
 - Topic deep dive: [[T06 - Coding Agents and Software-Engineering Benchmarks]]
 - Topic deep dive: [[T10 - Supervised Fine-Tuning on Agent Trajectories]]
 - [[Fine-Tuning Concept Primer]]
 - [[5 Techniques to Fine-Tune LLMs]]
 
-[[L07 - Computer Use Agents|← L7]] · [[CMU 11-768 AI Agents - Course Index|Course index]] · [[L09 - RL Foundations|L9 →]]
+[[L07 - Computer Use Agents|← L7]] · [[Course Index|Course index]] · [[L09 - RL Foundations|L9 →]]

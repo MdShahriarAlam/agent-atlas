@@ -1,18 +1,14 @@
 ---
 tags: [cmu-ai-agents, ai-llms, topic-deep-dive, agents, planning, multi-agent]
-aliases: ["CMU T5", "Planning, Task Decomposition and Multi-Agent Systems"]
-source: "CMU 11-768 AI Agents, Fall 2026 — lecture slides and cited papers"
+aliases: ["Planning, Task Decomposition and Multi-Agent Systems"]
 ---
 
 # Topic 5 · Planning, Task Decomposition and Multi-Agent Systems
 
-[[T04 - Agent Memory and Skills|← T4]] · [[CMU 11-768 AI Agents - Course Index|Course index]] · [[T06 - Coding Agents and Software-Engineering Benchmarks|T6 →]]
+[[T04 - Agent Memory and Skills|← T4]] · [[Course Index|Course index]] · [[T06 - Coding Agents and Software-Engineering Benchmarks|T6 →]]
 
-> [!abstract] CMU 11-768 AI Agents (Fall 2026) · Topic deep dive
+> [!abstract] Topic deep dive
 > **Draws on:** [[L05 - Planning and Task Decomposition]], [[L07 - Computer Use Agents]], [[L10 - Deep Research Agents]], [[L14 - OpenHands]], [[L15 - Orchestration and Monitoring]], [[L17 - AI Agents for Human Work]], [[L18 - Multi-agent Systems]], [[L20 - Search over Trajectories]], [[L21 - Search and Planning]]
-> **Source:** course lecture slides plus the papers listed in References.
-
-Deep dive · draws on lectures L5, L7, L10, L14, L15, L17, L18, L20, L21 · 11-768 AI Agents, Fall 2026
 
 *Related deep dive:* [[T16 - Test-Time Search and Compute Scaling for Agents]] brings the search material from L20–L22 (core concepts 16–18 and M9–M10 here) into one unified study guide.
 
@@ -20,7 +16,7 @@ Deep dive · draws on lectures L5, L7, L10, L14, L15, L17, L18, L20, L21 · 11-7
 
 Planning is how an agent decides what to do before and while doing it, task decomposition is how it breaks a big goal into smaller pieces, and multi-agent systems are one way of running those pieces with separate models or contexts; together they decide whether an agent survives a long, messy, real task.
 
-**Why it matters for real agents.** A plain reactive loop (think, act, observe, repeat) works well for short tasks. It degrades on long ones: independent searches crowd one context, a surprising observation is ignored, an early mistake poisons every later step, and an irreversible action is taken on a guess. L5 (Fried) opens with exactly this failure: an agent buying a GPU workstation searches four vendors in one thread, finds none that fits, and files the requisition anyway at step 202. Planning structure is the set of tools that prevents that outcome. It is also where most of an agent's cost, latency and security properties are decided.
+**Why it matters for real agents.** A plain reactive loop (think, act, observe, repeat) works well for short tasks. It degrades on long ones: independent searches crowd one context, a surprising observation is ignored, an early mistake poisons every later step, and an irreversible action is taken on a guess. L5 opens with exactly this failure: an agent buying a GPU workstation searches four vendors in one thread, finds none that fits, and files the requisition anyway at step 202. Planning structure is the set of tools that prevents that outcome. It is also where most of an agent's cost, latency and security properties are decided.
 
 For an automation builder with an RPA background, this topic is the bridge between two worlds. RPA bots are *developer-defined workflows*: fixed plans written in code. LLM agents can write and revise their own plans. The design question is always how much of the plan to fix in code and how much to leave to the model.
 
@@ -37,7 +33,7 @@ For an automation builder with an RPA background, this topic is the bridge betwe
 
 **Which lectures cover it**
 
-- **L5 Planning and Task Decomposition (Fried)** is the main lecture. It defines plans, traces decomposition from chain-of-thought to recursive delegation, organizes the field by four pressures, and ends with MACU, a manager-plus-workers computer-use system.
+- **L5 Planning and Task Decomposition** is the main lecture. It defines plans, traces decomposition from chain-of-thought to recursive delegation, organizes the field by four pressures, and ends with MACU, a manager-plus-workers computer-use system.
 - **L1 Agents** frames planning and sub-agent delegation as harness features for "complex task management" and introduces the ReAct loop.
 - **L2 Tool Use** supplies the scheduling basics: parallelize only independent calls, sequence dependent ones.
 - **L3 Long Context** explains compaction and its drift, which is why long plans need external state.
@@ -49,13 +45,13 @@ For an automation builder with an RPA background, this topic is the bridge betwe
 
 **Suggested reading path.** Read Core concepts in order: it climbs from the definition of a plan to classical planning, LLM planning styles, task graphs, long-horizon failure, the four pressures, and multi-agent systems. Then skim Across the lectures to see how L1 to L10 connect. Work through Mechanics and run both Hands-on programs. Use the checklist in Design patterns when you build. Finish with Practice questions to test yourself.
 
-**Newer lectures.** Two framework lectures move this topic from research systems to engineering practice. L14 (OpenHands) gives a practitioner's answer to L5's multi-agent debate: start with one generalist agent that has a small, general tool set and on-demand skills, as in OpenHands-Versa, and add agents only for parallel work, independent review or cost control. L15 (Orchestration and Monitoring, Fried) places the explicit workflow, a decomposition the developer writes in code before any task arrives, beside the run-time decompositions of MACU, RAO and RLM, and spells out what fixing a workflow buys (consistency, efficiency, testability) and what it costs (adaptability, explicit information flow). Read Core concepts 11 and 12 for both, and see T13 (Workflow Orchestration and Agent Monitoring) for LangGraph mechanics and trace analysis.
+**Newer lectures.** Two framework lectures move this topic from research systems to engineering practice. L14 (OpenHands) gives a practitioner's answer to L5's multi-agent debate: start with one generalist agent that has a small, general tool set and on-demand skills, as in OpenHands-Versa, and add agents only for parallel work, independent review or cost control. L15 (Orchestration and Monitoring) places the explicit workflow, a decomposition the developer writes in code before any task arrives, beside the run-time decompositions of MACU, RAO and RLM, and spells out what fixing a workflow buys (consistency, efficiency, testability) and what it costs (adaptability, explicit information flow). Read Core concepts 11 and 12 for both, and see T13 (Workflow Orchestration and Agent Monitoring) for LangGraph mechanics and trace analysis.
 
-**Lectures 17–18.** L18 (Vaduguru, Multi-agent Systems) is the course's dedicated multi-agent lecture. It gives three reasons to use several agents, maps coordination from fixed roles through managed delegation to leaderless swarms (CAID, DeLM, GitSwarm), and shows that communication must beat pass@k at equal compute. Read Core concepts 13–15 and Mechanics M8. L17 (Wang) adds one warning, that multi-agent systems are often highly redundant, so report cost beside accuracy. Human-agent collaboration and user simulators from both lectures are in T15.
+**Lectures 17–18.** L18 (Multi-agent Systems) is the course's dedicated multi-agent lecture. It gives three reasons to use several agents, maps coordination from fixed roles through managed delegation to leaderless swarms (CAID, DeLM, GitSwarm), and shows that communication must beat pass@k at equal compute. Read Core concepts 13–15 and Mechanics M8. L17 (Wang) adds one warning, that multi-agent systems are often highly redundant, so report cost beside accuracy. Human-agent collaboration and user simulators from both lectures are in T15.
 
-**Lecture 20.** L20 (Search over Trajectories, Fried) adds the counterpart to planning: spending test-time compute across whole runs through breadth (parallel attempts), depth (refinement), sharing (Parallel-Distill-Refine, Recursive Self-Aggregation, selected summaries) and selection (Recursive Tournament Voting), plus search over the harness itself (Meta-Harness, WHALE). Read Core concept 16 and M9; verifiers are in T12 and coverage versus selected accuracy in T9.
+**Lecture 20.** L20 (Search over Trajectories) adds the counterpart to planning: spending test-time compute across whole runs through breadth (parallel attempts), depth (refinement), sharing (Parallel-Distill-Refine, Recursive Self-Aggregation, selected summaries) and selection (Recursive Tournament Voting), plus search over the harness itself (Meta-Harness, WHALE). Read Core concept 16 and M9; verifiers are in T12 and coverage versus selected accuracy in T9.
 
-**Lecture 21.** L21 (Search and Planning, Jing Yu Koh, guest) is this topic's core search lecture. It moves from whole attempts to a frontier of partial solutions: MCTS with PUCT and Expert Iteration, Tree and Graph of Thoughts, Stream of Search, and Lean-checked proof search. It then covers grounded web search and its backtracking limits, world models (RAP, WebDreamer, CWM), and decomposition bounded by the critical path (RLM, RAO, LLMCompiler, MACU, CAID). Read Core concepts 17–18 and M10; web-agent specifics are in T7.
+**Lecture 21.** L21 (Search and Planning) is this topic's core search lecture. It moves from whole attempts to a frontier of partial solutions: MCTS with PUCT and Expert Iteration, Tree and Graph of Thoughts, Stream of Search, and Lean-checked proof search. It then covers grounded web search and its backtracking limits, world models (RAP, WebDreamer, CWM), and decomposition bounded by the critical path (RLM, RAO, LLMCompiler, MACU, CAID). Read Core concepts 17–18 and M10; web-agent specifics are in T7.
 
 ## Concept map
 
@@ -70,7 +66,7 @@ This section builds the topic from one definition to the current state of the ar
 
 ### 1. What a plan is, and what it is not
 
-L5 (Fried) gives a working definition: **a plan is an explicit representation of intended future behavior: the actions or subgoals an agent will attempt, with any ordering or dependencies among them.** Three words carry the weight. *Explicit* means the plan exists as an object (text, a list, a graph, a program) that something other than the generating model can read. *Intended* means it is a proposal, not a guarantee. *Dependencies* means order matters: some steps need the results of others.
+L5 gives a working definition: **a plan is an explicit representation of intended future behavior: the actions or subgoals an agent will attempt, with any ordering or dependencies among them.** Three words carry the weight. *Explicit* means the plan exists as an object (text, a list, a graph, a program) that something other than the generating model can read. *Intended* means it is a proposal, not a guarantee. *Dependencies* means order matters: some steps need the results of others.
 
 A few terms used throughout this sheet:
 
@@ -433,7 +429,7 @@ Common misconception: "L14 says multi-agent systems are bad." It says roles fixe
 
 ### 12. Explicit workflows: decomposition the developer writes in advance (L15)
 
-L15 (Fried) treats an explicit workflow as a task decomposition written by the developer before any input arrives, and asks when that beats letting the model decompose at run time. Section 1 named the workflow as the left end of L5's commitment spectrum; L15 shows what that end looks like when it is built well, and what it costs.
+L15 treats an explicit workflow as a task decomposition written by the developer before any input arrives, and asks when that beats letting the model decompose at run time. Section 1 named the workflow as the left end of L5's commitment spectrum; L15 shows what that end looks like when it is built well, and what it costs.
 
 **Three ways to put structure around agent actions.** L15 opens by recapping structure the course has already seen, then adds a fourth:
 
@@ -523,7 +519,7 @@ Common misconception: "A workflow has no planning in it." It has a plan, written
 
 ### 13. Why use several agents: test-time compute, other entities, training (L18)
 
-L18 (Vaduguru, "Multi-agent Systems") is the course's dedicated multi-agent lecture. Section 8 asked when several agents beat one; L18 first asks why anyone builds them, and gives three different answers. Each answer has its own success criterion, so mixing them up leads to bad designs.
+L18 ("Multi-agent Systems") is the course's dedicated multi-agent lecture. Section 8 asked when several agents beat one; L18 first asks why anyone builds them, and gives three different answers. Each answer has its own success criterion, so mixing them up leads to bad designs.
 
 **The definition.** L18 borrows the picture from Albrecht, Christianos and Schäfer's *Multi-Agent Reinforcement Learning* (MIT Press, 2024). Several agents share one environment. Each receives its own observation and reward and picks an action. The actions combine into a **joint action**, and the joint action changes the environment state. Two consequences follow. Agents can hold different information (private observations). And from any one agent's view the environment is non-stationary, because the other agents are part of it and they change.
 
@@ -548,7 +544,7 @@ This sheet is about the first use. The second belongs mostly to T15 (human-agent
 
 The design habit L18 implies is simple: name which limit your extra agents remove. If none applies, Section 11's advice (one generalist first) still wins. These four limits refine Section 7's four pressures. Context management is the long-horizon pressure, specialization is modularity, and exploration is a form of feedback.
 
-**The cost side (L17).** L17 (Zora Wang) adds a warning from real work: agentic systems show "huge redundancy", especially multi-agent ones. OpenAI's Navier–Stokes write-up (2026) describes "on the order of 10,000 concurrent agents", with "nearly 100 agents" working for "approximately 50 hours" on one variant. Kim et al.'s "Into the Unknown" (2026) reports median run times from 1.3 h to 19.5 h per model on open research problems. A multi-agent result therefore needs a cost line beside its accuracy line. T15 covers L17's wider efficiency and real-work evaluation story.
+**The cost side (L17).** L17 adds a warning from real work: agentic systems show "huge redundancy", especially multi-agent ones. OpenAI's Navier–Stokes write-up (2026) describes "on the order of 10,000 concurrent agents", with "nearly 100 agents" working for "approximately 50 hours" on one variant. Kim et al.'s "Into the Unknown" (2026) reports median run times from 1.3 h to 19.5 h per model on open research problems. A multi-agent result therefore needs a cost line beside its accuracy line. T15 covers L17's wider efficiency and real-work evaluation story.
 
 ### 14. Delegation and coordination: roles, subagents, async teams, blackboards and swarms (L18)
 
@@ -621,7 +617,7 @@ Common misconception: a communicating team is always at least as good as indepen
 
 ### 16. Search over whole trajectories: breadth, depth, sharing and selection (L20)
 
-L20 (Fried, "Search over Trajectories") treats extra inference compute as search over complete runs, not over steps inside one run. Section 3's Style E (ToT, RAP, LATS) branches inside a trajectory. L20 runs whole attempts, then picks, revises or recombines them. It is the counterpart to planning: a plan commits to one path before acting, while trajectory search pays for several paths and decides afterwards. L20 is the "search basics" that L5 deferred; the next class is "Advanced search".
+L20 ("Search over Trajectories") treats extra inference compute as search over complete runs, not over steps inside one run. Section 3's Style E (ToT, RAP, LATS) branches inside a trajectory. L20 runs whole attempts, then picks, revises or recombines them. It is the counterpart to planning: a plan commits to one path before acting, while trajectory search pays for several paths and decides afterwards. L20 is the "search basics" that L5 deferred; the next class is "Advanced search".
 
 **Two jobs.** Every method in L20 does two things: generate candidates that include a correct one (coverage), then choose or improve the right one (selection). Coverage is pass@k = 1 − (1 − p)^k, an oracle ceiling: at p = 25% it is 76.3% at k = 5 and 94.4% at k = 10 (slide 6). How an imperfect verifier caps selected accuracy (76.0% at q = 95%, r = 10%) is in T12. How to measure coverage against selected accuracy is in T9. This section is about the shape of the search.
 
@@ -650,7 +646,7 @@ The limit is the feedback signal. Huang et al. (2023/2024) let GPT-3.5 review it
 
 Recursive Self-Aggregation (RSA; Venkatraman et al., 2025) keeps a population of reasoning chains. It repeatedly asks the model to aggregate small subsets into improved chains, like recombination in an evolutionary algorithm. The authors report Qwen3-4B-Instruct-2507 with RSA competing with DeepSeek-R1 and o3-mini (high) on AIME-25, HMMT-25 and LiveCodeBench-v6.
 
-**Agent-scale search.** Short answers can be voted on and read side by side; agent trajectories cannot. A SWE-bench run is tens of thousands of tokens, patches differ textually, and a judge cannot read sixteen full runs in one context. Kim et al. (2026, "Scaling Test-Time Compute for Agentic Coding", co-authored by Fried) change the representation. An LLM turns each trajectory into a structured summary (key discoveries, solution approach) that keeps hypotheses, progress and failure modes. Recursive Tournament Voting (RTV) then selects: split N summaries into groups of G, ask a judge V times per group, advance the majority winner, and repeat until one remains. Slide 24 uses N = 4, G = 2, V = 8: the only correct rollout wins its first match 6–2, then the final.
+**Agent-scale search.** Short answers can be voted on and read side by side; agent trajectories cannot. A SWE-bench run is tens of thousands of tokens, patches differ textually, and a judge cannot read sixteen full runs in one context. Kim et al. (2026, "Scaling Test-Time Compute for Agentic Coding") change the representation. An LLM turns each trajectory into a structured summary (key discoveries, solution approach) that keeps hypotheses, progress and failure modes. Recursive Tournament Voting (RTV) then selects: split N summaries into groups of G, ask a judge V times per group, advance the majority winner, and repeat until one remains. Slide 24 uses N = 4, G = 2, V = 8: the only correct rollout wins its first match 6–2, then the final.
 
 The same summaries also feed the next round, PDR-style (slide 25, Table 1; 100 SWE-bench tasks, mean rollout success before final selection):
 
@@ -673,7 +669,7 @@ Common misconception: more parallel attempts always help. They raise coverage on
 
 ### 17. Structured search over partial solutions: frontiers, MCTS and learned search (L21)
 
-L21 (Jing Yu Koh, guest, 17 Nov 2026) picks up where Core concept 16 stops. L20 sampled and reranked whole attempts. L21 keeps a **frontier** of partial solutions and decides which one to grow next. Slide 2 draws the line: full attempts, then partial solutions, then structured search.
+L21 picks up where Core concept 16 stops. L20 sampled and reranked whole attempts. L21 keeps a **frontier** of partial solutions and decides which one to grow next. Slide 2 draws the line: full attempts, then partial solutions, then structured search.
 
 Section 3's Style E named ToT, RAP and LATS in one paragraph; this concept and the next give their mechanics. The gain is early pruning. The price is a scorer for unfinished work, which is harder to build than a final-answer check.
 
@@ -763,7 +759,7 @@ Planning is taught mainly in L5, but almost every lecture supplies a piece: the 
 
 **L4 Memory and Skills: plans versus skills.** L4 ends by pointing to planning as the next class. L5 then draws the line: a skill is reusable guidance across tasks; a plan is specific to this task. In practice they combine: skills tell a worker *how* to do a kind of subtask, the plan says *which* subtasks to do.
 
-**L5 Planning and Task Decomposition: the core.** L5 (Fried) provides the definition, the commitment spectrum (workflow, plan-then-execute, adaptive), the four pressures, the design checklist and MACU. It is cautious about multi-agent systems in the middle of the lecture ("Beware of fixed roles", citing Neubig) and enthusiastic at the end (MACU). The reconciliation is in the data: MACU's roles are not fixed in advance; the manager writes a new graph per task and revises it, and gains are largest where the task is wide and long.
+**L5 Planning and Task Decomposition: the core.** L5 provides the definition, the commitment spectrum (workflow, plan-then-execute, adaptive), the four pressures, the design checklist and MACU. It is cautious about multi-agent systems in the middle of the lecture ("Beware of fixed roles", citing Neubig) and enthusiastic at the end (MACU). The reconciliation is in the data: MACU's roles are not fixed in advance; the manager writes a new graph per task and revises it, and gains are largest where the task is wide and long.
 
 **L6 Coding Agents: the fixed-workflow end.** L6 presents Agentless as "an alternative: a fixed workflow" (localize, repair, validate) and the localize, edit, verify loop of agentic coding. L5 places Agentless at the far left of its commitment spectrum. Coding is also where L5 and Anthropic's research write-up both say multi-agent role splits help least, because edits are tightly coupled. L6 also mentions GIF-MCTS and code world models, a pointer to search over plans using learned simulators.
 
@@ -790,7 +786,7 @@ The two framework lectures do not add new planning algorithms; they settle where
 
 L14 also changes where the boundaries sit. Its software factory (triage, implementation, review, merge check) is a role pipeline again, but across whole runs with durable artifacts (issues, PRs, approvals on the current commit) instead of in-memory summaries. That reframes Section 8's "handoffs are lossy" problem: a handoff is acceptable when it is an artifact the next stage can check, and dangerous when it is prose the next stage must trust. L14's confirmation policy (`AlwaysConfirm()`, rejection leading to a revised plan) is Section 9's approval gate as one line of configuration.
 
-**L15 Orchestration and Monitoring: the developer as planner.** L15 (Fried) opens by placing MACU, RAO and RLM under "planning and decomposition" and then introduces a decomposition nobody in L5 used: the developer's own, written as a LangGraph workflow. This fills the left end of L5's commitment spectrum, which the sheet had illustrated only with L6's Agentless. L15 adds what L5 did not quantify: workflows buy consistency (checks enforced in code), possible efficiency (code or small models for easy steps) and testability (node unit tests with fixed model outputs). They cost adaptability and force the developer to manage information flow through explicit state. Its routing example also refines Section 9's control story. A fixed graph guarantees that billing emails reach human review, but the guarantee inherits the classifier's error rate.
+**L15 Orchestration and Monitoring: the developer as planner.** L15 opens by placing MACU, RAO and RLM under "planning and decomposition" and then introduces a decomposition nobody in L5 used: the developer's own, written as a LangGraph workflow. This fills the left end of L5's commitment spectrum, which the sheet had illustrated only with L6's Agentless. L15 adds what L5 did not quantify: workflows buy consistency (checks enforced in code), possible efficiency (code or small models for easy steps) and testability (node unit tests with fixed model outputs). They cost adaptability and force the developer to manage information flow through explicit state. Its routing example also refines Section 9's control story. A fixed graph guarantees that billing emails reach human review, but the guarantee inherits the classifier's error rate.
 
 L15's second half (trace analysis with Docent and Hodoscope) bears on Section 10. It shows that a success rate can hide the reason for a change: GPT-5.1 Codex scored 27% vs GPT-5 Codex's 40% on Terminal-Bench, yet on the 28 tasks where neither model timed out, the ranking reversed (0.500 vs 0.429). For multi-agent evaluation, this is a warning to read trajectories before crediting or blaming the coordination structure. T13 covers this material in full.
 
@@ -807,7 +803,7 @@ One disagreement remains open. L14 pushes decisions toward one capable model; L1
 
 ### L18 · Multi-agent Systems: the coordination lecture this topic was missing
 
-L5 introduced multi-agent systems through one reference design (MACU). L14 then argued for one generalist agent first, and L15 for developer-written workflows. L18 (Vaduguru) is the first lecture devoted to multi-agent design itself. It adds three things this sheet lacked: a reason taxonomy, the decentralized end of the design space, and a fair-baseline rule for judging communication. Core concepts 13–15 hold the details.
+L5 introduced multi-agent systems through one reference design (MACU). L14 then argued for one generalist agent first, and L15 for developer-written workflows. L18 is the first lecture devoted to multi-agent design itself. It adds three things this sheet lacked: a reason taxonomy, the decentralized end of the design space, and a fair-baseline rule for judging communication. Core concepts 13–15 hold the details.
 
 **It gives L14's single-agent rule a test.** L14 said each extra agent must justify itself. L18's four single-stream limits (context, serial execution, specialization, exploration) are the justifications that count. RAO shows the context case most cleanly: with an 8K window, recursion lifts success from 0.24 to 0.95. CAID shows the serial case for coding. It comes from Neubig's group, the same group behind L14's "don't sleep on single-agent systems". The two are consistent: CAID splits only independent tasks, isolates them in Git workspaces, and verifies before merging. That is L14's "parallel work on independent issues" made concrete.
 
@@ -829,7 +825,7 @@ One tension remains. Debate and communicating teams gain by correlating agents' 
 
 ### L17 · AI Agents for Human Work: the bill for redundancy
 
-L17 (Zora Wang, guest lecture) is about agents doing real jobs, not about planning. It touches this topic in one slide, "Agents Can Be Very Inefficient", whose bullets read: huge redundancy in agentic systems, especially multi-agents.
+L17 is about agents doing real jobs, not about planning. It touches this topic in one slide, "Agents Can Be Very Inefficient", whose bullets read: huge redundancy in agentic systems, especially multi-agents.
 
 The slide's evidence is scale. OpenAI's Navier–Stokes write-up (2026) describes a system of coordinating agents "on the order of 10,000 concurrent agents", with "nearly 100 agents" working "for approximately 50 hours" on one variant. That is about 5,000 agent-hours for one result. Kim et al., "Into the Unknown" (2026), plot run times on open research problems: medians range from 1.3 h (Astra 6) to 19.5 h (DeepSeek-V4-Pro), with some runs beyond 100 h.
 
@@ -839,7 +835,7 @@ L17's other themes belong elsewhere. Human-agent interaction modes (CowPilot), u
 
 ### L20 · Search over Trajectories: compute spent after the plan
 
-L5 previewed search (ToT, RAP, LATS) and showed that acting more can beat thinking more. L20 (Fried, 12 Nov 2026) is the lecture L5 deferred, done over whole trajectories rather than single steps. It adds three things to this sheet: a second way to spend test-time compute beside better planning, an aggregation family that sits between independent samples and debate, and the harness itself as an object of search. Core concept 16 holds the details.
+L5 previewed search (ToT, RAP, LATS) and showed that acting more can beat thinking more. L20 is the lecture L5 deferred, done over whole trajectories rather than single steps. It adds three things to this sheet: a second way to spend test-time compute beside better planning, an aggregation family that sits between independent samples and debate, and the harness itself as an object of search. Core concept 16 holds the details.
 
 **It gives planning a rival.** Sections 3–7 spend effort before or during one run: decompose, order, replan. L20 spends it across runs: run several, then select or refine. The two compose. A plan-then-execute agent can still be sampled k times, and a planner's output is one more candidate to select from. Slide 30's rule says which to buy: low pass@k calls for better or more diverse generation (where planning helps), and a large gap between pass@k and final accuracy calls for a better selector.
 
@@ -860,7 +856,7 @@ L20's verifier material (best-of-N, self-consistency as MBR, execution consensus
 
 ### L21 · Search and Planning: the search lecture L5 deferred
 
-L5 previewed ToT, RAP and LATS but deferred search. L20 then searched over whole trajectories. L21 (Jing Yu Koh, guest; also the L7 speaker and a MACU author) searches over partial states, then turns sideways into decomposition. Core concepts 17–18 and M10 hold the details; four contributions matter for this sheet.
+L5 previewed ToT, RAP and LATS but deferred search. L20 then searched over whole trajectories. L21 (a guest lecture by the L7 speaker) searches over partial states, then turns sideways into decomposition. Core concepts 17–18 and M10 hold the details; four contributions matter for this sheet.
 
 **It turns Style E from a list into a design space.** Section 3 gave search one table row: many scored candidates, needing reversible actions or a simulator. L21 supplies four slots (node, expansion, scorer, frontier order) and shows each part of the lecture changing one. Games give exact simulators, language gives open-ended nodes, real environments make expansion costly, world models make it imagined, and decomposition runs many searches at once.
 
@@ -1657,7 +1653,7 @@ The tables above come from L5's research systems. L14 and L15 add patterns about
 
 | Pattern | What it is | Use when | Avoid when | Source |
 | --- | --- | --- | --- | --- |
-| Generalist first | One agent, three general tools (edit files, run commands, browse), skills loaded on demand | Any new task family; it is the baseline every split must beat | Never as a starting point; leave it only when a boundary passes the test in Section 11 | L14 (Neubig; OpenHands-Versa) |
+| Generalist first | One agent, three general tools (edit files, run commands, browse), skills loaded on demand | Any new task family; it is the baseline every split must beat | Never as a starting point; leave it only when a boundary passes the test in Section 11 | L14 (OpenHands-Versa) |
 | Skills instead of role agents | Each role's know-how becomes instructions the same agent loads when relevant (formerly "microagents") | Recurring procedures, project conventions, repository rules | The "role" needs different permissions or an independent view; that is a second agent, not a skill | L14 |
 | Delegation as a tool | The generalist starts sub-conversations itself, so splitting is a run-time decision | Independent issues or repositories, review with separate permissions, easy checkable work on a cheaper model | The subtask needs the parent's working memory | L14 (SDK delegation example) |
 | Durable-artifact pipeline (software factory) | Stages are separate bounded runs joined by issues, PRs, reviews and a merge check on the current commit | A recurring development process with clear acceptance criteria | Inside one tightly coupled fix, where stages would trade prose summaries | L14 (Fujitsu talk p. 13) |
@@ -2030,7 +2026,7 @@ The terms below are the working vocabulary of this sheet, defined as they are us
 | Reset and replay | Backtracking in a real environment by restoring the start state and re-executing the action prefix that leads to a node (Koh et al., L21). |
 | Self-conditioning | The tendency of a model to make more errors when its context contains its own earlier errors (Sinha et al.). |
 | Shared state | The typed record passed between workflow nodes; each node reads it and returns only the fields it changes (L15's SupportState). |
-| Single-agent baseline | One generalist agent with general tools and on-demand skills doing every role's work in one context; the comparison any multi-agent design must beat (L14, Neubig). |
+| Single-agent baseline | One generalist agent with general tools and on-demand skills doing every role's work in one context; the comparison any multi-agent design must beat (L14). |
 | Skill | Reusable instructions loaded into the same agent when relevant; L14's replacement for role agents, formerly called microagents (L4, L14). |
 | State-changing action | An action whose effects persist outside what the agent sees (an order, an email, a payment), so browser back or replay does not undo it (L21). |
 | STRIPS | A 1971 planning formalism: states as sets of facts, actions with preconditions, add lists and delete lists. |
@@ -2272,7 +2268,7 @@ These 25 sources are the best next reads, grouped by role; every link was checke
 
 ## Related
 
-- Course index: [[CMU 11-768 AI Agents - Course Index]]
+- Course index: [[Course Index]]
 - Lecture: [[L05 - Planning and Task Decomposition]]
 - Lecture: [[L07 - Computer Use Agents]]
 - Lecture: [[L10 - Deep Research Agents]]
@@ -2286,4 +2282,4 @@ These 25 sources are the best next reads, grouped by role; every link was checke
 - [[Building AI Agents - Tutorials and Toolkits]]
 - [[AI Agent Frameworks]]
 
-[[T04 - Agent Memory and Skills|← T4]] · [[CMU 11-768 AI Agents - Course Index|Course index]] · [[T06 - Coding Agents and Software-Engineering Benchmarks|T6 →]]
+[[T04 - Agent Memory and Skills|← T4]] · [[Course Index|Course index]] · [[T06 - Coding Agents and Software-Engineering Benchmarks|T6 →]]

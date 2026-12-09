@@ -1,22 +1,18 @@
 ---
 tags: [cmu-ai-agents, ai-llms, lecture-notes, agents, search, planning, world-models]
-aliases: ["CMU L21", "11-768 Lecture 21", "Search and Planning"]
-source: "CMU 11-768 AI Agents, Fall 2026 — 2026-11-17-jy-koh.pdf"
+aliases: ["Search and Planning"]
 ---
 
 # Lecture 21 · Search and Planning
 
-[[L20 - Search over Trajectories|← L20]] · [[CMU 11-768 AI Agents - Course Index|Course index]] · [[L22 - How to Trust Your AI Agents|L22 →]]
+[[L20 - Search over Trajectories|← L20]] · [[Course Index|Course index]] · [[L22 - How to Trust Your AI Agents|L22 →]]
 
-> [!info] CMU 11-768 AI Agents (Fall 2026) · Lecture 21 · Jing Yu Koh (guest)
-> **Source:** lecture slides `2026-11-17-jy-koh.pdf` (course folder *CMU AI Agents 2026 Lectures*), expanded with added context and references.
+> [!info] Lecture 21
 > **Deep dives:** [[T03 - Context Engineering - KV Cache, Prefix Caching and Compaction]], [[T05 - Planning, Task Decomposition and Multi-Agent Systems]], [[T06 - Coding Agents and Software-Engineering Benchmarks]], [[T07 - Computer-Use and Web Agents - Perception, Grounding and Action]], [[T11 - Policy-Gradient RL for Agents - REINFORCE, PPO and GRPO]], [[T12 - Rewards, Verifiers and Reward Hacking]]
-
-Jing Yu Koh (guest) · 11-768 AI Agents, Fall 2026 · 17 November 2026 · source slides: 2026-11-17-jy-koh.pdf (100 slides)
 
 ## Overview
 
-Search pays off for agents when it works over **partial solutions** with a good way to score, simulate or split them, and only when the gain in decision quality is worth the extra calls, waits and side effects. Lecture 20 sampled and reranked *whole* attempts; this guest lecture by Jing Yu (JY) Koh (CMU) keeps a *frontier* of partial solutions, chooses what to expand, and then asks three harder questions: can search be learned, can action effects be predicted before acting, and can a big task be split into subtasks that run together? The talk has five parts: (1) search and learning (MCTS, Expert Iteration, AlphaGo Zero), (2) search over language (Tree of Thoughts, Graph of Thoughts, Stream of Search), (3) search grounded in real environments (DeepSeek-Prover, LATS, web tree search), (4) world models (RAP, WebDreamer, CWM, code-as-simulator) and (5) task decomposition (RLM, RAO, LLMCompiler, MACU, CAID). A summary and an appendix with extra results, prompt-parsing details and the AlphaZero losses close it.
+Search pays off for agents when it works over **partial solutions** with a good way to score, simulate or split them, and only when the gain in decision quality is worth the extra calls, waits and side effects. Lecture 20 sampled and reranked *whole* attempts; this lecture keeps a *frontier* of partial solutions, chooses what to expand, and then asks three harder questions: can search be learned, can action effects be predicted before acting, and can a big task be split into subtasks that run together? The talk has five parts: (1) search and learning (MCTS, Expert Iteration, AlphaGo Zero), (2) search over language (Tree of Thoughts, Graph of Thoughts, Stream of Search), (3) search grounded in real environments (DeepSeek-Prover, LATS, web tree search), (4) world models (RAP, WebDreamer, CWM, code-as-simulator) and (5) task decomposition (RLM, RAO, LLMCompiler, MACU, CAID). A summary and an appendix with extra results, prompt-parsing details and the AlphaZero losses close it.
 
 **Learning objectives.** After this lecture you can:
 
@@ -390,7 +386,7 @@ Every slide is covered below, numbered 1–100 in PDF page order. The printed nu
 
 ### Slides 1–15: framing, classic search and AlphaGo Zero
 
-**Slide 1 — Search and Planning.** Title slide: JY Koh, 11-768 AI Agents, Fall 2026, CMU logo.
+**Slide 1 — Search and Planning.** Title slide.
 
 **Slide 2 — Sampling and refining → Structured Search.** Three rounded cards under "Building on the prior lecture". "Last lecture: full attempts — sample and rerank." The middle card, highlighted in blue, reads "Search: partial solutions — maintain a frontier, choose what to expand." The right card: "Today: structured search — learn search policies, predict action effects, coordinate subtasks." The slide is the bridge from L20. Best-of-N needs only a final-answer scorer; partial search needs a way to judge unfinished work, and today's three additions say how to make that work at scale: learn the search, simulate the environment, and split the task. Keep this progression in mind; every later slide adds to one of the three right-hand bullets.
 
@@ -1006,7 +1002,7 @@ Everything cited on the slides is listed first, grouped as on slides 91–93; a 
 
 ## Related
 
-- Course index: [[CMU 11-768 AI Agents - Course Index]]
+- Course index: [[Course Index]]
 - Previous lecture: [[L20 - Search over Trajectories]]
 - Topic deep dive: [[T03 - Context Engineering - KV Cache, Prefix Caching and Compaction]]
 - Topic deep dive: [[T05 - Planning, Task Decomposition and Multi-Agent Systems]]
@@ -1018,4 +1014,4 @@ Everything cited on the slides is listed first, grouped as on slides 91–93; a 
 - [[Building AI Agents - Tutorials and Toolkits]]
 - [[AI Agent Frameworks]]
 
-[[L20 - Search over Trajectories|← L20]] · [[CMU 11-768 AI Agents - Course Index|Course index]] · [[L22 - How to Trust Your AI Agents|L22 →]]
+[[L20 - Search over Trajectories|← L20]] · [[Course Index|Course index]] · [[L22 - How to Trust Your AI Agents|L22 →]]

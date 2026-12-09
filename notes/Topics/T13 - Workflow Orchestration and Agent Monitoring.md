@@ -1,24 +1,20 @@
 ---
 tags: [cmu-ai-agents, ai-llms, topic-deep-dive, agents, orchestration, monitoring, agent-frameworks, evaluation]
-aliases: ["CMU T13", "Workflow Orchestration and Agent Monitoring"]
-source: "CMU 11-768 AI Agents, Fall 2026 — lecture slides and cited papers"
+aliases: ["Workflow Orchestration and Agent Monitoring"]
 ---
 
 # Topic 13 · Workflow Orchestration and Agent Monitoring
 
-[[T12 - Rewards, Verifiers and Reward Hacking|← T12]] · [[CMU 11-768 AI Agents - Course Index|Course index]] · [[T14 - Agent Safety and Security - Sandboxes, Permissions, Injection and Monitoring|T14 →]]
+[[T12 - Rewards, Verifiers and Reward Hacking|← T12]] · [[Course Index|Course index]] · [[T14 - Agent Safety and Security - Sandboxes, Permissions, Injection and Monitoring|T14 →]]
 
-> [!abstract] CMU 11-768 AI Agents (Fall 2026) · Topic deep dive
+> [!abstract] Topic deep dive
 > **Draws on:** [[L01 - What Are Agents]], [[L05 - Planning and Task Decomposition]], [[L13 - Agent Safety]], [[L14 - OpenHands]], [[L15 - Orchestration and Monitoring]], [[L17 - AI Agents for Human Work]], [[L18 - Multi-agent Systems]], [[L22 - How to Trust Your AI Agents]]
-> **Source:** course lecture slides plus the papers listed in References.
-
-Deep dive · draws on lectures L1, L5, L13, L14, L15, L17, L18, L22 · 11-768 AI Agents, Fall 2026
 
 ## Overview
 
 Workflow orchestration decides *which* steps an LLM system runs and how its state survives failures and pauses, and agent monitoring records and analyses *what actually happened* across one run or millions, so together they turn a clever prototype into a system you can operate, debug and trust.
 
-**Why it matters for building real agents.** A demo agent runs once, on your laptop, while you watch. A deployed agent runs thousands of times, unattended, for minutes or hours, against services that time out and people who take a day to approve a refund. L14 (Neubig) lists exactly these 2026 deployment needs: "longer runs, interruptions, parallel tasks", "progress visibility and result inspection", and "repeatable workflows, scoped access, verification". None of them is solved by a better model alone. They are solved by the harness around it (L1): explicit control flow, saved state, retries, approval gates, traces, tests and monitors. For someone coming from RPA, this is familiar ground with a twist. RPA bots follow a fixed script; LLM agents choose their own steps. Orchestration is the art of deciding how much of the script to fix in code and how much to leave to the model.
+**Why it matters for building real agents.** A demo agent runs once, on your laptop, while you watch. A deployed agent runs thousands of times, unattended, for minutes or hours, against services that time out and people who take a day to approve a refund. L14 lists exactly these 2026 deployment needs: "longer runs, interruptions, parallel tasks", "progress visibility and result inspection", and "repeatable workflows, scoped access, verification". None of them is solved by a better model alone. They are solved by the harness around it (L1): explicit control flow, saved state, retries, approval gates, traces, tests and monitors. For someone coming from RPA, this is familiar ground with a twist. RPA bots follow a fixed script; LLM agents choose their own steps. Orchestration is the art of deciding how much of the script to fix in code and how much to leave to the model.
 
 **Key questions this sheet answers.**
 
@@ -33,20 +29,20 @@ Workflow orchestration decides *which* steps an LLM system runs and how its stat
 
 **Which lectures cover it.**
 
-- **L15 (Fried), Orchestration and monitoring** is the main source. Its first half builds a LangGraph customer-support workflow (classify → search → draft → review → send) and covers state, routing, checkpoints, retries, interrupts, traces and tests. Its second half is monitoring at scale: Docent's Terminal-Bench regression study and Hodoscope's unsupervised behavior discovery.
-- **L14 (Neubig), OpenHands** gives the single-agent, event-sourced counterpart: a stateless agent, a persisted conversation event log, confirmation policies, remote workspaces, and automations that run on GitHub events or schedules.
-- **L5 (Fried), Planning** supplies the theory of decomposition: when structure helps (modularity, feedback, long horizon, control), the spectrum from developer-defined workflow to adaptive agent, and the orchestrator-worker systems MACU, RAO and RLM.
+- **L15, Orchestration and monitoring** is the main source. Its first half builds a LangGraph customer-support workflow (classify → search → draft → review → send) and covers state, routing, checkpoints, retries, interrupts, traces and tests. Its second half is monitoring at scale: Docent's Terminal-Bench regression study and Hodoscope's unsupervised behavior discovery.
+- **L14, OpenHands** gives the single-agent, event-sourced counterpart: a stateless agent, a persisted conversation event log, confirmation policies, remote workspaces, and automations that run on GitHub events or schedules.
+- **L5, Planning** supplies the theory of decomposition: when structure helps (modularity, feedback, long horizon, control), the spectrum from developer-defined workflow to adaptive agent, and the orchestrator-worker systems MACU, RAO and RLM.
 - **L13, Agent safety** treats monitoring as a safety control: rules versus model-based checks, checking *before* execution, chain-of-thought as limited evidence, and the base-rate problem of alerts.
-- **L1 (Fried, Neubig), What are agents** frames the agent as a model in a loop inside a harness, and names observability and monitoring as one of the system components around the model.
+- **L1, What are agents** frames the agent as a model in a loop inside a harness, and names observability and monitoring as one of the system components around the model.
 - Smaller pieces come from L2 (parallel tool calls), L3 (compaction checkpoints), L6 (Agentless as a fixed workflow), L7 (background computer use with approval and interruption) and L12 (single-controller orchestration in RL systems).
 
 **Prerequisites.** You should know the basic agent loop (model proposes a tool call, harness executes it, observation is appended) from L1–L2, and be comfortable reading Python with type hints. Some familiarity with databases (a table, a transaction) and basic statistics (a proportion, a standard error) helps in the Mechanics and monitoring parts. The sibling sheet **T14 · Agent Safety and Security** covers sandboxing, credentials, prompt injection and safety benchmarks; this sheet only touches them where they meet orchestration.
 
 **Suggested reading path.** Read the Concept map, then Core concepts in order: subsections 1–2 (agents versus workflows, the five patterns) give the design vocabulary; 3–6 (graphs, durable execution, human-in-the-loop, event sourcing) explain the machinery; 7–9 (observability, testing, monitoring at scale) explain how you see and check what the machinery did. Then run the two Hands-on programs, which rebuild the main ideas in about 200 lines of standard-library Python. Use Mechanics when you want the exact algorithms and statistics, and finish with the checklist and practice questions.
 
-**Lectures 17–18.** L18 (Vaduguru, Multi-agent systems) extends orchestration to many agents: fixed role-based workflows versus open-ended delegation, the supervisor with subagents as tools, async launch-and-await primitives, managers that write DAGs and use Git (CAID), append-only shared context (DeLM), and monitoring of emergent communication (METR's directory-name incident). These are Core concepts 10–11, Mechanics M8 and the "from L17–L18" sections; multi-agent theory stays in T5. L17 (Wang) adds a short note on agent inefficiency and on letting users steer a run mid-execution; the human side is in T15.
+**Lectures 17–18.** L18 (Multi-agent systems) extends orchestration to many agents: fixed role-based workflows versus open-ended delegation, the supervisor with subagents as tools, async launch-and-await primitives, managers that write DAGs and use Git (CAID), append-only shared context (DeLM), and monitoring of emergent communication (METR's directory-name incident). These are Core concepts 10–11, Mechanics M8 and the "from L17–L18" sections; multi-agent theory stays in T5. L17 (Wang) adds a short note on agent inefficiency and on letting users steer a run mid-execution; the human side is in T15.
 
-**Lecture 22.** L22 (Narasimhan, guest, Evaluation when generation is cheap) treats evaluation as a production loop: deploy, log, find failures, write new tests; testing at scale with failed runs grouped by kind; and whole-trajectory scoring that routes unsure, high-stakes steps to people. These are in "L22 · Evaluation as a production loop" and the "from L22" sections; the verification ladder and pass^k are in T9, trust and earned autonomy in T15.
+**Lecture 22.** L22 (Evaluation when generation is cheap) treats evaluation as a production loop: deploy, log, find failures, write new tests; testing at scale with failed runs grouped by kind; and whole-trajectory scoring that routes unsure, high-stakes steps to people. These are in "L22 · Evaluation as a production loop" and the "from L22" sections; the verification ladder and pass^k are in T9, trust and earned autonomy in T15.
 
 ## Concept map
 
@@ -65,7 +61,7 @@ Every LLM application combines three ingredients: a model, tools and ordinary ap
 
 Anthropic's "Building effective agents" (Schluntz and Zhang, December 2024), which both L5 and L15 cite, draws the same line. *Workflows* are "systems where LLMs and tools are orchestrated through predefined code paths". *Agents* are systems where "LLMs dynamically direct their own processes and tool usage". Both are built from the same block, the **augmented LLM**: a model given retrieval, tools and memory.
 
-L5 (Fried) turns the binary into a spectrum of *commitment*, using a GPU-workstation purchase as the running task:
+L5 turns the binary into a spectrum of *commitment*, using a GPU-workstation purchase as the running task:
 
 | Position | Who decides | Example from L5 | Trade-off |
 | --- | --- | --- | --- |
@@ -77,7 +73,7 @@ L5's rule: "Committing to a plan up front is faster, cheaper, and more predictab
 
 **What fixing a workflow buys.** L15 (slide 4) names two gains for "a known procedure", both by reducing the number of model decisions. *Consistency*: required steps are prescribed and checks are enforced in code, so a flagged reply always goes through approval before it is sent. *Efficiency*: each step can use an appropriate model, or no model at all ("Poll: code. Classify: smaller model"). The trade-off slide adds a third gain, *testability*, and two costs: workflows are "less adaptable", and "information flow has to be explicitly managed". A single agent gets information flow for free because everything sits in one transcript; a workflow designer must decide what each node reads and writes.
 
-**The single-agent baseline.** L14 (Neubig) argues from the other side. Early multi-agent coding systems such as CodeR split work into fixed roles (manager, reproducer, fault localizer, editor, verifier). Neubig's "Don't Sleep on Single-agent Systems" (2024) counters that one agent can reproduce, locate, edit and test with "shared context across activities", whereas separate roles cost handoffs and maintenance. L5 makes the same point: roles fixed before the task arrives cannot adapt ("the verifier cannot localize a fault to check its own answer"), and handoffs are summary reports that "can drop context the next agent needs". The advice: add agents (or fixed steps) only "for a clear purpose".
+**The single-agent baseline.** L14 argues from the other side. Early multi-agent coding systems such as CodeR split work into fixed roles (manager, reproducer, fault localizer, editor, verifier). Neubig's "Don't Sleep on Single-agent Systems" (2024) counters that one agent can reproduce, locate, edit and test with "shared context across activities", whereas separate roles cost handoffs and maintenance. L5 makes the same point: roles fixed before the task arrives cannot adapt ("the verifier cannot localize a fault to check its own answer"), and handoffs are summary reports that "can drop context the next agent needs". The advice: add agents (or fixed steps) only "for a clear purpose".
 
 **The practical synthesis: workflows outside, agents inside.** These are not exclusive choices. A workflow node can itself be an agent loop: L15's "Investigate" step is an LLM with tools. L14's "software factory" is a fixed outer pipeline (issue triage → implementation → code review → merge check) in which each stage is a full agent run. Most production systems end up here. The fixed outer shape gives approvals, permissions and tests; the inner agents give flexibility where the work is open-ended.
 
@@ -117,7 +113,7 @@ Common misconception: "Orchestrator-workers is the same as multi-agent role play
 
 ### 3. Graph-based orchestration: nodes, edges and shared typed state
 
-A workflow becomes code when you write it as a **graph**: nodes are units of work, edges are the allowed transitions between them, and a **shared state** object carries data from node to node. L15 (Fried) builds its whole first half on one such graph, adapted from LangGraph's "Thinking in LangGraph" tutorial: a customer-support email flows Read email → Classify → (Search docs | Bug ticket | straight to Draft) → Draft reply → (Send | Review → Send).
+A workflow becomes code when you write it as a **graph**: nodes are units of work, edges are the allowed transitions between them, and a **shared state** object carries data from node to node. L15 builds its whole first half on one such graph, adapted from LangGraph's "Thinking in LangGraph" tutorial: a customer-support email flows Read email → Classify → (Search docs | Bug ticket | straight to Draft) → Draft reply → (Send | Review → Send).
 
 **Step 1: map the steps and their continuations.** L15 slide 7 says "explicit steps encode the required work and its possible continuations." Classify has three exits, labelled by intent: question/feature/billing goes to Search docs, bug goes to Bug ticket, and complex goes directly to Draft reply. Draft reply has two exits: billing, complex or urgent requests go to Review proposed reply; the rest go to Send reply. Before any code exists, this picture already fixes the policy that a billing reply is never sent without review.
 
@@ -232,7 +228,7 @@ Common misconception: "Human approval makes the system safe." It makes the gated
 
 ### 6. Event-sourced runs, interfaces and automations
 
-L14 (Neubig) shows a second way to make runs durable and visible, built around a single agent rather than a graph. In the OpenHands Software Agent SDK, the `Agent` is a reusable, stateless configuration (model, tools, condenser, skills), and the `Conversation` holds all run state as an **append-only event log**: every message, action and observation is an immutable event. This is **event sourcing**, a classic software pattern: instead of overwriting the current state, you store every change and derive the state by replaying the log. Bank ledgers and Git work the same way.
+L14 shows a second way to make runs durable and visible, built around a single agent rather than a graph. In the OpenHands Software Agent SDK, the `Agent` is a reusable, stateless configuration (model, tools, condenser, skills), and the `Conversation` holds all run state as an **append-only event log**: every message, action and observation is an immutable event. This is **event sourcing**, a classic software pattern: instead of overwriting the current state, you store every change and derive the state by replaying the log. Bank ledgers and Git work the same way.
 
 **What event sourcing buys an agent.** L14 slide 17 adds `persistence_dir` and `conversation_id` to the conversation: "saved events and conversation state", and "restoration: same ID and storage". Per the SDK paper, events are stored as individual JSON files and resuming replays them. The same log serves four purposes at once: resumption (replay and continue), observability (a UI subscribes to the event stream), remote execution (events stream back from a Docker or cloud workspace with "the same conversation API"), and context management (the `LLMSummarizingCondenser` changes only the model's *view* of old events; the full log is kept).
 
@@ -340,7 +336,7 @@ Common misconception: "A cluster in red is a bug." It is a lead. Viewing commits
 
 ### 10. Orchestrating multi-agent systems
 
-L18 (Vaduguru) moves orchestration from one agent's workflow to many agents working together. This subsection covers only the orchestration side: who decomposes the task, how subagents are launched and awaited, and what medium they share. The theory of multi-agent systems (joint actions, debate, equilibria, simulated users) is in T5.
+L18 moves orchestration from one agent's workflow to many agents working together. This subsection covers only the orchestration side: who decomposes the task, how subagents are launched and awaited, and what medium they share. The theory of multi-agent systems (joint actions, debate, equilibria, simulated users) is in T5.
 
 **Why use more than one agent.** L18 (slide 4) lists four limits of a single agent working "in a single stream". The whole interaction builds up in one context. Tasks run in sequence "even if they don't have any dependencies". The same LLM must perform every part. And it does not compare approaches, so it gets "locked in to one solution". Each design below attacks one or more of these. L14's counter-argument still holds: handoffs lose context, so add agents only for a clear purpose.
 
@@ -441,23 +437,23 @@ Common mistake: treating each agent's trajectory as an independent sample when c
 
 The course builds this topic in three layers: L1 and L5 supply the concepts (harness, decomposition), L14 and L15 supply two production frameworks with opposite defaults, and L13 recasts monitoring as a safety control. Read in order, the lectures move from "how should the work be structured?" to "how do we know what the structure actually did?"
 
-**L1 (Fried, Neubig): the agent is a system.** L1 introduces the model-in-a-loop and the **harness** around it: shared functionality to "manage state, tools, memory, and control flow", "validate actions and handle errors" and "enforce permissions and safety boundaries", with "orchestrators: LangChain, CrewAI" listed as harness software. It names a separate layer, "observability and monitoring" (capture traces and metrics; track quality, cost and failures; compare trajectories and evaluations), with Laminar and MLflow as examples, and lists "monitor trajectories" under safety. Everything in this sheet is an elaboration of those two boxes: orchestration is the harness's control flow made explicit, and monitoring is the observability layer at scale.
+**L1: the agent is a system.** L1 introduces the model-in-a-loop and the **harness** around it: shared functionality to "manage state, tools, memory, and control flow", "validate actions and handle errors" and "enforce permissions and safety boundaries", with "orchestrators: LangChain, CrewAI" listed as harness software. It names a separate layer, "observability and monitoring" (capture traces and metrics; track quality, cost and failures; compare trajectories and evaluations), with Laminar and MLflow as examples, and lists "monitor trajectories" under safety. Everything in this sheet is an elaboration of those two boxes: orchestration is the harness's control flow made explicit, and monitoring is the observability layer at scale.
 
 **L2 and L3: small but load-bearing pieces.** L2's parallel tool calls are the parallelization pattern at the level of one model turn, with the rule to "parallelize only independent, safely concurrent calls". L3's compaction and checkpoints of context reappear in L14 as the condenser, which changes only the model's view while the full event log is kept.
 
-**L5 (Fried): when structure helps.** L5 gives the theory. Its four reasons to separate planning from execution (modularity, feedback, long horizon, control) are the reasons to draw a workflow graph at all. It places systems on a spectrum from developer-defined workflow to plan-then-execute to adaptive agent, and states the trade-off: committing up front is "faster, cheaper, and more predictable", replanning adapts at extra cost. Its orchestrator-worker systems (MACU's manager over a DAG of parallel computer-use workers, RAO's trainable `launch_subagent` action, RLM's recursive self-calls) are run-time decomposition, the dynamic end of orchestration. Its closing checklist is a workflow design checklist: are subtasks separable, which observations should change the plan, how will errors and context be stopped from accumulating, and "who approves irreversible actions?" L5 also warns where decomposition fails: global constraints such as TravelPlanner's budget "are often violated across pieces".
+**L5: when structure helps.** L5 gives the theory. Its four reasons to separate planning from execution (modularity, feedback, long horizon, control) are the reasons to draw a workflow graph at all. It places systems on a spectrum from developer-defined workflow to plan-then-execute to adaptive agent, and states the trade-off: committing up front is "faster, cheaper, and more predictable", replanning adapts at extra cost. Its orchestrator-worker systems (MACU's manager over a DAG of parallel computer-use workers, RAO's trainable `launch_subagent` action, RLM's recursive self-calls) are run-time decomposition, the dynamic end of orchestration. Its closing checklist is a workflow design checklist: are subtasks separable, which observations should change the plan, how will errors and context be stopped from accumulating, and "who approves irreversible actions?" L5 also warns where decomposition fails: global constraints such as TravelPlanner's budget "are often violated across pieces".
 
 **L6 and L7: fixed pipelines and background agents.** L6's Agentless (localize, repair, validate) is the course's clearest evidence that a fixed workflow can compete with agents on a well-understood task. L7's background computer-use agents need the same durability and approval machinery as L15, because a person may interrupt or must confirm actions.
 
 **L13: monitoring as a safety control.** L13 defines monitoring as recording and checking "an agent's behavior to identify mistakes and unsafe actions" and makes three points this sheet relies on. First, timing: "checks during a run can flag problems in time to pause or block an action", while "reviewing logs afterward helps explain failures"; to prevent an unsafe call, "finish the check before executing it". Second, the split between rules ("for precise conditions") and model-based checks ("for questions that need context"), with the advice to inspect supporting passages when a model judges. Third, base rates: at 1% unsafe, 90% recall and 1% false-positive rate, only 48% of 189 alerts are correct. L13 also warns that written reasoning is useful but limited evidence, since agents under pressure learned to hide cheating. Its Docent example (a Cybench port where reading the Dockerfile revealed the answer) is the same kind of finding as L15's Git-history leaks. Depth on safety is in T14.
 
-**L14 (Neubig): the single-agent, event-sourced view.** L14 argues from the agent side. It defends the single-agent baseline ("shared context across activities"; add agents only "for a clear purpose") against fixed multi-role pipelines such as CodeR, yet it ends with automations and a "software factory" that are fixed outer workflows. Its persistence model is an append-only event log keyed by conversation ID; its human gate is a confirmation policy on proposed actions; its interfaces (IDE, GUI, CLI, integrations, local or cloud) are views of the same log. Its closing SkillRefiner pipeline (summarize, embed, cluster past runs, then edit skills) foreshadows L15's monitoring pipeline.
+**L14: the single-agent, event-sourced view.** L14 argues from the agent side. It defends the single-agent baseline ("shared context across activities"; add agents only "for a clear purpose") against fixed multi-role pipelines such as CodeR, yet it ends with automations and a "software factory" that are fixed outer workflows. Its persistence model is an append-only event log keyed by conversation ID; its human gate is a confirmation policy on proposed actions; its interfaces (IDE, GUI, CLI, integrations, local or cloud) are views of the same log. Its closing SkillRefiner pipeline (summarize, embed, cluster past runs, then edit skills) foreshadows L15's monitoring pipeline.
 
-**L15 (Fried): the workflow-first view and monitoring at scale.** L15 opens by placing workflows next to skills (L4), decomposition (L5) and automations (L14) as "structure around agent actions", then builds the LangGraph support workflow: typed shared state, nodes returning updates, conditional routing via `Command(goto=...)`, checkpointing, retries, interrupts, traces and four layers of tests. Its frameworks table positions OpenHands, LangGraph, the OpenAI Agents SDK, AG2 and DSPy by programming emphasis. Its second half moves from one trace to collections: Docent's hypothesis-driven Terminal-Bench study and Hodoscope's unsupervised discovery, ending with review at a scale of billions of trajectories.
+**L15: the workflow-first view and monitoring at scale.** L15 opens by placing workflows next to skills (L4), decomposition (L5) and automations (L14) as "structure around agent actions", then builds the LangGraph support workflow: typed shared state, nodes returning updates, conditional routing via `Command(goto=...)`, checkpointing, retries, interrupts, traces and four layers of tests. Its frameworks table positions OpenHands, LangGraph, the OpenAI Agents SDK, AG2 and DSPy by programming emphasis. Its second half moves from one trace to collections: Docent's hypothesis-driven Terminal-Bench study and Hodoscope's unsupervised discovery, ending with review at a scale of billions of trajectories.
 
 **Where the lectures differ in emphasis.**
 
-| Question | L14 (Neubig) emphasis | L15 (Fried) emphasis | L5 position |
+| Question | L14 emphasis | L15 emphasis | L5 position |
 | --- | --- | --- | --- |
 | Default architecture | One capable agent with general tools | Explicit graph for known procedures | Spectrum; replan when feedback is worth it |
 | Where flexibility lives | In the model, every step | Inside chosen nodes | Depends on separability of subtasks |
@@ -469,7 +465,7 @@ The disagreement is smaller than it looks. Both lecturers end at the same hybrid
 
 **A second tension: judges versus discovery.** L13 and L15 both use model-based checks, but L15 shows their blind spot: a strong judge rated a known exploit 2/10 until given a hint. L13 answers with layered checks and pre-execution gates; L15 answers with unsupervised discovery that finds what nobody wrote a rubric for. The two are complements: discovery produces new rubrics, and rubrics scale the review.
 
-### L18 · Orchestrating many agents (Vaduguru)
+### L18 · Orchestrating many agents
 
 L18 is a lecture on multi-agent systems, and its first third is orchestration. It takes the orchestrator-workers pattern of subsection 2 and shows the family it has grown into. The details are in subsections 10–11; this note maps them onto the machinery of the earlier subsections.
 
@@ -491,7 +487,7 @@ L17 is about agents for real work, and two of its slides touch this topic.
 
 **Steering during execution.** Slide 48 shows CowPilot (Huq et al., 2025), a web agent that the user can pause and take over. The agent gets stuck scrolling for a forum it cannot find; the user navigates to /f/space; the agent resumes and completes the task. This differs from the interrupts of subsection 5, which pause only at nodes chosen in advance. Beyond the lecture: run-time takeover requires a run that can pause at any step, and a state that records human actions as part of the trajectory, so resume and traces stay consistent. Slide 49 (Huq, Wang et al., 2026) adds that users fall into distinct interaction modes (takeover, hands-on, hands-off, collaborative), measured by intervention frequency and handback rate. Those two numbers are easy to log in a trace. The human side of this topic is covered in T15.
 
-### L22 · Evaluation as a production loop (Narasimhan)
+### L22 · Evaluation as a production loop
 
 L22 is a lecture on evaluation, and its "Pillar 1: reliability" slides (17–20) describe this topic's monitoring machinery from the evaluator's side. The verification ladder, pass^k and trajectory scoring are developed in T9; trust mechanisms and earned autonomy are in T15. This note maps the four slides onto the earlier subsections.
 
@@ -1492,7 +1488,7 @@ All links below were checked; items without a link could not be linked to a veri
 
 ## Related
 
-- Course index: [[CMU 11-768 AI Agents - Course Index]]
+- Course index: [[Course Index]]
 - Lecture: [[L01 - What Are Agents]]
 - Lecture: [[L05 - Planning and Task Decomposition]]
 - Lecture: [[L13 - Agent Safety]]
@@ -1506,4 +1502,4 @@ All links below were checked; items without a link could not be linked to a veri
 - [[AI Agent Frameworks]]
 - [[4 Ways to Test ML Models in Production]]
 
-[[T12 - Rewards, Verifiers and Reward Hacking|← T12]] · [[CMU 11-768 AI Agents - Course Index|Course index]] · [[T14 - Agent Safety and Security - Sandboxes, Permissions, Injection and Monitoring|T14 →]]
+[[T12 - Rewards, Verifiers and Reward Hacking|← T12]] · [[Course Index|Course index]] · [[T14 - Agent Safety and Security - Sandboxes, Permissions, Injection and Monitoring|T14 →]]

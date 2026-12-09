@@ -1,22 +1,18 @@
 ---
 tags: [cmu-ai-agents, ai-llms, lecture-notes, agents, multi-agent, orchestration]
-aliases: ["CMU L18", "11-768 Lecture 18", "Multi-agent Systems (Interaction 1)"]
-source: "CMU 11-768 AI Agents, Fall 2026 — lecture-18-multi-agent-systems.pdf"
+aliases: ["Multi-agent Systems (Interaction 1)"]
 ---
 
 # Lecture 18 · Multi-agent Systems (Interaction 1)
 
-[[L17 - AI Agents for Human Work|← L17]] · [[CMU 11-768 AI Agents - Course Index|Course index]] · [[L19 - Human-AI Collaboration|L19 →]]
+[[L17 - AI Agents for Human Work|← L17]] · [[Course Index|Course index]] · [[L19 - Human-AI Collaboration|L19 →]]
 
-> [!info] CMU 11-768 AI Agents (Fall 2026) · Lecture 18 · Saujas Vaduguru
-> **Source:** lecture slides `lecture-18-multi-agent-systems.pdf` (course folder *CMU AI Agents 2026 Lectures*), expanded with added context and references.
+> [!info] Lecture 18
 > **Deep dives:** [[T03 - Context Engineering - KV Cache, Prefix Caching and Compaction]], [[T05 - Planning, Task Decomposition and Multi-Agent Systems]], [[T06 - Coding Agents and Software-Engineering Benchmarks]], [[T07 - Computer-Use and Web Agents - Perception, Grounding and Action]], [[T09 - Evaluating Agents - Benchmarks, Verifiers and Metrics]], [[T12 - Rewards, Verifiers and Reward Hacking]], [[T13 - Workflow Orchestration and Agent Monitoring]], [[T14 - Agent Safety and Security - Sandboxes, Permissions, Injection and Monitoring]], [[T15 - Human-Agent Interaction and Agents for Real-World Work]]
-
-Saujas Vaduguru · 11-768 AI Agents, Fall 2026 · 29 October 2026 · source slides: lecture-18-multi-agent-systems.pdf (44 slides)
 
 ## Overview
 
-Multiple interacting LLM agents are useful for three distinct reasons: they spend test-time compute better than one stream (parallelism, clean contexts, exploration), they are the natural model of problems that already involve other parties (users, markets, other agents), and they make training and evaluation environments that teach a single agent skills such as calibration or honest argument. The lecture, given by Saujas Vaduguru (CMU) as "Interaction 1", walks through these three uses in order. The first part moves from fixed role-based teams (ChatDev) to open-ended delegation (debate, RAO, MACU) and then to asynchronous, decentralized swarms (CAID, DeLM, GitSwarm, Park et al.). The second part treats human-agent interaction as a multi-agent system and shows what goes wrong when the "other agent" is a simulator. The third part uses games and debate to train and supervise single agents.
+Multiple interacting LLM agents are useful for three distinct reasons: they spend test-time compute better than one stream (parallelism, clean contexts, exploration), they are the natural model of problems that already involve other parties (users, markets, other agents), and they make training and evaluation environments that teach a single agent skills such as calibration or honest argument. The lecture ("Interaction 1") walks through these three uses in order. The first part moves from fixed role-based teams (ChatDev) to open-ended delegation (debate, RAO, MACU) and then to asynchronous, decentralized swarms (CAID, DeLM, GitSwarm, Park et al.). The second part treats human-agent interaction as a multi-agent system and shows what goes wrong when the "other agent" is a simulator. The third part uses games and debate to train and supervise single agents.
 
 **Learning objectives.** After this lecture you can:
 
@@ -116,7 +112,7 @@ supervisor_agent = create_agent(
 
 Three things are worth noticing. Each specialist gets only the tools it needs, which is specialization (limit 3) and least privilege (L13). The `@tool` wrapper turns a whole agent into a tool, so the supervisor calls a subagent exactly as it calls any function (L2). And the wrapper returns only `["messages"][-1].text`, the subagent's final message, so the supervisor's context never sees the subagent's intermediate steps (limit 1).
 
-*Common pitfall:* returning only the last message also throws away information the parent may need, such as why a slot was rejected. This is the context-loss cost that L14 (Neubig, "Don't Sleep on Single-agent Systems") and Cognition's "Don't Build Multi-Agents" warn about.
+*Common pitfall:* returning only the last message also throws away information the parent may need, such as why a slot was rejected. This is the context-loss cost that L14 ("Don't Sleep on Single-agent Systems") and Cognition's "Don't Build Multi-Agents" warn about.
 
 ### 3. Open-ended delegation: debate and subagents on demand
 
@@ -369,7 +365,7 @@ Every slide is covered below, grouped by the lecture's three parts. Use it besid
 
 ### Slides 1–8 · Definitions and role-based teams
 
-**Slide 1 — Title.** "Multi-agent Systems", AI Agents Lecture 18, "Interaction 1 · October 29, 2026", Saujas Vaduguru, Carnegie Mellon University, Language Technologies Institute.
+**Slide 1 — Title.** "Multi-agent Systems", AI Agents Lecture 18, "Interaction 1 · October 29, 2026".
 
 **Slide 2 — What are multi-agent systems?** A block diagram adapted from Albrecht, Christianos and Schäfer's *Multi-Agent Reinforcement Learning* (MIT Press, 2024). Three coloured Agent boxes (yellow, green, blue, with dots for more) each receive an "observation & reward" arrow from a wide Environment box at the bottom. Each agent sends an "action" arrow into a circle with a cross (⊗), which combines them into a "joint action" that flows back into the Environment, labelled "actions modify environment state". The meaning: it is the L1 agent loop, multiplied. Each agent has its own observation and reward, which may differ, and the world changes in response to all actions together. Why it matters: once other agents are part of the environment, the environment is no longer stationary from any one agent's view. Their behavior can change, for example when they are learning too. Every later system is a special case. Debate agents share one question; MACU's workers have separate VMs; a user simulator is an agent that holds private goals.
 
@@ -860,7 +856,7 @@ Links were checked on 5 November 2026. arXiv abstract pages are used where avail
 
 ## Related
 
-- Course index: [[CMU 11-768 AI Agents - Course Index]]
+- Course index: [[Course Index]]
 - Previous lecture: [[L17 - AI Agents for Human Work]]
 - Topic deep dive: [[T03 - Context Engineering - KV Cache, Prefix Caching and Compaction]]
 - Topic deep dive: [[T05 - Planning, Task Decomposition and Multi-Agent Systems]]
@@ -875,4 +871,4 @@ Links were checked on 5 November 2026. arXiv abstract pages are used where avail
 - [[Building AI Agents - Tutorials and Toolkits]]
 - [[AI Agent Frameworks]]
 
-[[L17 - AI Agents for Human Work|← L17]] · [[CMU 11-768 AI Agents - Course Index|Course index]] · [[L19 - Human-AI Collaboration|L19 →]]
+[[L17 - AI Agents for Human Work|← L17]] · [[Course Index|Course index]] · [[L19 - Human-AI Collaboration|L19 →]]

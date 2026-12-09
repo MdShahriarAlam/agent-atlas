@@ -1,19 +1,16 @@
 ---
 tags: [cmu-ai-agents, ai-llms, moc, agents, course-notes]
-aliases: ["CMU 11-768", "AI Agents course"]
-source: "CMU 11-768 AI Agents, Fall 2026 (Daniel Fried, Graham Neubig)"
+aliases: ["AI Agents course"]
 ---
 
-# CMU 11-768 AI Agents (Fall 2026) — Course Index
+# AI Agents — Course Index
 
-Map of content for the CMU 11-768 *AI Agents* study notes: 21 lecture sheets (Lectures 1–15 and 17–22; Lecture 16's slides are not in yet), 16 topic deep dives, a shared glossary and a core reading list. Lectures 1–8 and 12–15 are expanded with a slide-by-slide companion, deeper-dive notes, extra worked examples and practice problems; Lectures 9–11 have the standard sheet, and Topics 10–12 cover their material in depth.
+Map of content for the *AI Agents* study notes: 21 lecture sheets (Lectures 1–15 and 17–22; Lecture 16's slides are not in yet), 16 topic deep dives, a shared glossary and a core reading list. Lectures 1–8 and 12–15 are expanded with a slide-by-slide companion, deeper-dive notes, extra worked examples and practice problems; Lectures 9–11 have the standard sheet, and Topics 10–12 cover their material in depth.
 
 ## How the notes are organised
 
 - **Lectures/** — one note per lecture, in course order. Layout: Overview → Concept map → Detailed notes → (Slide-by-slide companion) → Going deeper → Worked examples → Key terms → Self-check → (Practice problems) → References.
 - **Topics/** — one deep dive per concept, pulling together every lecture that covers it. Layout: Overview → Concept map → Core concepts → Across the lectures → Mechanics → Hands-on → Patterns & checklist → Landscape → Open problems → Glossary → Practice questions → References.
-- Tags: `#cmu-ai-agents` on every note, `#lecture-notes` / `#topic-deep-dive` by type, plus subject tags such as `#agents`, `#tool-use`, `#mcp`, `#context-engineering`, `#memory`, `#planning`, `#coding-agents`, `#computer-use`, `#fine-tuning`, `#reinforcement-learning`, `#rag` and `#evaluation`.
-- Diagrams live in `/images/` as `cmu-ai-agents-*.png`.
 
 ## Course map
 
@@ -36,29 +33,29 @@ Eight threads run through the whole course. Each one names the lectures that bui
 
 ## Lectures
 
-| # | Lecture | Speaker | Core claim | Sheet |
-| --- | --- | --- | --- | --- |
-| 1 | [[L01 - What Are Agents\|What Are Agents? And How Do They Work?]] | Daniel Fried, Graham Neubig | An agent is an LLM in a loop: it proposes actions as tokens, and a harness validates, executes and feeds back results. | Expanded |
-| 2 | [[L02 - Tool Use\|Tool Use for Language Model Agents]] | Graham Neubig | The model only proposes structured calls; schemas, templates, constrained decoding and MCP make them reliable in form, not in correctness. | Expanded |
-| 3 | [[L03 - Long-Context Agents\|Context Management for Long-Context Agents]] | Graham Neubig | History grows every step, so context must be managed at the architecture, training, serving/caching and compaction layers. | Expanded |
-| 4 | [[L04 - Memory and Skills\|Memory and Skills]] | Daniel Fried | Agents improve without retraining by turning experience into facts, lessons, episodes and skills that are induced, verified, retrieved and maintained. | Expanded |
-| 5 | [[L05 - Planning and Task Decomposition\|Planning and Task Decomposition]] | Daniel Fried | Explicit plans pay off only under modularity, feedback, long-horizon or control pressures; every bit of structure has a cost. | Expanded |
-| 6 | [[L06 - Coding Agents\|Agents for Coding and Software Development]] | Graham Neubig | Strong coding agents combine a trained code model, a localize–edit–verify harness, and executable tests used as benchmark, data and reward. | Expanded |
-| 7 | [[L07 - Computer Use Agents\|Computer Use Agents]] | Jing Yu Koh | Screen-driven agents need behavior-matched evaluators and a grounding → SFT → RL pipeline in resettable, verifiable environments. | Expanded |
-| 8 | [[L08 - SFT for Agents\|Supervised Fine-Tuning for Agents]] | Yueqi Song | SFT renders trajectories as token sequences and trains only on agent tokens; data choice, formatting and masking decide the result. | Expanded |
-| 9 | [[L09 - RL Foundations\|RL Foundations for Agents]] | Daniel Fried | Sampling from the agent and weighting log-probs by relative reward fixes SFT's mismatches; REINFORCE, GRPO and DrGRPO differ only in that weight. | Standard |
-| 10 | [[L10 - Deep Research Agents\|Deep Research Agents]] | Akari Asai | Good research agents need synthesis-aware evaluation, training beyond exact-match rewards, and retrievers that see the agent's reasoning. | Standard |
-| 11 | [[L11 - Advanced RL\|Advanced RL Algorithms for Agents]] | Graham Neubig | Practical agent RL adds credit assignment, async rollouts with importance sampling, clipped updates, reliable rewards and distillation. | Standard |
-| 12 | [[L12 - RL Systems\|Reinforcement Learning Systems]] | Apurva Gandhi | An RL framework is two different GPU workloads, a decode-heavy sampler and a gradient-heavy trainer; the engineering is making each fast and keeping them exactly consistent. | Expanded |
-| 13 | [[L13 - Agent Safety\|Agent Safety: Limiting What Agents Can Access and Do]] | Speaker not named on slides | Because model behavior cannot be guaranteed, safety comes from limiting access and actions outside the model, and from measuring harm alongside usefulness. | Expanded |
-| 14 | [[L14 - OpenHands\|OpenHands (Frameworks 1)]] | Speaker not named on slides | Agent performance is model plus system: a stateless agent, an event log, a sandboxed workspace and human checks, reused across interfaces and automations. | Expanded |
-| 15 | [[L15 - Orchestration and Monitoring\|Orchestration and Monitoring (Frameworks 2)]] | Daniel Fried | Fix known procedures as code-routed workflows with checkpoints and tests; monitor traces at scale to explain regressions and discover unanticipated agent behaviors. | Expanded |
-| 17 | [[L17 - AI Agents for Human Work\|AI Agents for Human Work]] | Zora Wang (guest) | Benchmark capability is not usefulness at work; agents need realistic tasks, environments and evaluation, plus collaboration, efficiency, safety and respect for meaningful work. | Expanded |
-| 18 | [[L18 - Multi-agent Systems\|Multi-agent Systems (Interaction 1)]] | Saujas Vaduguru | Multi-agent structure pays when work is long, parallel and checkable; other agents also serve as simulated users and as incentive-shaping training partners. | Expanded |
-| 19 | [[L19 - Human-AI Collaboration\|Rethinking Human-AI Collaboration in the Agentic Era]] | Valerie Chen (guest) | Agents must be designed, trained and evaluated for the collaboration process: interaction timing, implicit feedback, and effects on users' understanding. | Expanded |
-| 20 | [[L20 - Search over Trajectories\|Search over Trajectories]] | Fried | More samples raise coverage (pass@k), but the selector sets the ceiling: spend on breadth when pass@k is low, on selection when accuracy trails it. | Expanded |
-| 21 | [[L21 - Search and Planning\|Search and Planning (Search II)]] | Jing Yu Koh (guest) | Structured search (learned, grounded, simulated or decomposed) beats full-attempt sampling only when partial states can be scored and recovered cheaply. | Expanded |
-| 22 | [[L22 - How to Trust Your AI Agents\|How to Trust Your AI Agents]] | Karthik Narasimhan (guest) | As agents take on longer tasks, verification becomes the bottleneck; trust needs reliability measured at scale, evidence, targeted review and autonomy earned per task type. | Expanded |
+| # | Lecture | Core claim | Sheet |
+| --- | --- | --- | --- |
+| 1 | [[L01 - What Are Agents\|What Are Agents? And How Do They Work?]] | An agent is an LLM in a loop: it proposes actions as tokens, and a harness validates, executes and feeds back results. | Expanded |
+| 2 | [[L02 - Tool Use\|Tool Use for Language Model Agents]] | The model only proposes structured calls; schemas, templates, constrained decoding and MCP make them reliable in form, not in correctness. | Expanded |
+| 3 | [[L03 - Long-Context Agents\|Context Management for Long-Context Agents]] | History grows every step, so context must be managed at the architecture, training, serving/caching and compaction layers. | Expanded |
+| 4 | [[L04 - Memory and Skills\|Memory and Skills]] | Agents improve without retraining by turning experience into facts, lessons, episodes and skills that are induced, verified, retrieved and maintained. | Expanded |
+| 5 | [[L05 - Planning and Task Decomposition\|Planning and Task Decomposition]] | Explicit plans pay off only under modularity, feedback, long-horizon or control pressures; every bit of structure has a cost. | Expanded |
+| 6 | [[L06 - Coding Agents\|Agents for Coding and Software Development]] | Strong coding agents combine a trained code model, a localize–edit–verify harness, and executable tests used as benchmark, data and reward. | Expanded |
+| 7 | [[L07 - Computer Use Agents\|Computer Use Agents]] | Screen-driven agents need behavior-matched evaluators and a grounding → SFT → RL pipeline in resettable, verifiable environments. | Expanded |
+| 8 | [[L08 - SFT for Agents\|Supervised Fine-Tuning for Agents]] | SFT renders trajectories as token sequences and trains only on agent tokens; data choice, formatting and masking decide the result. | Expanded |
+| 9 | [[L09 - RL Foundations\|RL Foundations for Agents]] | Sampling from the agent and weighting log-probs by relative reward fixes SFT's mismatches; REINFORCE, GRPO and DrGRPO differ only in that weight. | Standard |
+| 10 | [[L10 - Deep Research Agents\|Deep Research Agents]] | Good research agents need synthesis-aware evaluation, training beyond exact-match rewards, and retrievers that see the agent's reasoning. | Standard |
+| 11 | [[L11 - Advanced RL\|Advanced RL Algorithms for Agents]] | Practical agent RL adds credit assignment, async rollouts with importance sampling, clipped updates, reliable rewards and distillation. | Standard |
+| 12 | [[L12 - RL Systems\|Reinforcement Learning Systems]] | An RL framework is two different GPU workloads, a decode-heavy sampler and a gradient-heavy trainer; the engineering is making each fast and keeping them exactly consistent. | Expanded |
+| 13 | [[L13 - Agent Safety\|Agent Safety: Limiting What Agents Can Access and Do]] | Because model behavior cannot be guaranteed, safety comes from limiting access and actions outside the model, and from measuring harm alongside usefulness. | Expanded |
+| 14 | [[L14 - OpenHands\|OpenHands (Frameworks 1)]] | Agent performance is model plus system: a stateless agent, an event log, a sandboxed workspace and human checks, reused across interfaces and automations. | Expanded |
+| 15 | [[L15 - Orchestration and Monitoring\|Orchestration and Monitoring (Frameworks 2)]] | Fix known procedures as code-routed workflows with checkpoints and tests; monitor traces at scale to explain regressions and discover unanticipated agent behaviors. | Expanded |
+| 17 | [[L17 - AI Agents for Human Work\|AI Agents for Human Work]] | Benchmark capability is not usefulness at work; agents need realistic tasks, environments and evaluation, plus collaboration, efficiency, safety and respect for meaningful work. | Expanded |
+| 18 | [[L18 - Multi-agent Systems\|Multi-agent Systems (Interaction 1)]] | Multi-agent structure pays when work is long, parallel and checkable; other agents also serve as simulated users and as incentive-shaping training partners. | Expanded |
+| 19 | [[L19 - Human-AI Collaboration\|Rethinking Human-AI Collaboration in the Agentic Era]] | Agents must be designed, trained and evaluated for the collaboration process: interaction timing, implicit feedback, and effects on users' understanding. | Expanded |
+| 20 | [[L20 - Search over Trajectories\|Search over Trajectories]] | More samples raise coverage (pass@k), but the selector sets the ceiling: spend on breadth when pass@k is low, on selection when accuracy trails it. | Expanded |
+| 21 | [[L21 - Search and Planning\|Search and Planning (Search II)]] | Structured search (learned, grounded, simulated or decomposed) beats full-attempt sampling only when partial states can be scored and recovered cheaply. | Expanded |
+| 22 | [[L22 - How to Trust Your AI Agents\|How to Trust Your AI Agents]] | As agents take on longer tasks, verification becomes the bottleneck; trust needs reliability measured at scale, evidence, targeted review and autonomy earned per task type. | Expanded |
 
 ## Topic deep dives
 

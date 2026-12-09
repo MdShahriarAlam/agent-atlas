@@ -1,18 +1,14 @@
 ---
 tags: [cmu-ai-agents, ai-llms, lecture-notes, agents, openhands, agent-frameworks, coding-agents]
-aliases: ["CMU L14", "11-768 Lecture 14", "OpenHands (Frameworks 1)"]
-source: "CMU 11-768 AI Agents, Fall 2026 — lecture-14-openhands.pdf"
+aliases: ["OpenHands (Frameworks 1)"]
 ---
 
 # Lecture 14 · OpenHands (Frameworks 1)
 
-[[L13 - Agent Safety|← L13]] · [[CMU 11-768 AI Agents - Course Index|Course index]] · [[L15 - Orchestration and Monitoring|L15 →]]
+[[L13 - Agent Safety|← L13]] · [[Course Index|Course index]] · [[L15 - Orchestration and Monitoring|L15 →]]
 
-> [!info] CMU 11-768 AI Agents (Fall 2026) · Lecture 14 · Speaker not named on slides
-> **Source:** lecture slides `lecture-14-openhands.pdf` (course folder *CMU AI Agents 2026 Lectures*), expanded with added context and references.
+> [!info] Lecture 14
 > **Deep dives:** [[T01 - The Agent Loop and Harness Design]], [[T02 - Tool Calling, Schemas, MCP and Constrained Decoding]], [[T03 - Context Engineering - KV Cache, Prefix Caching and Compaction]], [[T04 - Agent Memory and Skills]], [[T05 - Planning, Task Decomposition and Multi-Agent Systems]], [[T06 - Coding Agents and Software-Engineering Benchmarks]], [[T07 - Computer-Use and Web Agents - Perception, Grounding and Action]], [[T09 - Evaluating Agents - Benchmarks, Verifiers and Metrics]], [[T13 - Workflow Orchestration and Agent Monitoring]], [[T14 - Agent Safety and Security - Sandboxes, Permissions, Injection and Monitoring]], [[T15 - Human-Agent Interaction and Agents for Real-World Work]]
-
-11-768 AI Agents, Fall 2026 · 8 October 2026 · speaker not named on the slides · source slides: lecture-14-openhands.pdf (44 slides)
 
 ## Overview
 
@@ -80,7 +76,7 @@ Cognition announced **Devin** as "the first AI software engineer" with a launch 
 
 #### 2.4 OpenDevin (26 March 2024)
 
-Two weeks later, an open-source response appeared: **OpenDevin**. The slide credits Junyang Lin's original callout for an open version and Graham Neubig's early frontend. The design from the start was **frontend + agent + Docker sandbox**. The demo screenshot shows a chat on the left ("Hello, I am OpenDevin, an AI Software Engineer. What would you like me to build you today?") and tabs on the right for Terminal, Planner, Code Editor and Browser. The user asks for a Celsius-to-Fahrenheit script; the agent says it will write and test it, and the terminal shows `celsius_to_fahrenheit.py` being written and run.
+Two weeks later, an open-source response appeared: **OpenDevin**. The slide credits Junyang Lin's original callout for an open version and an early frontend. The design from the start was **frontend + agent + Docker sandbox**. The demo screenshot shows a chat on the left ("Hello, I am OpenDevin, an AI Software Engineer. What would you like me to build you today?") and tabs on the right for Terminal, Planner, Code Editor and Browser. The user asks for a Celsius-to-Fahrenheit script; the agent says it will write and test it, and the terminal shows `celsius_to_fahrenheit.py` being written and run.
 
 This three-part split (UI, agent, sandbox) survives in today's OpenHands. OpenDevin was later renamed **OpenHands**.
 
@@ -303,7 +299,7 @@ The blog frames an agent as three choices: a model, a prompt and an action space
 
 #### 4.3 General-purpose tools
 
-"A small tool set, many combinations" (Neubig, single-agent design, general action space):
+"A small tool set, many combinations" (single-agent design, general action space):
 
 | Tool | Covers |
 | --- | --- |
@@ -538,7 +534,7 @@ Every one of the 44 slides in order, with what is on it, what it means and how i
 
 ### Slides 1–11 · Demo and history
 
-**Slide 1 — Title.** "Agentic AI | Lecture 14 — OpenHands. Frameworks 1 · October 8, 2026", Carnegie Mellon University, Language Technologies Institute, with the course's robot-dog mascot. "Frameworks 1" signals that this opens a block of lectures on agent frameworks; slide 44 names LangGraph as the next one.
+**Slide 1 — Title.** "Agentic AI | Lecture 14 — OpenHands. Frameworks 1 · October 8, 2026", with the course's robot-dog mascot. "Frameworks 1" signals that this opens a block of lectures on agent frameworks; slide 44 names LangGraph as the next one.
 
 **Slide 2 — Simple Frontend Demo.** Section divider for the live demo.
 
@@ -552,7 +548,7 @@ Every one of the 44 slides in order, with what is on it, what it means and how i
 
 **Slide 7 — Devin.** An embedded YouTube video, "Introducing Devin, the first AI software engineer" (Cognition), with Scott Wu, CEO of Cognition AI, on screen. Footer: Cognition, Devin launch demo, 12 March 2024. Devin was the moment autonomous coding agents became a public product category: an agent with its own shell, editor and browser working on a task end to end. Cognition's blog reported 13.86% of SWE-bench issues resolved, against a prior best of 1.96% (added detail, not on the slide). It was closed, which motivated the next slide.
 
-**Slide 8 — OpenDevin (frontend + agent + Docker sandbox · 26 March 2024).** A video still of the first OpenDevin UI: a chat pane ("Hello, I am OpenDevin, an AI Software Engineer. What would you like me to build you today?"; the user asks for a Celsius-to-Fahrenheit script; the agent plans to write and test it) and a right pane with Terminal, Planner, Code Editor and Browser tabs. The terminal lists the workspace and shows the function `celsius_to_fahrenheit` being defined and tested. Credits: Junyang Lin's original callout; Graham Neubig's early frontend. Two weeks after Devin, the open-source community had a working skeleton. The three-part architecture (UI, agent, sandboxed runtime) is still the shape of OpenHands, which OpenDevin was renamed to.
+**Slide 8 — OpenDevin (frontend + agent + Docker sandbox · 26 March 2024).** A video still of the first OpenDevin UI: a chat pane ("Hello, I am OpenDevin, an AI Software Engineer. What would you like me to build you today?"; the user asks for a Celsius-to-Fahrenheit script; the agent plans to write and test it) and a right pane with Terminal, Planner, Code Editor and Browser tabs. The terminal lists the workspace and shows the function `celsius_to_fahrenheit` being defined and tested. Credits: Junyang Lin's original callout; an early frontend. Two weeks after Devin, the open-source community had a working skeleton. The three-part architecture (UI, agent, sandboxed runtime) is still the shape of OpenHands, which OpenDevin was renamed to.
 
 **Slide 9 — Early coding agents.** Two cards. April 2024, SWE-agent: file search, code edits, fix verification (released 2 April). May 2024, OpenDevin CodeAct 1.0: code execution, terminal commands, feedback (announced 7 May). Footer: "Agent–computer interfaces as a research topic". SWE-agent showed that the commands you give an LM, and the format of what they return, change success rates as much as model choice. CodeAct took the opposite route: let the model act by writing and running code, with execution output as feedback. Both ideas are inside today's SDK: a purpose-built file editor tool and a general terminal.
 
@@ -1062,7 +1058,7 @@ Links were checked in October 2026. Items the slides cite that could not be loca
 
 ## Related
 
-- Course index: [[CMU 11-768 AI Agents - Course Index]]
+- Course index: [[Course Index]]
 - Topic deep dive: [[T01 - The Agent Loop and Harness Design]]
 - Topic deep dive: [[T02 - Tool Calling, Schemas, MCP and Constrained Decoding]]
 - Topic deep dive: [[T03 - Context Engineering - KV Cache, Prefix Caching and Compaction]]
@@ -1081,4 +1077,4 @@ Links were checked in October 2026. Items the slides cite that could not be loca
 - [[How People Use Claude Code]]
 - [[Vibe Coding]]
 
-[[L13 - Agent Safety|← L13]] · [[CMU 11-768 AI Agents - Course Index|Course index]] · [[L15 - Orchestration and Monitoring|L15 →]]
+[[L13 - Agent Safety|← L13]] · [[Course Index|Course index]] · [[L15 - Orchestration and Monitoring|L15 →]]

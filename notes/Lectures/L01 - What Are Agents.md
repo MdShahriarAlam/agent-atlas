@@ -1,18 +1,14 @@
 ---
 tags: [cmu-ai-agents, ai-llms, lecture-notes, agents, agent-loop, harness, react]
-aliases: ["CMU L1", "11-768 Lecture 1", "What Are Agents? And How Do They Work?"]
-source: "CMU 11-768 AI Agents, Fall 2026 — lecture-01-agents.pdf"
+aliases: ["What Are Agents? And How Do They Work?"]
 ---
 
 # Lecture 1 · What Are Agents? And How Do They Work?
 
-[[CMU 11-768 AI Agents - Course Index|Course index]] · [[L02 - Tool Use|L2 →]]
+[[Course Index|Course index]] · [[L02 - Tool Use|L2 →]]
 
-> [!info] CMU 11-768 AI Agents (Fall 2026) · Lecture 1 · Daniel Fried, Graham Neubig
-> **Source:** lecture slides `lecture-01-agents.pdf` (course folder *CMU AI Agents 2026 Lectures*), expanded with added context and references.
+> [!info] Lecture 1
 > **Deep dives:** [[T01 - The Agent Loop and Harness Design]], [[T02 - Tool Calling, Schemas, MCP and Constrained Decoding]], [[T07 - Computer-Use and Web Agents - Perception, Grounding and Action]], [[T09 - Evaluating Agents - Benchmarks, Verifiers and Metrics]], [[T13 - Workflow Orchestration and Agent Monitoring]]
-
-Daniel Fried · Graham Neubig · 11-768 AI Agents, Fall 2026 · source slides: lecture-01-agents.pdf (39 slides)
 
 ## Overview
 
@@ -81,9 +77,9 @@ There is no single right answer on the slide; the point is the dimensions. Usefu
 
 **Deeper dive — turning the autonomy question into a permission rule.** A harness cannot ask "is this a good idea?"; it needs a rule it can evaluate per action. One practical approach (a heuristic, not from the slides) scores each proposed action on four questions. Reversibility: can it be undone cheaply (edit a file in git) or not at all (send an email, file taxes)? Blast radius: does a mistake affect one sandbox, one user, or 50,000 customers? Verifiability: is there an automatic check (tests, a dry run) before the effect lands? Resources: does it spend money or use credentials? An action that is reversible, local and verifiable can run autonomously. Any "no" on reversibility or a large blast radius moves it to Ask first. Direct physical harm with no reliable verifier (the insulin card) belongs in Never for an unsupervised agent. The important engineering move is to decompose tasks so the risky step is small and isolated. For example, an agent may autonomously draft the launch email and build the recipient list, and then a single gated `send` action requires approval. The same rule would have stopped the email agent on slide 3: "trash" at scale is low-reversibility and high blast radius.
 
-**Example 4 — agents that see and act in GUIs.** A demo by Jing Yu Koh (2024) shows a multimodal web agent given the task: "Navigate to the page of a good Thai restaurant in Pittsburgh. It should have at least 200 reviews and 4.3 stars. Pick the one with the highest rating." The terminal shows a VisualWebArena run script starting at yelp.com, with `--model gpt-4-vision-preview`, `--action_set_tag som` and `--observation_type image_som`. SoM means *Set-of-Marks*: interactive page elements are overlaid with numbered boxes on the screenshot, so the model can say "click \[12\]" instead of predicting pixel coordinates.
+**Example 4 — agents that see and act in GUIs.** A 2024 demo shows a multimodal web agent given the task: "Navigate to the page of a good Thai restaurant in Pittsburgh. It should have at least 200 reviews and 4.3 stars. Pick the one with the highest rating." The terminal shows a VisualWebArena run script starting at yelp.com, with `--model gpt-4-vision-preview`, `--action_set_tag som` and `--observation_type image_som`. SoM means *Set-of-Marks*: interactive page elements are overlaid with numbered boxes on the screenshot, so the model can say "click \[12\]" instead of predicting pixel coordinates.
 
-**Example 5 — visual debugging in OpenHands.** Graham Neubig's OpenHands demo shows a coding agent building a Flask TODO app. The agent notices the app is not serving, runs `ps aux | grep python`, reads `app.log`, concludes "the port is already in use", and runs `pkill -f "python app.py"` before retrying on a new port. A built-in browser panel lets it check the result visually. This is a typical agent debugging loop: act, observe an error, form a hypothesis, act again.
+**Example 5 — visual debugging in OpenHands.** An OpenHands demo shows a coding agent building a Flask TODO app. The agent notices the app is not serving, runs `ps aux | grep python`, reads `app.log`, concludes "the port is already in use", and runs `pkill -f "python app.py"` before retrying on a new port. A built-in browser panel lets it check the result visually. This is a typical agent debugging loop: act, observe an error, form a hypothesis, act again.
 
 ### 2. Foundations: from language models to agents
 
@@ -378,7 +374,7 @@ This section walks through all 39 slides in order: what each one shows (includin
 
 ### Slides 1–8 · Intro: what agents can do, and what can go wrong
 
-**Slide 1 — What Are Agents? And How Do They Work?** Title slide: "From language modeling to systems that act in the world", Daniel Fried and Graham Neubig, CMU Language Technologies Institute, 11-768 AI Agents. A robot-dog mascot sits in the corner.
+**Slide 1 — What Are Agents? And How Do They Work?** Title slide: "From language modeling to systems that act in the world". A robot-dog mascot sits in the corner.
 
 **Slide 2 — How capable are current agents? (the C compiler).** The slide is a screenshot of the public GitHub repository `anthropics/claudes-c-compiler`. The About panel reads: "Claude Opus 4.6 wrote a dependency-free C compiler in Rust, with backends targeting x86 (64- and 32-bit), ARM, and RISC-V, capable of compiling a booting Linux kernel." The repo shows 3,982 commits, 2.8k stars, 243 forks, 35 watchers and a CC0-1.0 license. Visible files include `current_tasks/`, `ideas/`, `include/`, `projects/`, `src/`, `BUILDING_LINUX.txt`, `Cargo.toml`, `DESIGN_DOC.md` and `LICENSE`. The caption states the headline: sixteen agents built a 100,000-line C compiler in two weeks, able to compile the Linux kernel (Carlini, Anthropic 2026).
 
@@ -392,15 +388,15 @@ What it means: the model *knew* the constraint and broke it anyway, and the harn
 
 What it means: autonomy is not one setting. It depends on reversibility, cost of error, who bears the harm, and whether success can be checked. Several cards split naturally into a safe part and a risky part (draft vs. send; prepare vs. file; code the migration vs. deploy it). Why it matters: a harness designer must encode exactly these splits as permission rules. The Practice problems below ask you to classify each card with a justification.
 
-**Slide 5 — Jing Yu Koh · multimodal GUI-agent demo · 2024.** A video frame with Koh's photo at top left. The task banner reads: "Navigate to the page of a good Thai restaurant in Pittsburgh. It should have at least 200 reviews and 4.3 stars. Pick the one with the highest rating." A terminal on the right shows `python run_demo.py` from a `visualwebarena` folder with flags `--instruction_path agent/prompts/jsons/p_som_cot_id_actree_3s.json`, `--start_url "https://www.yelp.com/"`, the task as `--intent`, `--result_dir demo_test_yelp`, `--model gpt-4-vision-preview`, `--action_set_tag som`, `--observation_type image_som` and `--render`. The landscape behind the terminal is just the paused video frame.
+**Slide 5 — Multimodal GUI-agent demo · 2024.** A video frame. The task banner reads: "Navigate to the page of a good Thai restaurant in Pittsburgh. It should have at least 200 reviews and 4.3 stars. Pick the one with the highest rating." A terminal on the right shows `python run_demo.py` from a `visualwebarena` folder with flags `--instruction_path agent/prompts/jsons/p_som_cot_id_actree_3s.json`, `--start_url "https://www.yelp.com/"`, the task as `--intent`, `--result_dir demo_test_yelp`, `--model gpt-4-vision-preview`, `--action_set_tag som`, `--observation_type image_som` and `--render`. The landscape behind the terminal is just the paused video frame.
 
 What it means: the same loop from the foundations part works with screenshots as observations and clicks as actions. The prompt file name reads as Set-of-Marks, chain-of-thought, id-based actions, accessibility tree, 3 few-shot examples. Set-of-Marks draws numbered boxes over clickable elements so the model can act by id instead of pixel coordinates. Why it matters: this is the GUI domain (L7), where "environment understanding" is hardest because observations are images of interfaces designed for humans.
 
-**Slide 6 — OpenHands visual debugging.** A YouTube embed of Graham Neubig demonstrating OpenHands. The left pane is the agent's log: it checks whether the app is running with `ps aux | grep python | grep app.py`, reads `cat /workspace/todo_app/app.log`, reasons "It seems the port is already in use. Let's kill any existing processes and try again with a different port", then runs `pkill -f "python app.py" && sleep 2`. Each command has a green check mark. The right pane has tabs Changes, VS Code, Terminal, Jupyter, App (BETA) and Browser; the browser shows "No page loaded" at `github.com/All-Hands-AI/OpenHands`. A status line reads "Agent is running task", and a card names the conversation "Flask TODO List App Creation".
+**Slide 6 — OpenHands visual debugging.** A YouTube embed demonstrating OpenHands. The left pane is the agent's log: it checks whether the app is running with `ps aux | grep python | grep app.py`, reads `cat /workspace/todo_app/app.log`, reasons "It seems the port is already in use. Let's kill any existing processes and try again with a different port", then runs `pkill -f "python app.py" && sleep 2`. Each command has a green check mark. The right pane has tabs Changes, VS Code, Terminal, Jupyter, App (BETA) and Browser; the browser shows "No page loaded" at `github.com/All-Hands-AI/OpenHands`. A status line reads "Agent is running task", and a card names the conversation "Flask TODO List App Creation".
 
 What it means: a real coding agent reads its own logs, forms a hypothesis and fixes the environment, the same act–observe–hypothesise cycle a developer uses. The browser tab lets it verify the app visually rather than trusting its own claims. Why it matters: OpenHands is Neubig's open-source harness and returns in the frameworks block (Oct 6–22). It is a concrete example of a harness with many tools (terminal, editor, browser) instead of mini-swe-agent's bash-only design.
 
-**Slide 7 — Meet the teaching team.** Instructors Daniel Fried and Graham Neubig; TAs Aditya Soni, Andy Liu, Apurva Gandhi, Demi Wang, Jiarui Liu, Saujas Vaduguru, Weiwei Sun and Yueqi Song. Course contact: 11-768-fall-2026@lists.andrew.cmu.edu.
+**Slide 7 — Meet the teaching team.** The course instructors and teaching assistants, and a contact address.
 
 **Slide 8 — Compute sponsors.** Fireworks AI, Modal, Prime Intellect and Sail provide compute for the assignments and project. Modal and Sail reappear on slide 28 as sandbox providers.
 
@@ -1001,7 +997,7 @@ Start with ReAct, Toolformer and the mini-swe-agent source; they are the three p
 - [ReAct: Synergizing Reasoning and Acting in Language Models](https://arxiv.org/abs/2210.03629) — Yao et al., ICLR 2023 — the reason-act-observe loop that nearly every agent harness implements.
 - [mini-swe-agent](https://github.com/SWE-agent/mini-swe-agent) — SWE-agent team (Princeton/Stanford), 2025 — the \~100-line bash-only agent shown on the slide; the model for Assignment 1.
 - [SWE-bench](https://www.swebench.com) — Jimenez et al. — benchmark site and trajectory viewer used for the example trajectory.
-- [VisualWebArena: Evaluating Multimodal Agents on Realistic Visual Web Tasks](https://arxiv.org/abs/2401.13649) — Koh et al., ACL 2024 — the benchmark behind Jing Yu Koh's Yelp demo.
+- [VisualWebArena: Evaluating Multimodal Agents on Realistic Visual Web Tasks](https://arxiv.org/abs/2401.13649) — Koh et al., ACL 2024 — the benchmark behind the Yelp demo.
 - [OpenHands: An Open Platform for AI Software Developers as Generalist Agents](https://arxiv.org/abs/2407.16741) — Wang, Neubig et al., 2024 — the open coding-agent platform in the visual-debugging demo, and a harness used later in the course.
 - Harnesses named on the slide: [Claude Code](https://code.claude.com/docs/en/overview) (Anthropic), [Codex](https://github.com/openai/codex) (OpenAI), OpenHands (above), [OpenCode](https://opencode.ai), [Pi](https://github.com/badlogic/pi-mono) (Mario Zechner); orchestrators [LangChain](https://www.langchain.com) and [CrewAI](https://www.crewai.com).
 - Sandboxes named on the slide: [Docker](https://www.docker.com), [Apptainer](https://apptainer.org), [Modal](https://modal.com), Sail (no link verified).
@@ -1035,7 +1031,7 @@ Start with ReAct, Toolformer and the mini-swe-agent source; they are the three p
 
 ## Related
 
-- Course index: [[CMU 11-768 AI Agents - Course Index]]
+- Course index: [[Course Index]]
 - Topic deep dive: [[T01 - The Agent Loop and Harness Design]]
 - Topic deep dive: [[T02 - Tool Calling, Schemas, MCP and Constrained Decoding]]
 - Topic deep dive: [[T07 - Computer-Use and Web Agents - Perception, Grounding and Action]]
@@ -1045,4 +1041,4 @@ Start with ReAct, Toolformer and the mini-swe-agent source; they are the three p
 - [[Building AI Agents - Tutorials and Toolkits]]
 - [[AI Agent Frameworks]]
 
-[[CMU 11-768 AI Agents - Course Index|Course index]] · [[L02 - Tool Use|L2 →]]
+[[Course Index|Course index]] · [[L02 - Tool Use|L2 →]]

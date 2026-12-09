@@ -1,24 +1,20 @@
 ---
 tags: [cmu-ai-agents, ai-llms, lecture-notes, agents, deep-research, rag, retrieval]
-aliases: ["CMU L10", "11-768 Lecture 10", "Deep Research Agents"]
-source: "CMU 11-768 AI Agents, Fall 2026 — lecture-10-deep-research-agents.pdf"
+aliases: ["Deep Research Agents"]
 ---
 
 # Lecture 10 · Deep Research Agents
 
-[[L09 - RL Foundations|← L9]] · [[CMU 11-768 AI Agents - Course Index|Course index]] · [[L11 - Advanced RL|L11 →]]
+[[L09 - RL Foundations|← L9]] · [[Course Index|Course index]] · [[L11 - Advanced RL|L11 →]]
 
-> [!info] CMU 11-768 AI Agents (Fall 2026) · Lecture 10 · Akari Asai
-> **Source:** lecture slides `lecture-10-deep-research-agents.pdf` (course folder *CMU AI Agents 2026 Lectures*), expanded with added context and references.
+> [!info] Lecture 10
 > **Deep dives:** [[T03 - Context Engineering - KV Cache, Prefix Caching and Compaction]], [[T05 - Planning, Task Decomposition and Multi-Agent Systems]], [[T08 - Deep Research Agents - Search, Retrieval and Synthesis]], [[T09 - Evaluating Agents - Benchmarks, Verifiers and Metrics]], [[T12 - Rewards, Verifiers and Reward Hacking]], [[T15 - Human-Agent Interaction and Agents for Real-World Work]]
-
-Akari Asai · 11-768 AI Agents, Fall 2026 · source slides: lecture-10-deep-research-agents.pdf (124 slides)
 
 ## Overview
 
 Deep research agents answer hard, open-ended questions by iterating plan → search → read → reflect many times and then writing a long, cited synthesis, and building them well requires three things done together: benchmarks that measure synthesis and evidence support (not just answer matching), training signals richer than exact-match correctness, and retrievers tuned to the agent's in-the-moment information need.
 
-This guest lecture by Akari Asai (CMU LTI; co-author of OpenScholar, DR Tulu and AgentIR) is organised in three parts after a motivating example: **Evaluation** (benchmarks, rubrics, citation support), **Modeling** (how agents learn to search, reason and synthesise), and **Retrieval** (finding evidence for the agent's next step).
+This lecture is organised in three parts after a motivating example: **Evaluation** (benchmarks, rubrics, citation support), **Modeling** (how agents learn to search, reason and synthesise), and **Retrieval** (finding evidence for the agent's next step).
 
 **After this lecture you can…**
 
@@ -47,7 +43,7 @@ The notes follow the lecture's four parts: what deep research is, how to evaluat
 
 A deep research agent is an LLM agent that answers a question whose answer cannot be found in one place. It must plan, issue many searches, read and compare sources, notice gaps, search again, and finally write a synthesis with citations. The contrast is easiest to see with two questions from the slides.
 
-**A simple question needs one search.** "What is Akari Asai's office number at CMU?" has a single authoritative source (the CMU LTI faculty profile). One search retrieves it and the LM copies the answer: GHC 5507. Classic retrieval-augmented generation (RAG) handles this well.
+**A simple question needs one search.** "What is a professor's office number?" has a single authoritative source (the department's faculty page). One search retrieves it and the LM copies the answer: room 5507. Classic retrieval-augmented generation (RAG) handles this well.
 
 **Complex research needs many searches.** "Can AI agents synthesize scientific literature as well as human experts?" has no single page with the answer. The slides walk through an agent's trajectory:
 
@@ -619,7 +615,7 @@ The first list covers every work the slides cite; the second adds background and
 
 ## Related
 
-- Course index: [[CMU 11-768 AI Agents - Course Index]]
+- Course index: [[Course Index]]
 - Topic deep dive: [[T03 - Context Engineering - KV Cache, Prefix Caching and Compaction]]
 - Topic deep dive: [[T05 - Planning, Task Decomposition and Multi-Agent Systems]]
 - Topic deep dive: [[T08 - Deep Research Agents - Search, Retrieval and Synthesis]]
@@ -630,4 +626,4 @@ The first list covers every work the slides cite; the second adds background and
 - [[RAG and Agentic RAG Tooling]]
 - [[What is Agentic RAG Use Cases and Top Agentic RAG Tools (2025)]]
 
-[[L09 - RL Foundations|← L9]] · [[CMU 11-768 AI Agents - Course Index|Course index]] · [[L11 - Advanced RL|L11 →]]
+[[L09 - RL Foundations|← L9]] · [[Course Index|Course index]] · [[L11 - Advanced RL|L11 →]]

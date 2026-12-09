@@ -1,22 +1,18 @@
 ---
 tags: [cmu-ai-agents, ai-llms, lecture-notes, agents, human-agent-interaction, evaluation]
-aliases: ["CMU L19", "11-768 Lecture 19", "Rethinking Human-AI Collaboration in the Agentic Era"]
-source: "CMU 11-768 AI Agents, Fall 2026 — 2026-11-10-valerie-chen.pdf"
+aliases: ["Rethinking Human-AI Collaboration in the Agentic Era"]
 ---
 
 # Lecture 19 · Rethinking Human-AI Collaboration in the Agentic Era
 
-[[L18 - Multi-agent Systems|← L18]] · [[CMU 11-768 AI Agents - Course Index|Course index]] · [[L20 - Search over Trajectories|L20 →]]
+[[L18 - Multi-agent Systems|← L18]] · [[Course Index|Course index]] · [[L20 - Search over Trajectories|L20 →]]
 
-> [!info] CMU 11-768 AI Agents (Fall 2026) · Lecture 19 · Valerie Chen (guest)
-> **Source:** lecture slides `2026-11-10-valerie-chen.pdf` (course folder *CMU AI Agents 2026 Lectures*), expanded with added context and references.
+> [!info] Lecture 19
 > **Deep dives:** [[T04 - Agent Memory and Skills]], [[T06 - Coding Agents and Software-Engineering Benchmarks]], [[T09 - Evaluating Agents - Benchmarks, Verifiers and Metrics]], [[T12 - Rewards, Verifiers and Reward Hacking]], [[T15 - Human-Agent Interaction and Agents for Real-World Work]]
-
-Valerie Chen (guest, Stanford University) · 11-768 AI Agents, Fall 2026 · 10 November 2026 · source slides: 2026-11-10-valerie-chen.pdf (89 slides)
 
 ## Overview
 
-In the agentic era, a good agent is judged by the collaboration process it supports, not only by its final output, so we must optimize the interaction, learn from it, and measure what it does to the people involved. Valerie Chen (Stanford) builds this claim around one coffee-shop data-analysis example and three research thrusts, each backed by her own 2025–2026 papers.
+In the agentic era, a good agent is judged by the collaboration process it supports, not only by its final output, so we must optimize the interaction, learn from it, and measure what it does to the people involved. The lecture builds this claim around one coffee-shop data-analysis example and three research thrusts, each backed by the speaker's own 2025–2026 papers.
 
 The three thrusts are: **Optimize** interactions for agentic contexts (old human–AI interaction guidelines, mapped onto agents; proactive agents such as ToM-SWE and an IDE field study); **Learn** from interaction (PULSE for comparing agent designs with implicit signals, a rubric-supervised critic, Cursor's real-time RL); and **Understand** downstream effects (copilot vs agent, a comprehension study, agent-code maintainability, upskilling for forward-deployed engineers).
 
@@ -309,7 +305,7 @@ The closing slide repeats the three thrusts, and they form a loop. **Optimize** 
 
 The 89 slides are numbered in page order (the deck carries no numbers). Progressive builds of one figure are grouped.
 
-**Slide 1 — Title.** "Rethinking Human-AI Collaboration in the Agentic Era", Valerie Chen, Stanford University (valchen@stanford.edu, valeriechen.github.io).
+**Slide 1 — Title.** "Rethinking Human-AI Collaboration in the Agentic Era".
 
 **Slides 2–4 — Case Study: Data Science Agent.** A chat on the left, a two-part definition on the right. The user wants to decide whether to open a coffee shop in Seattle using provided data. The agent proposes a plan (load, clean, EDA), and the user says "Sounds good, go ahead!" On slide 2 the agent disappears "deep in its process" and returns a report of 270 words plus 770 lines of code (both numbers in red). The user, sensing something wrong, must read the code and ask "What did you do for…?" On the right, "A helpful agent should… complete analysis end-to-end, have data scientists review at last" is struck out; "It's doing a good job if… its final output is insightful" remains. Slide 3 swaps in a better agent turn: it generates only part of the process, shows "initial analysis" (in green), and asks whether it is correct and how the data was collected. The user can verify easily and supply background. Slide 4 adds the new definitions: support the user's analysis process, do subtasks and provide scaffolds; and the process should give users the domain and data knowledge for later decisions. Citation: Shen\*, Chen\* et al., ACL Findings 2026. This is the lecture's thesis in one picture: a long autonomous run moves all verification to the end, where it is most expensive.
 
@@ -393,7 +389,7 @@ The 89 slides are numbered in page order (the deck carries no numbers). Progress
 
 **Slide 64 — Section: Understand.** The three boxes with "Understand downstream effects of agent usage" highlighted in blue.
 
-**Slide 65 — Beyond autonomous task completion metrics…** Two overlapping screenshots. Left: the SWE-bench site ("Can Language Models Resolve Real-world Github Issues?", Jimenez\*, Yang\*, Wettig, Yao, Pei, Press, Narasimhan), with an example issue "data leak in GBDT due to warm start" and a scikit-learn codebase tree. Right: a pipeline diagram. A Specification (program binary plus docs) is probed by an SWE-agent ("invoke binary, read docs" / "outputs, behavior"), whose task is to "write code to reproduce program". It builds a Repository (source plus `build.sh`) by writing, testing and compiling code. Evaluation is behavioural equivalence: `./program --help` and `./program input.txt → Result: 42` must match `./solution`. This matches ProgramBench (Yang et al., 2026), though the slide does not name it. These are the field's flagship metrics, and both score an agent working alone. The slide title sets up the alternative: measure what happens to the humans.
+**Slide 65 — Beyond autonomous task completion metrics…** Two overlapping screenshots. Left: the SWE-bench site ("Can Language Models Resolve Real-world Github Issues?", Jimenez\*, Yang\*, Wettig, Yao, Pei, Press), with an example issue "data leak in GBDT due to warm start" and a scikit-learn codebase tree. Right: a pipeline diagram. A Specification (program binary plus docs) is probed by an SWE-agent ("invoke binary, read docs" / "outputs, behavior"), whose task is to "write code to reproduce program". It builds a Repository (source plus `build.sh`) by writing, testing and compiling code. Evaluation is behavioural equivalence: `./program --help` and `./program input.txt → Result: 42` must match `./solution`. This matches ProgramBench (Yang et al., 2026), though the slide does not name it. These are the field's flagship metrics, and both score an agent working alone. The slide title sets up the alternative: measure what happens to the humans.
 
 **Slide 66 — Code with me or for me?** A cartoon split down the middle. Left, "Code with me": a developer types while a robot offers code in a speech bubble (copilot). Right, "or for me?": a robot types while the developer points and gives instructions (agent). Caption: "How increasing AI automation transforms developer workflows." Two research questions: RQ1, how agents and copilots compare on user productivity; RQ2, on user experience. The question is framed as levels of automation, matching T15 §5's Human Agency Scale.
 
@@ -840,7 +836,7 @@ Here q k is the expected wasted work, T/k is the number of check-ins, h is the h
 
 ## Related
 
-- Course index: [[CMU 11-768 AI Agents - Course Index]]
+- Course index: [[Course Index]]
 - Previous lecture: [[L18 - Multi-agent Systems]]
 - Topic deep dive: [[T04 - Agent Memory and Skills]]
 - Topic deep dive: [[T06 - Coding Agents and Software-Engineering Benchmarks]]
@@ -851,4 +847,4 @@ Here q k is the expected wasted work, T/k is the number of check-ins, h is the h
 - [[Building AI Agents - Tutorials and Toolkits]]
 - [[AI Agent Frameworks]]
 
-[[L18 - Multi-agent Systems|← L18]] · [[CMU 11-768 AI Agents - Course Index|Course index]] · [[L20 - Search over Trajectories|L20 →]]
+[[L18 - Multi-agent Systems|← L18]] · [[Course Index|Course index]] · [[L20 - Search over Trajectories|L20 →]]

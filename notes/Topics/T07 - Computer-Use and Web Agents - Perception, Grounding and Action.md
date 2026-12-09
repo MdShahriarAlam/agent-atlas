@@ -1,18 +1,14 @@
 ---
 tags: [cmu-ai-agents, ai-llms, topic-deep-dive, agents, computer-use, gui-agents]
-aliases: ["CMU T7", "Computer-Use and Web Agents: Perception, Grounding and Action"]
-source: "CMU 11-768 AI Agents, Fall 2026 — lecture slides and cited papers"
+aliases: ["Computer-Use and Web Agents: Perception, Grounding and Action"]
 ---
 
 # Topic 7 · Computer-Use and Web Agents: Perception, Grounding and Action
 
-[[T06 - Coding Agents and Software-Engineering Benchmarks|← T6]] · [[CMU 11-768 AI Agents - Course Index|Course index]] · [[T08 - Deep Research Agents - Search, Retrieval and Synthesis|T8 →]]
+[[T06 - Coding Agents and Software-Engineering Benchmarks|← T6]] · [[Course Index|Course index]] · [[T08 - Deep Research Agents - Search, Retrieval and Synthesis|T8 →]]
 
-> [!abstract] CMU 11-768 AI Agents (Fall 2026) · Topic deep dive
+> [!abstract] Topic deep dive
 > **Draws on:** [[L01 - What Are Agents]], [[L07 - Computer Use Agents]], [[L13 - Agent Safety]], [[L14 - OpenHands]], [[L17 - AI Agents for Human Work]], [[L18 - Multi-agent Systems]], [[L21 - Search and Planning]]
-> **Source:** course lecture slides plus the papers listed in References.
-
-Deep dive · draws on lectures L1, L7, L13, L14, L17, L18, L21 · 11-768 AI Agents, Fall 2026
 
 ## Overview
 
@@ -20,7 +16,7 @@ Computer-use and web agents are models that operate software through its graphic
 
 A computer-use agent (CUA) is the course's standard agent loop from L1 (observe, reason, act) with two changes. The observation is a rendered screen (a screenshot, sometimes plus a structured list of on-screen elements), and the action is a mouse or keyboard event aimed at a place on that screen. Everything hard about the domain follows from those two changes: the agent must *perceive* a dense visual scene, *ground* a plan such as "click Add to cart" to exact pixels, and *act* in an environment where some actions cannot be undone.
 
-**Why it matters for building real agents.** Coming from RPA, you already know the problem: enterprise work lives in portals, legacy desktop tools, CAD packages and mobile apps that expose no clean API. Classic RPA scripts drive those interfaces with selectors and fixed coordinates, and they break when a button moves. A CUA trades per-step speed and cost for robustness: it reads the screen each step and adapts. L7 (Koh) shows the frontier in September 2026 is "very capable and fast, still (very) expensive", and that long workflows of 1–2 human hours remain mostly unsolved. Knowing where the capability boundary sits, and how to measure it honestly, is what separates a demo from a deployable system.
+**Why it matters for building real agents.** Coming from RPA, you already know the problem: enterprise work lives in portals, legacy desktop tools, CAD packages and mobile apps that expose no clean API. Classic RPA scripts drive those interfaces with selectors and fixed coordinates, and they break when a button moves. A CUA trades per-step speed and cost for robustness: it reads the screen each step and adapts. L7 shows the frontier in September 2026 is "very capable and fast, still (very) expensive", and that long workflows of 1–2 human hours remain mostly unsolved. Knowing where the capability boundary sits, and how to measure it honestly, is what separates a demo from a deployable system.
 
 **Key questions this sheet answers.**
 
@@ -37,8 +33,8 @@ A computer-use agent (CUA) is the course's standard agent loop from L1 (observe,
 
 | Lecture | Angle on this topic |
 | --- | --- |
-| L7 Computer Use Agents (Koh) | The main source: loop, history, four benchmark families, VLM modeling, frontier action formats, the pre-training → SFT → RL pipeline, and open problems (speed, personalization, UX, multi-agent). |
-| L1 What Are Agents? (Fried, Neubig) | Defines agents as perceive-act loops whose observations include screenshots and whose actions include mouse and keyboard events; shows Koh's 2024 VisualWebArena demo driving Yelp with GPT-4V and Set-of-Marks. |
+| L7 Computer Use Agents | The main source: loop, history, four benchmark families, VLM modeling, frontier action formats, the pre-training → SFT → RL pipeline, and open problems (speed, personalization, UX, multi-agent). |
+| L1 What Are Agents? | Defines agents as perceive-act loops whose observations include screenshots and whose actions include mouse and keyboard events; shows Koh's 2024 VisualWebArena demo driving Yelp with GPT-4V and Set-of-Marks. |
 | L2 Tool Use | Frames the browser as a tool that "changes the environment"; the model proposes, software decides whether to execute. |
 | L4 Memory and Skills | Web-agent skills induced from WebArena trajectories (ASI, PolySkill, ReasoningBank). |
 | L5 Planning | MACU and Odysseys: multi-agent, long-horizon computer use. |
@@ -49,7 +45,7 @@ A computer-use agent (CUA) is the course's standard agent loop from L1 (observe,
 
 **Lectures 17–18.** L17 (AI Agents for Human Work) sets OSWorld scores of 76–85% against a Remote Labor Index best of about 21%, then shows where real-work ability must come from: human-recorded traces (OpenCUA's 22.5K) and agent-synthesized web tasks (BAGEL, NNetNav), workplace environments (TheAgentCompany, Gym-Anything, file-centric Terminal-Bench) and their limits, and human steering (CowPilot, four interaction modes). L18 adds MACU's evidence that delegation to parallel CUAs pays mainly on long, parallelizable tasks, and a glimpse of agentic markets. Find these in core concept 11, *Across the lectures* (L17, L18 parts), the new patterns and pitfalls, *Landscape*, open problems 13–14 and practice questions 23–27. Human–agent collaboration and the future of work are covered in T15.
 
-**Lecture 21.** L21 (Search and Planning, Koh, guest) shows what changes when a search tree's nodes are real browser states: LATS, best-first tree search with reset and replay on VisualWebArena and WebArena, why state-changing actions break backtracking, and WebDreamer's simulated pages, where one imagined step beats three. It also adds MACU's elapsed-time results. Find these in core concept 12, the L21 part of *Across the lectures*, M12, the new patterns and pitfalls, *Landscape*, open problems 15–16 and practice questions 28–32. General search methods are in T5.
+**Lecture 21.** L21 (Search and Planning) shows what changes when a search tree's nodes are real browser states: LATS, best-first tree search with reset and replay on VisualWebArena and WebArena, why state-changing actions break backtracking, and WebDreamer's simulated pages, where one imagined step beats three. It also adds MACU's elapsed-time results. Find these in core concept 12, the L21 part of *Across the lectures*, M12, the new patterns and pitfalls, *Landscape*, open problems 15–16 and practice questions 28–32. General search methods are in T5.
 
 **Prerequisites.** You should know the basic agent loop and tool-calling format (L1, L2), what a transformer does with tokens, and the idea of supervised fine-tuning and policy-gradient RL at the level of L8–L9. No computer-vision background is assumed; the sheet explains vision encoders and grounding from scratch.
 
@@ -68,7 +64,7 @@ A computer-use agent is a policy that maps a goal plus a history of screens and 
 
 ### 1. The loop: observe, reason, act, check
 
-L7 (Koh) defines a CUA as an agent that "observe\[s\] rendered GUIs, execute\[s\] actions, and checks what changed". It runs on three surfaces: the **browser** (shop across pages), the **desktop** (edit files across apps) and **mobile** (navigate screens and gestures). *Rendered* is the key word. The agent works from what a person would see, not from a private back-end interface.
+L7 defines a CUA as an agent that "observe\[s\] rendered GUIs, execute\[s\] actions, and checks what changed". It runs on three surfaces: the **browser** (shop across pages), the **desktop** (edit files across apps) and **mobile** (navigate screens and gestures). *Rendered* is the key word. The agent works from what a person would see, not from a private back-end interface.
 
 The loop has four boxes:
 
@@ -99,7 +95,7 @@ L7 presents the field as four eras. Each era made the environment more realistic
 | 2017–2022: toy environments | MiniWoB (Shi et al., ICML 2017); MiniWoB++ (Liu et al., ICLR 2018); WebShop (Yao et al., NeurIPS 2022) | Tiny synthetic widgets (click a button, fill a field); WebShop adds real products and language goals in a simulated store | Early RL agents needed huge numbers of episodes to master single widgets |
 | 2022–2024: realistic environments | Mind2Web (2023); WebArena (Zhou et al., ICLR 2024); VisualWebArena (Koh et al., ACL 2024); OSWorld (Xie et al., NeurIPS 2024) | Real websites (offline), then self-hosted functional sites with executable checks, then full desktop operating systems | WebArena: best GPT-4 agent 14.41% vs humans 78.24%. OSWorld: best model 12.24% vs humans 72.36% |
 | 2025–2026: realistic environments and data | MyPCBench (Jang et al., 2026); Gym-Anything / CUA-World (Aggarwal et al., 2026); CUA-Gym (Wang et al., 2026) | Personal digital lives with logged-in apps; specialized professional software with loaded data; environments built for training, not just testing | CUA-World: 200 applications, 12,103 tasks; CUA-Gym: 32,112 verified RL tuples |
-| Sep 2026: real-world use | "GPT-6 Astra"; OSWorld 2.0 SolveSpace demo (Koh, "What's the Point of Computer Use Agents?") | Frontier systems do multi-hour CAD and office work, slowly and expensively | OSWorld 2.0: best agent completes 20.6% of 108 workflows (binary, 500 steps) |
+| Sep 2026: real-world use | "GPT-6 Astra"; OSWorld 2.0 SolveSpace demo ("What's the Point of Computer Use Agents?") | Frontier systems do multi-hour CAD and office work, slowly and expensively | OSWorld 2.0: best agent completes 20.6% of 108 workflows (binary, 500 steps) |
 
 The research lineage *beyond the lecture* runs as follows. World of Bits (Shi et al., 2017) introduced MiniWoB and framed web use as RL from pixels and keyboard/mouse. DeepMind's "A data-driven approach for learning to control computers" (Humphreys et al., 2022) reached human-level MiniWoB++ by combining behaviour cloning on large human data with RL. Pix2Act (Shaw et al., 2023) did it from screenshots alone. The LLM era then flipped the recipe: start from a pretrained language or vision-language model, and add grounding and action skills on top.
 
@@ -360,7 +356,7 @@ L7's three levers:
 
 ### 11. From benchmark screens to real workplaces: data, environments and human steering
 
-L17 (Zora Wang) opens with a paradox for this topic. On OSWorld-Verified, five frontier models score between 76.2% (Gemini 3.1 Pro) and 85.4% (Claude Mythos Preview), and a GPT-6 Astra demo drives a PCB-design CAD tool to a finished board layout. Yet on the Remote Labor Index, where agents get whole freelance projects, the best automation rate shown is 21.25 (Opus 5.5): roughly one accepted deliverable in five. Computer use is smooth at the level of clicks and short tasks. It is not yet reliable at the level of jobs.
+L17 opens with a paradox for this topic. On OSWorld-Verified, five frontier models score between 76.2% (Gemini 3.1 Pro) and 85.4% (Claude Mythos Preview), and a GPT-6 Astra demo drives a PCB-design CAD tool to a finished board layout. Yet on the Remote Labor Index, where agents get whole freelance projects, the best automation rate shown is 21.25 (Opus 5.5): roughly one accepted deliverable in five. Computer use is smooth at the level of clicks and short tasks. It is not yet reliable at the level of jobs.
 
 The gap has three sources a CUA builder controls: the **trajectories** the model learns from, the **environment** it practises and is tested in, and the **human** who shares the task with it. L17 treats each as a design problem. (Its fourth theme, evaluating fuzzy work with rubrics, belongs to T9; the economics of work belongs to T15.)
 
@@ -398,7 +394,7 @@ The comparison baselines on the same slide are small: OSWorld (9 products, 369 t
 
 ### 12. Search over real web and computer states (L21)
 
-L21 "Search and Planning" (Search II) is a guest lecture by Jing Yu Koh, who also gave L7. Its general machinery (MCTS and PUCT, Tree of Thoughts, Graph of Thoughts, Stream of Search, world models, decomposition) is covered in T5 (see T5, M10). This section keeps only what changes when the nodes of a search tree are real browser or desktop states.
+L21 "Search and Planning" (Search II) is a guest lecture by the speaker who gave L7. Its general machinery (MCTS and PUCT, Tree of Thoughts, Graph of Thoughts, Stream of Search, world models, decomposition) is covered in T5 (see T5, M10). This section keeps only what changes when the nodes of a search tree are real browser or desktop states.
 
 **Why a CUA would search.** Section 1's loop is reactive: observe, act once, observe again. A wrong click is undone only if the policy notices and repairs it, and M5 showed how per-step errors compound. Search spends test-time compute to try several actions, observe what each does, and commit to the most promising branch. L21 calls this grounded search: an expansion is a real action in an executable environment, so each child comes with a real observation, not a guess. The price is that the environment, not the search code, owns the state. Going back to an earlier node becomes an environment operation that may be slow or impossible.
 
@@ -457,19 +453,19 @@ On Odysseys MACU quadruples success and is also faster. On Online-Mind2Web the O
 
 Computer use is taught mainly in L7, but nearly every other lecture either uses a web agent as its running example or supplies a piece (tools, memory, planning, training) that L7 assumes.
 
-**L1 What Are Agents? (Fried, Neubig).** L1's definition of an agent lists screenshots among observations and "mouse or keyboard events" among actions, so a CUA is the definition's most literal case. Its slide 5 plays Koh's 2024 multimodal GUI-agent demo: the VisualWebArena codebase driving live Yelp with `gpt-4-vision-preview`, a Set-of-Marks observation (`image_som`) and SoM action set, for a Thai-restaurant search with numeric constraints. L1 also frames the two ways to build capability, *LLM training* versus *harness engineering*, and lists safety tools (sandboxing, limiting credentials, monitoring trajectories, safety-aware RL). Its "Autonomous / Ask first / Never" exercise is the design question behind every confirmation gate in this sheet.
+**L1 What Are Agents?** L1's definition of an agent lists screenshots among observations and "mouse or keyboard events" among actions, so a CUA is the definition's most literal case. Its slide 5 plays Koh's 2024 multimodal GUI-agent demo: the VisualWebArena codebase driving live Yelp with `gpt-4-vision-preview`, a Set-of-Marks observation (`image_som`) and SoM action set, for a Thai-restaurant search with numeric constraints. L1 also frames the two ways to build capability, *LLM training* versus *harness engineering*, and lists safety tools (sandboxing, limiting credentials, monitoring trajectories, safety-aware RL). Its "Autonomous / Ask first / Never" exercise is the design question behind every confirmation gate in this sheet.
 
 **L2 Tool Use.** L2 treats a browser as one tool among search, calculator and Python, in the "external action" row: it "changes the environment". Its motto, "The model proposes; external software decides whether and how to execute", is exactly the *Infrastructure: validate → execute* box in L7's loop. L2 also supplies the contrast that motivates GUIs: call a tool only when its benefit outweighs "latency, cost, failure, and risk". A GUI action is the most general but slowest and riskiest tool.
 
 **L3 Long Context.** Not a computer-use lecture, but CUAs are its most extreme customer: every step appends a 1,000–2,000-token screenshot. Compaction, summarization and sub-agent delegation (L1's list of harness fixes for long context) are how CUAs survive hundreds of steps.
 
-**L4 Memory and Skills (Fried).** Most of L4's examples are web agents on WebArena. A skill such as "search for a product" is `fill('element145', {query})` then `click('element147')`. ASI (Wang et al., 2025) reports that code skills beat text skills on five WebArena sites (checkpoints reached 41.3% no memory, 59.5% text skills, 80.2% code skills; steps per task 24.5, 20.6, 15.0). PolySkill shows skills break across sites (Target's sort opens a sidebar, another site uses a dropdown) and fixes it with an abstract interface. ReasoningBank induces strategies from failures on WebArena shopping. This is the *harness* route to CUA efficiency; L7's personalization section (GUM, MyPCBench) is the user-memory side of the same idea.
+**L4 Memory and Skills.** Most of L4's examples are web agents on WebArena. A skill such as "search for a product" is `fill('element145', {query})` then `click('element147')`. ASI (Wang et al., 2025) reports that code skills beat text skills on five WebArena sites (checkpoints reached 41.3% no memory, 59.5% text skills, 80.2% code skills; steps per task 24.5, 20.6, 15.0). PolySkill shows skills break across sites (Target's sort opens a sidebar, another site uses a dropdown) and fixes it with an abstract interface. ReasoningBank induces strategies from failures on WebArena shopping. This is the *harness* route to CUA efficiency; L7's personalization section (GUM, MyPCBench) is the user-memory side of the same idea.
 
 **L5 Planning.** L5 ends with "Multi-agent computer use", presented by Koh: Odysseys (finding ACL surgeons) as the long-horizon benchmark and MACU's plan, parallelize, replan design. Its OSWorld ablations (36 tasks) show stronger managers improve coordination and weaker workers are lifted more. L5's design checklist asks "who approves irreversible actions?" and notes global constraints (budget, diet) that span subtasks. OSWorld 2.0's failure analysis in L7 ("lose track of constraints") is the same problem.
 
 **L6 Coding Agents.** L6 is the sibling domain and shows where the two meet. For frontend work, a coding agent must "verify in the browser": type, click, check saved state, inspect a screenshot (SWE-bench Multimodal gave SWE-agent browser and screenshot tools). L6 contrasts a *browser agent* ("model chooses each next action", adaptive exploration) with a *Playwright script* ("model writes a repeatable check"). For an RPA background this is the key trade-off: explore with an agent, then freeze what works into a script. L6 closes by announcing "Domains 2 — GUI Agents", which is L7.
 
-**L7 Computer Use Agents (Koh).** The core: the loop; four eras of history; the action/outcome/process view of success; four benchmark families; VLM modeling from interleaved history; the frontier action-format table; pre-training → SFT → RL with CUA-Gym and Gym-Anything; and four open problems (speed, personalization, UX, multi-agent). L7 is unusually evaluation-heavy: about half its slides are benchmarks. Its implicit thesis is that the field's bottleneck has moved from modeling to *environments and verifiers*.
+**L7 Computer Use Agents.** The core: the loop; four eras of history; the action/outcome/process view of success; four benchmark families; VLM modeling from interleaved history; the frontier action-format table; pre-training → SFT → RL with CUA-Gym and Gym-Anything; and four open problems (speed, personalization, UX, multi-agent). L7 is unusually evaluation-heavy: about half its slides are benchmarks. Its implicit thesis is that the field's bottleneck has moved from modeling to *environments and verifiers*.
 
 **L8 SFT.** L8's Agent Data Protocol lesson applies directly: web datasets disagree on whether to store HTML or the accessibility tree, so the protocol keeps both, converts each dataset once and each harness once, and renders trajectories into each harness's own action format. That is L7's "reproducibility is a nightmare" problem seen from the data side. L8 also finds that training on a diverse mixture beats a matching single-domain set, even on that domain's benchmark.
 
@@ -1586,7 +1582,7 @@ All links below were checked in September 2026 (arXiv IDs verified against the a
 
 ## Related
 
-- Course index: [[CMU 11-768 AI Agents - Course Index]]
+- Course index: [[Course Index]]
 - Lecture: [[L01 - What Are Agents]]
 - Lecture: [[L07 - Computer Use Agents]]
 - Lecture: [[L13 - Agent Safety]]
@@ -1598,4 +1594,4 @@ All links below were checked in September 2026 (arXiv IDs verified against the a
 - [[Building AI Agents - Tutorials and Toolkits]]
 - [[AI Agent Frameworks]]
 
-[[T06 - Coding Agents and Software-Engineering Benchmarks|← T6]] · [[CMU 11-768 AI Agents - Course Index|Course index]] · [[T08 - Deep Research Agents - Search, Retrieval and Synthesis|T8 →]]
+[[T06 - Coding Agents and Software-Engineering Benchmarks|← T6]] · [[Course Index|Course index]] · [[T08 - Deep Research Agents - Search, Retrieval and Synthesis|T8 →]]

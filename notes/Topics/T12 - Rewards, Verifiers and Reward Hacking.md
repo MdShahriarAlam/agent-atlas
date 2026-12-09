@@ -1,18 +1,14 @@
 ---
 tags: [cmu-ai-agents, ai-llms, topic-deep-dive, agents, reinforcement-learning, reward-modeling, evaluation, llm-training]
-aliases: ["CMU T12", "Rewards, Verifiers and Reward Hacking"]
-source: "CMU 11-768 AI Agents, Fall 2026 — lecture slides and cited papers"
+aliases: ["Rewards, Verifiers and Reward Hacking"]
 ---
 
 # Topic 12 · Rewards, Verifiers and Reward Hacking
 
-[[T11 - Policy-Gradient RL for Agents - REINFORCE, PPO and GRPO|← T11]] · [[CMU 11-768 AI Agents - Course Index|Course index]] · [[T13 - Workflow Orchestration and Agent Monitoring|T13 →]]
+[[T11 - Policy-Gradient RL for Agents - REINFORCE, PPO and GRPO|← T11]] · [[Course Index|Course index]] · [[T13 - Workflow Orchestration and Agent Monitoring|T13 →]]
 
-> [!abstract] CMU 11-768 AI Agents (Fall 2026) · Topic deep dive
+> [!abstract] Topic deep dive
 > **Draws on:** [[L06 - Coding Agents]], [[L07 - Computer Use Agents]], [[L10 - Deep Research Agents]], [[L11 - Advanced RL]], [[L12 - RL Systems]], [[L13 - Agent Safety]], [[L15 - Orchestration and Monitoring]], [[L17 - AI Agents for Human Work]], [[L18 - Multi-agent Systems]], [[L19 - Human-AI Collaboration]], [[L20 - Search over Trajectories]], [[L21 - Search and Planning]], [[L22 - How to Trust Your AI Agents]]
-> **Source:** course lecture slides plus the papers listed in References.
-
-Deep dive · draws on lectures L6, L7, L10, L11, L12, L13, L15, L17, L18, L19, L20, L21, L22 · 11-768 AI Agents, Fall 2026
 
 *Related deep dive:* [[T16 - Test-Time Search and Compute Scaling for Agents]] shows how verifiers set the ceiling on test-time search (best-of-N, voting, tree search, refinement).
 
@@ -58,9 +54,9 @@ The same machinery also decides whether training can start at all. A group of ro
 
 **Lecture 20.** L20 moves the verifier from training to test time, where it selects one of k sampled trajectories: ground-truth versus predicted signals, outcome reward models, best-of-N, self-consistency and execution consensus (Core concepts subsection 14), and the imperfect-verifier ceiling pq / (pq + (1 − p)r), LLM-judge tournaments and refinement feedback (subsection 15, Mechanics M13). Search methods themselves are in T5.
 
-**Lecture 21.** L21 (Koh, "Search and Planning") moves the evaluator inside the search loop, where it scores partial states: ToT's parsed and summed value votes, GoT's code-based merge score, LLM value functions in web tree search and LATS, Lean as an exact checker, and world-model predictions whose errors compound with horizon. See the L21 entry under Across the lectures, "Patterns and pitfalls from L21", the "Added with L21" landscape table, four glossary terms and practice questions 37–40. Search algorithms are in T5 and web search in T7.
+**Lecture 21.** L21 ("Search and Planning") moves the evaluator inside the search loop, where it scores partial states: ToT's parsed and summed value votes, GoT's code-based merge score, LLM value functions in web tree search and LATS, Lean as an exact checker, and world-model predictions whose errors compound with horizon. See the L21 entry under Across the lectures, "Patterns and pitfalls from L21", the "Added with L21" landscape table, four glossary terms and practice questions 37–40. Search algorithms are in T5 and web search in T7.
 
-**Lecture 22.** L22 (Narasimhan, guest, "How to Trust Your AI Agents") reads the verification ladder (human labels, environment reward, developer tests, simulated user plus final state) as a history of reward sources and their cost, argues that cheap generation makes verification the bottleneck, and adds trajectory-level scoring and evidence-carrying outputs as cheaper checks. See the L22 entry under Across the lectures, "Patterns and pitfalls from L22", the "Added with L22" landscape table, four glossary terms and practice questions 41–44. Evaluation practice is in T9 and trust in T15.
+**Lecture 22.** L22 ("How to Trust Your AI Agents") reads the verification ladder (human labels, environment reward, developer tests, simulated user plus final state) as a history of reward sources and their cost, argues that cheap generation makes verification the bottleneck, and adds trajectory-level scoring and evidence-carrying outputs as cheaper checks. See the L22 entry under Across the lectures, "Patterns and pitfalls from L22", the "Added with L22" landscape table, four glossary terms and practice questions 41–44. Evaluation practice is in T9 and trust in T15.
 
 **Prerequisites.** Comfort with expected values and logarithms; the policy-gradient idea from L9 (weight each action's log-probability by how good the attempt was); basic Python testing (`unittest` or `pytest`). No prior RL theory is assumed; every term is defined at first use.
 
@@ -79,7 +75,7 @@ This section builds the topic in fifteen steps. Steps 1–8 cover what a reward 
 
 ### 1. What a reward is: a signal, a specification and a proxy
 
-In reinforcement learning (RL), an **agent** acts in an **environment**. At each step t it sees a **history** h\_t (the task, earlier actions and observations) and picks an **action** a\_t from its **policy** π\_θ(a\_t | h\_t), a probability distribution with parameters θ. One complete attempt is a **trajectory** τ. A **reward** is a number the environment (or something we bolt onto it) returns: either after individual steps (r\_{t+1}) or once at the end (R(τ)). L9 (Fried) lists the agent–environment loop for three settings: for text generation the reward is "a score from a judge model"; for a web agent it is "the number of sub-tasks completed"; for the Number Search toy it is "1 on correct; otherwise 0".
+In reinforcement learning (RL), an **agent** acts in an **environment**. At each step t it sees a **history** h\_t (the task, earlier actions and observations) and picks an **action** a\_t from its **policy** π\_θ(a\_t | h\_t), a probability distribution with parameters θ. One complete attempt is a **trajectory** τ. A **reward** is a number the environment (or something we bolt onto it) returns: either after individual steps (r\_{t+1}) or once at the end (R(τ)). L9 lists the agent–environment loop for three settings: for text generation the reward is "a score from a judge model"; for a web agent it is "the number of sub-tasks completed"; for the Number Search toy it is "1 on correct; otherwise 0".
 
 Training maximizes the **expected reward** J(θ) = E\_{τ \~ p\_θ}\[R(τ)\]. L9 illustrates this with four Number Search trajectories of probability 0.30, 0.20, 0.25 and 0.25 and rewards 1, 1, 0, 0, giving J = 0.50. Training moves probability mass from low-reward to high-reward trajectories. Nothing else enters the objective. That is the whole point of RL, and also its main hazard.
 
@@ -97,7 +93,7 @@ Common misconception: "a reward is just a metric, so any sensible metric will do
 
 ### 2. Where the reward attaches: outcome rewards, process rewards and values
 
-An **outcome reward** scores only the end of a trajectory: tests pass or not, the answer matches or not. L11 (Neubig) uses exactly this for its running task. The prompt is "Fix the retry setting: zero should disable retries, but the code returns three". The buggy code is `return config.get("retries") or 3`. The verifier has four cases (missing → 3, None → 3, 0 → 0, 2 → 2), and R(τ) = 1 only if all four pass. Outcome rewards are cheap and hard to argue with, but they are **sparse**: a six-turn trajectory gets one number, and L11 shows the reward sequence r1..r6 = 0, 0, 0, 0, 0, 1.
+An **outcome reward** scores only the end of a trajectory: tests pass or not, the answer matches or not. L11 uses exactly this for its running task. The prompt is "Fix the retry setting: zero should disable retries, but the code returns three". The buggy code is `return config.get("retries") or 3`. The verifier has four cases (missing → 3, None → 3, 0 → 0, 2 → 2), and R(τ) = 1 only if all four pass. Outcome rewards are cheap and hard to argue with, but they are **sparse**: a six-turn trajectory gets one number, and L11 shows the reward sequence r1..r6 = 0, 0, 0, 0, 0, 1.
 
 Sparsity creates the **credit assignment** problem: which of the six turns deserved the credit? L11's trajectory A succeeds despite a mistaken turn a1; trajectory B fails despite a helpful turn a3. Plain REINFORCE, and GRPO with its group baseline, give every turn in a trajectory the same weight, so A's mistake is reinforced and B's good turn is punished. L6 says the same about coding: "A late failure does not identify which earlier decision was wrong."
 
@@ -338,7 +334,7 @@ Common misconception: "a KL penalty prevents reward hacking." It limits distance
 
 ### 9. Verifiers inside RL systems: where the reward is computed and what distorts it
 
-Subsections 1–8 treat the reward as a function R(τ) of a finished trajectory. L12 (Gandhi) shows that in a real RL system the reward is computed by a service, at a time, on data produced by a particular policy version. Each of those three facts can change the number the gradient actually uses.
+Subsections 1–8 treat the reward as a function R(τ) of a finished trajectory. L12 shows that in a real RL system the reward is computed by a service, at a time, on data produced by a particular policy version. Each of those three facts can change the number the gradient actually uses.
 
 **The verifier is one stage of the training step.** L12 derives a framework's API from the policy-gradient update θ += Σ\_t (R(τ) − b(h\_t)) ∇\_θ log π\_θ(a\_t | h\_t). R(τ) comes from `env.verify`; the history h\_t comes from `env.state` / `env.step` plus the agent harness. A training step then has five stages:
 
@@ -424,7 +420,7 @@ Common misconception: "an LLM judge reading every trajectory will catch every ha
 
 ### 11. Rubric rewards for fuzzy work: who writes the rubric, and who checks the judge
 
-Subsection 4 introduced rubrics through L10's deep-research examples. L17 (Zora Wang, guest lecture) widens the question to human work in general. It asks where rubric items come from, how they can evolve, and how the judge that applies them goes wrong.
+Subsection 4 introduced rubrics through L10's deep-research examples. L17 widens the question to human work in general. It asks where rubric items come from, how they can evolve, and how the judge that applies them goes wrong.
 
 **The verifiable-to-fuzzy spectrum.** L17 places tasks on a line. Solving a GitHub issue is *verifiable*: tests pass or fail. Data cleaning and analysis sits in the middle: some checks are exact, others are judgement. Interior design is *fuzzy*: quality is taste. The lecture's key observation is that most human work lies in the middle-to-fuzzy half, while RLVR (subsection 3) lives at the verifiable end. L17's counterpoint is formalisation: a proof written in Lean turns a fuzzy-looking research task into one a proof checker can verify.
 
@@ -453,7 +449,7 @@ Common misconception: "an expert-written rubric is ground truth." It is one expe
 
 ### 12. Rewards when the environment contains other agents
 
-In L9–L15 the environment was a program: a repository, a browser, a sandbox. L18 (Saujas Vaduguru) puts another agent inside it: a person, a simulated person, a teammate or an opponent. That changes reward design in five ways. Architectures for debate and delegation are in T5; user simulators as an evaluation tool are in T15.
+In L9–L15 the environment was a program: a repository, a browser, a sandbox. L18 puts another agent inside it: a person, a simulated person, a teammate or an opponent. That changes reward design in five ways. Architectures for debate and delegation are in T5; user simulators as an evaluation tool are in T15.
 
 **(a) Multi-turn interaction needs privileged credit: SWEET-RL.** Zhou et al.'s collaborative benchmark (ColBench) has two task types. In Backend Programming the agent must ask clarifying questions, and a hidden reference solution is checked with unit tests. In Frontend Design the agent shows drafts, and the final page is scored by image similarity to a reference design. The human holds information the agent lacks, so the outcome reward arrives only after a long dialogue (the credit-assignment problem of subsection 2). Beyond the slides: SWEET-RL trains a critic that sees the reference, which is training-time-only information, to give per-turn rewards. The paper reports a 6% absolute gain over other multi-turn RL methods, with Llama-3.1-8B matching or beating GPT-4o on the benchmark. The general lesson is that a reward model may see what the policy cannot, as long as it is used only in training.
 
@@ -475,7 +471,7 @@ Common misconception: "a user simulator only affects evaluation, so a rough one 
 
 ### 13. Implicit human feedback as reward: critics, real-time RL and completion-only proxies
 
-Subsection added with L19 (Valerie Chen, Stanford, guest lecture, 10 Nov 2026). Earlier subsections assume someone labels outcomes: a test suite, a rubric judge or an annotator comparing two responses. L19 asks what to do when the only feedback is how real users behave.
+Subsection added with L19. Earlier subsections assume someone labels outcomes: a test suite, a rubric judge or an annotator comparing two responses. L19 asks what to do when the only feedback is how real users behave.
 
 **From preferences to task completion.** Classic RLHF (subsection 5) shows an annotator two single responses and asks which is better; L19's example is InstructGPT. In agentic work the unit is a whole multi-turn trajectory, and what matters is whether the task got done with the user. L19's slogan is to "reframe learning from human feedback towards task completion". The obstacle is that "most interactions do not receive explicit feedback": the five-star rating stays empty.
 
@@ -513,7 +509,7 @@ Common mistake: treating "the user kept the code" as ground truth. Survival meas
 
 ### 14. Verifiers at test time: selection signals, best-of-N and consensus
 
-Subsection added with L20 (Daniel Fried, 12 Nov 2026). Earlier subsections use a verifier to compute a training reward. L20 uses the same verifier at inference: the agent runs k attempts and a selector picks one to return. Search over trajectories is reward optimization at test time, so every flaw in the reward shows up as a selection error.
+Subsection added with L20. Earlier subsections use a verifier to compute a training reward. L20 uses the same verifier at inference: the agent runs k attempts and a selector picks one to return. Search over trajectories is reward optimization at test time, so every flaw in the reward shows up as a selection error.
 
 **Coverage versus selection.** pass@k = 1 − (1 − p)^k is the success rate with an oracle selector that always recognizes a correct candidate (L20, slide 6). At p = 25% it is 76.3% at k = 5 and 94.4% at k = 10. A deployed agent must submit one answer, so it scores selected accuracy, not coverage. L20's slide 8 shows the gap. For Codex on HumanEval, the oracle climbs to about 0.74 at k = 100 while ranking by mean log-probability reaches about 0.35. For Large Language Monkeys on MATH, coverage reaches about 0.98, but majority vote plateaus near 0.41 (Llama-3-8B) and 0.57–0.58 (70B), and best-of-N with a reward model peaks around 0.35 and sags to about 0.31 (8B). Estimating pass@k is covered in T9.
 
@@ -602,7 +598,7 @@ The course treats rewards in two registers: L6, L7 and L10 ask "how do we check 
 
 ### L12 · RL Systems: the reward as a pipeline stage
 
-L12 (Gandhi) is a systems lecture, and rewards appear in it as one operation among five. That framing is new for this sheet. L9 and L11 treated R(τ) as a given number; L12 asks who computes it, where, and how the number survives the trip to the trainer. Core concepts subsection 9 has the details.
+L12 is a systems lecture, and rewards appear in it as one operation among five. That framing is new for this sheet. L9 and L11 treated R(τ) as a given number; L12 asks who computes it, where, and how the number survives the trip to the trainer. Core concepts subsection 9 has the details.
 
 **What it contributes.** First, a placement. The lecture derives the framework API from the update θ += Σ\_t (R(τ) − b(h\_t)) ∇ log π\_θ(a\_t | h\_t) and labels the reward term `env.verify`: "Rewards from verifiers, tests or tool outcomes", step 2 of the training step between sampling and the trainer's forward pass. Second, an architecture. In the everything-as-a-service design the verifier is an **Env / Reward service** behind the Open Reward Standard (ORS), hosted (OpenReward) or self-hosted, and swappable like any other service. Third, a timing model. Async RL overlaps inference and training, so rewards are computed for rollouts from older policy versions; the lecture says async "requires staleness/off-policy corrections". Fourth, a list of ways the trainer can apply the reward to the wrong thing: string round trips (fixed by Token-In, Token-Out), chat templates that strip past reasoning (Qwen 3 / 3.5 by default), and MoE routing flips (fixed by Rollout Routing Replay). Fifth, a dashboard: the backup metrics slide lists reward/pass@1 with the warning "rising while held-out evals fall (reward hacking)" next to importance\_weight\_max and average staleness.
 
@@ -628,7 +624,7 @@ L13 is a safety lecture (the slides do not name the speaker), and it touches thi
 
 ### L15 · Orchestration and Monitoring: finding the hacks verifiers missed
 
-L15 (Fried) has two halves. The first builds a LangGraph support workflow and is covered in T13. The second, "Monitoring at scale", is the most direct addition to this sheet since L11: it shows how to find reward hacks and score artefacts that no existing check was written to catch.
+L15 has two halves. The first builds a LangGraph support workflow and is covered in T13. The second, "Monitoring at scale", is the most direct addition to this sheet since L11: it shows how to find reward hacks and score artefacts that no existing check was written to catch.
 
 **Two case studies.** The Docent investigation explains a known score drop. On Terminal-Bench (89 tasks, 518 runs) GPT-5 Codex scores 40% and GPT-5.1 Codex 27% with the same harness. Pairing 108 failed runs with successes on the same task, then checking metadata, shows GPT-5.1 Codex timing out on 50% of scored runs against 32%. On the 28 tasks without timeouts the ranking reverses (0.500 vs 0.429). The Hodoscope study finds unknown behaviour. Summaries of actions are embedded and density-diffed across models, and over-represented clusters go to a human. That surfaced a Git-history leak in Commit0 ("earlier commits remained available in Git history") and recovered two known exploits: test replacement on ImpossibleBench and future-commit viewing on SWE-bench.
 
@@ -640,7 +636,7 @@ L15 (Fried) has two halves. The first builds a LangGraph support workflow and is
 
 ### L17 · AI Agents for Human Work: rubric rewards beyond deep research
 
-L17 (Zora Wang, guest) is mostly about benchmarks, environments and human–agent collaboration (see T15). Its evaluation part speaks directly to this topic.
+L17 is mostly about benchmarks, environments and human–agent collaboration (see T15). Its evaluation part speaks directly to this topic.
 
 **What it contributes.** First, a map: tasks run from verifiable to fuzzy, and most human work is in the middle-to-fuzzy half. Second, a comparison of rubric sources: expert-written (GDPval), LLM-generated with manual validation (CollabSkill), evolving from contrasting rollouts (DR Tulu) and evolving from human interaction signals (Wang et al., 2026). Third, two named evaluation challenges: LLM judges are biased toward their own outputs (Pombal et al., 2026), and perfect rubrics are hard because they stay model- and user-specific. Subsection 11 covers all three.
 
@@ -652,7 +648,7 @@ L17 (Zora Wang, guest) is mostly about benchmarks, environments and human–agen
 
 ### L18 · Multi-agent Systems: rewards for interaction, collaboration and oversight
 
-L18 (Saujas Vaduguru) is mainly about multi-agent architectures (T5) and human–agent interaction (T15). Its second and third parts are about training signals, and they extend this topic.
+L18 is mainly about multi-agent architectures (T5) and human–agent interaction (T15). Its second and third parts are about training signals, and they extend this topic.
 
 **What it contributes.** Four reward ideas, all covered in subsection 12. SWEET-RL gives per-turn credit in a dialogue through a critic that sees hidden reference information. PPP adds proactivity and personalization terms to task success, R = R\_Prod + R\_Proact + R\_Pers, and shows that task reward alone erodes both. Simulator collapse (Yu et al., 2026) shows a policy overfitting one frozen user simulator. Calibration games and debate show that a well-designed game can make honesty the rewarded strategy, instead of hand-labelling it.
 
@@ -664,7 +660,7 @@ L18 (Saujas Vaduguru) is mainly about multi-agent architectures (T5) and human�
 
 ### L19 · Rethinking Human-AI Collaboration in the Agentic Era
 
-L19 (Valerie Chen, Stanford, guest lecture, 10 Nov 2026) is about humans working with agents; its interaction design belongs to T15. Its middle thrust, "learn from interaction in agentic contexts", is a reward-design argument, and its last thrust shows what a completion-only reward misses.
+L19 is about humans working with agents; its interaction design belongs to T15. Its middle thrust, "learn from interaction in agentic contexts", is a reward-design argument, and its last thrust shows what a completion-only reward misses.
 
 **What it contributes.** A reframing: learning from human feedback should target task completion over whole trajectories, not preferences between single responses. Because explicit ratings are rare, the reward has to come from implicit behaviour: follow-ups, sentiment, tests run, code committed. Two training-side systems use it. The rubric-supervised critic (Wang et al., COLM 2026) predicts 24 trace-observable rubrics jointly with sparse outcomes and lifts code-survival AUC from 0.45 (synthetic data only) to 0.69. Cursor's real-time RL distills "billions of tokens from user interactions" into reward and updates Composer from the "implied user feedback". Subsection 13 has the details.
 
@@ -674,7 +670,7 @@ L19 (Valerie Chen, Stanford, guest lecture, 10 Nov 2026) is about humans working
 
 ### L20 · Search over Trajectories: the verifier as a test-time selector
 
-L20 (Daniel Fried, 12 Nov 2026) is about spending inference compute on many trajectories. Its search machinery (repeated sampling, refinement, PDR, harness search) belongs to T5. Its central claim is a reward-design claim: once coverage is high, accuracy is set by the selector, and the selector is a verifier.
+L20 is about spending inference compute on many trajectories. Its search machinery (repeated sampling, refinement, PDR, harness search) belongs to T5. Its central claim is a reward-design claim: once coverage is high, accuracy is set by the selector, and the selector is a verifier.
 
 **What it contributes.** A split of selection signals into ground-truth checks (proof checkers, reference tests) and predicted correctness (model-written tests, reward models and LLM judges, agreement between samples). Concrete selectors for each: SWE-Gym's outcome verifier (about 20.6% to about 32% on SWE-bench Verified from 1 to 16 rollouts), best-of-N, self-consistency read as minimum Bayes risk, and execution consensus (MBR-Exec, AlphaCode). A closed-form ceiling for an imperfect verifier, pq / (pq + (1 − p)r), which is 76.0% for p = 25%, q = 95%, r = 10%. And Recursive Tournament Voting, which makes a noisy LLM judge usable on long agent runs by comparing short summaries in small groups with repeated votes. Core concepts subsections 14–15 and Mechanics M13 have the details.
 
@@ -682,9 +678,9 @@ L20 (Daniel Fried, 12 Nov 2026) is about spending inference compute on many traj
 
 **Where it agrees and differs.** L20 agrees with L6 and L11 that execution beats text, and with L10 and L17 that judges need structure (rubrics there, tournaments of summaries here). It differs in where the verifier's errors land. In training (L9–L12), a false positive teaches a hack that persists in the weights. At test time it only picks a wrong answer, but it does so immediately, with no curve to watch. L20 also shows that more samples raise the stakes on precision, so the verifier must be judged at the k it will be used at. Two smaller links: L11's sharpening warning motivates L20's diversity-aware RL (Rewarding the Unlikely, Differential Smoothing, MaxRL), and WHALE's rejection-sampling fine-tuning reuses test-time selection as a training filter (the L20 lecture sheet covers both).
 
-### L21 · Search and Planning (Koh): evaluators that guide search over partial states
+### L21 · Search and Planning: evaluators that guide search over partial states
 
-In L20 the verifier judged finished trajectories. In L21 (Jing Yu Koh, 17 Nov 2026) it judges *partial* states inside the search loop, so its errors decide which branches survive. Slide 44 draws the line: a verifier maps an observed execution to correctness, while a world model maps a state and action to a predicted next state and reward. The search algorithms are in T5; web search and reset-and-replay are in T7.
+In L20 the verifier judged finished trajectories. In L21 it judges *partial* states inside the search loop, so its errors decide which branches survive. Slide 44 draws the line: a verifier maps an observed execution to correctness, while a world model maps a state and action to a predicted next state and reward. The search algorithms are in T5; web search and reset-and-replay are in T7.
 
 **ToT: an LLM vote as heuristic.** The official Game-of-24 code asks a value prompt ("Can these numbers reach 24?"), parses the label on the last line and maps it to a hand-chosen weight: impossible = 0.001, likely = 1, sure = 20. Three evaluations are sampled and summed (sure + likely + sure = 41), and the top five states are kept. "Hand-chosen search weights, not probabilities": the score only orders states. *Beyond the lecture:* the ToT paper also uses a vote prompt that compares several states at once.
 
@@ -698,9 +694,9 @@ In L20 the verifier judged finished trajectories. In L21 (Jing Yu Koh, 17 Nov 20
 
 **World-model predictions as a learned signal.** WebDreamer scores imagined pages (0.4, 0.8, 0.1 for three candidate clicks) and executes only the best. One-step lookahead raises success from 26% (reactive) to 37%; horizons 2 and 3 fall to 32% because errors accumulate and imagined links may not exist. The Going-deeper note in the L21 sheet adds the RL reading: a planner seeks states where the model is wrong in its favour, the same failure as reward hacking a learned verifier. Slide 54's rule: "evaluate whether predictions improve decisions."
 
-### L22 · How to Trust Your AI Agents (Narasimhan): the verification ladder as a history of reward sources
+### L22 · How to Trust Your AI Agents: the verification ladder as a history of reward sources
 
-L22 (Karthik Narasimhan, Princeton, guest, 19 Nov 2026) is about evaluation, but its thesis is about rewards: "Every era of AI has depended on the source (who) and expense (time, money) of obtaining ground truth." A verifier is ground truth on demand, so the lecture's verification ladder (slide 12) reads as a history of where rewards come from. The evaluation side (pass^k, continuous evaluation) is in T9; trust and earned autonomy are in T15.
+L22 is about evaluation, but its thesis is about rewards: "Every era of AI has depended on the source (who) and expense (time, money) of obtaining ground truth." A verifier is ground truth on demand, so the lecture's verification ladder (slide 12) reads as a history of where rewards come from. The evaluation side (pass^k, continuous evaluation) is in T9; trust and earned autonomy are in T15.
 
 | Rung | Who decides success | Cost (slide) | Where it falls short | In this sheet |
 | --- | --- | --- | --- | --- |
@@ -2159,7 +2155,7 @@ These 25 sources cover the foundations of learned and verifiable rewards, the pa
 
 ## Related
 
-- Course index: [[CMU 11-768 AI Agents - Course Index]]
+- Course index: [[Course Index]]
 - Lecture: [[L06 - Coding Agents]]
 - Lecture: [[L07 - Computer Use Agents]]
 - Lecture: [[L10 - Deep Research Agents]]
@@ -2176,4 +2172,4 @@ These 25 sources cover the foundations of learned and verifiable rewards, the pa
 - [[4 Ways to Test ML Models in Production]]
 - [[The State of LLM Reasoning Model Inference]]
 
-[[T11 - Policy-Gradient RL for Agents - REINFORCE, PPO and GRPO|← T11]] · [[CMU 11-768 AI Agents - Course Index|Course index]] · [[T13 - Workflow Orchestration and Agent Monitoring|T13 →]]
+[[T11 - Policy-Gradient RL for Agents - REINFORCE, PPO and GRPO|← T11]] · [[Course Index|Course index]] · [[T13 - Workflow Orchestration and Agent Monitoring|T13 →]]

@@ -1,24 +1,20 @@
 ---
 tags: [cmu-ai-agents, ai-llms, topic-deep-dive, agents, memory, skills]
-aliases: ["CMU T4", "Agent Memory and Skills"]
-source: "CMU 11-768 AI Agents, Fall 2026 — lecture slides and cited papers"
+aliases: ["Agent Memory and Skills"]
 ---
 
 # Topic 4 · Agent Memory and Skills
 
-[[T03 - Context Engineering - KV Cache, Prefix Caching and Compaction|← T3]] · [[CMU 11-768 AI Agents - Course Index|Course index]] · [[T05 - Planning, Task Decomposition and Multi-Agent Systems|T5 →]]
+[[T03 - Context Engineering - KV Cache, Prefix Caching and Compaction|← T3]] · [[Course Index|Course index]] · [[T05 - Planning, Task Decomposition and Multi-Agent Systems|T5 →]]
 
-> [!abstract] CMU 11-768 AI Agents (Fall 2026) · Topic deep dive
+> [!abstract] Topic deep dive
 > **Draws on:** [[L03 - Long-Context Agents]], [[L04 - Memory and Skills]], [[L13 - Agent Safety]], [[L14 - OpenHands]], [[L15 - Orchestration and Monitoring]], [[L19 - Human-AI Collaboration]]
-> **Source:** course lecture slides plus the papers listed in References.
-
-Deep dive · draws on lectures L3, L4, L13, L14, L15, L19 · 11-768 AI Agents, Fall 2026
 
 ## Overview
 
 Agent memory and skills are the machinery that lets an agent keep what it learned from one task and reuse it on the next, instead of starting every run from zero.
 
-A large language model (LLM) is stateless: each call sees only the tokens in its prompt. Everything an agent "knows" about its past must therefore be put back into the prompt, baked into the weights, or stored somewhere it can look up. L4 (Fried) frames this as a choice between three *locations* for experience: the context window, external artifacts, and model weights. This sheet is about the middle option, external artifacts, and about how it connects to the other two.
+A large language model (LLM) is stateless: each call sees only the tokens in its prompt. Everything an agent "knows" about its past must therefore be put back into the prompt, baked into the weights, or stored somewhere it can look up. L4 frames this as a choice between three *locations* for experience: the context window, external artifacts, and model weights. This sheet is about the middle option, external artifacts, and about how it connects to the other two.
 
 **Why it matters for building real agents.** Real deployments are repetitive. A support agent sees the same refund flow hundreds of times; a coding agent works in the same repository every day; a web agent searches the same store again and again. Without memory the agent pays full price for each repetition, repeats old mistakes, and forgets user preferences. With good memory it gets faster and more accurate over time. L4 reports that code skills induced from experience raise WebArena checkpoint completion from 41.3% to 80.2% while cutting steps per task from 24.5 to 15.0. With bad memory it gets worse: over-retrieval, stale facts and poisoned records all degrade behavior.
 
@@ -34,17 +30,17 @@ A large language model (LLM) is stateless: each call sees only the tokens in its
 
 **Which lectures cover it**
 
-- **L4 Memory and Skills (Fried)** is the main lecture. It covers authored skills (SKILL.md, progressive disclosure, SkillsBench), memories of facts, lessons and episodes (MemGPT, Mem0, Reflexion, ExpeL), skill induction (AWM, ASI, SkillWeaver, PolySkill) and the skill lifecycle (ReasoningBank, TroVE, SAGE).
-- **L3 Context Management (Neubig)** covers working memory: why context grows, what it costs, and how compaction turns a long history into a bounded working state.
+- **L4 Memory and Skills** is the main lecture. It covers authored skills (SKILL.md, progressive disclosure, SkillsBench), memories of facts, lessons and episodes (MemGPT, Mem0, Reflexion, ExpeL), skill induction (AWM, ASI, SkillWeaver, PolySkill) and the skill lifecycle (ReasoningBank, TroVE, SAGE).
+- **L3 Context Management** covers working memory: why context grows, what it costs, and how compaction turns a long history into a bounded working state.
 - **L1** lists memory and skills as harness capabilities for coherence and customizability. **L5** separates a plan (for this task) from a skill (reusable across tasks). **L7** raises personal memory, consent and forgetting (GUM, MyPCBench). **L8** revisits the three-location table from the weight-update side. **L10** explains the retrieval machinery (BM25, dense dual encoders, AgentIR).
 
 **Prerequisites.** The agent loop (observe, think, act) and tool calling from L1–L2. Basic Python. Helpful but not required: cosine similarity, what an embedding is, and the idea of a reward signal from L9.
 
 **Suggested reading path.** Read the Concept map, then Core concepts in order: sections 1–3 give the taxonomy and working memory, 4–6 cover what to store and how to write and read it, 7 covers skills, and 8–9 cover maintenance, safety and evaluation. Then read Mechanics for the exact formulas, run the Hands-on program, and finish with the checklist and practice questions.
 
-**Newer lectures.** Three later lectures move skills and memory out of the research setting and into frameworks. L14 (OpenHands) shows skills as a first-class SDK object (`AgentContext` with always-on or triggered `Skill`s, formerly "microagents") and closes with SkillRefiner, which revises a skill from the traces of many automation runs and beats the initial skill on held-out tasks. L15 (Fried, Orchestration and Monitoring) places skills on a spectrum: "instructions guide behavior; executable skills can constrain execution," and a fixed workflow goes one step further by prescribing the procedure in code; its checkpointed, thread-scoped state is the framework form of short-term memory. L13 (Agent Safety) never names memory or skills, but its "shared state can outlive the run that changed it" case (Cline) is exactly the persistence risk of section 9, and its sandboxing, scoped tokens and monitoring are the controls a memory store needs. Sections 10–14 cover this material; the "Lectures 13–15" part of Across the lectures, the new patterns and pitfalls, the "Added with L12–L15" landscape table, open problems 10–12, practice questions 16–22 and the added references extend it.
+**Newer lectures.** Three later lectures move skills and memory out of the research setting and into frameworks. L14 (OpenHands) shows skills as a first-class SDK object (`AgentContext` with always-on or triggered `Skill`s, formerly "microagents") and closes with SkillRefiner, which revises a skill from the traces of many automation runs and beats the initial skill on held-out tasks. L15 (Orchestration and Monitoring) places skills on a spectrum: "instructions guide behavior; executable skills can constrain execution," and a fixed workflow goes one step further by prescribing the procedure in code; its checkpointed, thread-scoped state is the framework form of short-term memory. L13 (Agent Safety) never names memory or skills, but its "shared state can outlive the run that changed it" case (Cline) is exactly the persistence risk of section 9, and its sandboxing, scoped tokens and monitoring are the controls a memory store needs. Sections 10–14 cover this material; the "Lectures 13–15" part of Across the lectures, the new patterns and pitfalls, the "Added with L12–L15" landscape table, open problems 10–12, practice questions 16–22 and the added references extend it.
 
-**Lecture 19.** L19 (Valerie Chen, Human–AI Collaboration) adds memory about the *user*: ToM-SWE keeps a hierarchical user model of preferences and rules from past sessions and consults it when instructions are unclear. Its PULSE study also found that reducing memory made no significant difference to user satisfaction. The "L19 · Memory about the user" part before Mechanics, the L19 patterns and pitfalls, the "Added with L19" landscape table, open problem 13, questions 23–26 and the added references cover it; T15 covers the interaction design.
+**Lecture 19.** L19 (Human–AI Collaboration) adds memory about the *user*: ToM-SWE keeps a hierarchical user model of preferences and rules from past sessions and consults it when instructions are unclear. Its PULSE study also found that reducing memory made no significant difference to user satisfaction. The "L19 · Memory about the user" part before Mechanics, the L19 patterns and pitfalls, the "Added with L19" landscape table, open problem 13, questions 23–26 and the added references cover it; T15 covers the interaction design.
 
 ## Concept map
 
@@ -61,7 +57,7 @@ This section builds the topic from first principles: why a stateless model needs
 
 An LLM call is a pure function from a prompt to a completion. The model does not remember the previous call unless the harness pastes it back in. An **agent** wraps the model in a loop that calls tools and feeds results back, so within one task the growing prompt acts as a short-term record. Across tasks, nothing survives by default. A useful analogy is a patient with anterograde amnesia who keeps notes and photos to function: the notes are the memory, and the skill is in deciding what to write down and when to look.
 
-L4 (Fried) opens with two web tasks: "add Sony headphones to my wish list" and "find the wireless keyboard price range." Both start with the same **shared search procedure**: go to the store, find the search box, fill it, click Search. Only the finish differs. The lecture's point is that "lots of structure recurs in agent tasks," and an agent that cannot keep that structure re-derives it every time.
+L4 opens with two web tasks: "add Sony headphones to my wish list" and "find the wireless keyboard price range." Both start with the same **shared search procedure**: go to the store, find the search box, fill it, click Search. Only the finish differs. The lecture's point is that "lots of structure recurs in agent tasks," and an agent that cannot keep that structure re-derives it every time.
 
 The lecture then asks where an update to the agent should live. The same table appears again in L8 (the SFT lecture), which shows the course treats these as three points on one design axis.
 
@@ -73,7 +69,7 @@ The lecture then asks where an update to the agent should live. The same table a
 
 L8 adds the key operational contrast: "The first two rows update in seconds. This row costs a training run every time you change it." You also cannot open weights to see what changed, or move the change to another model. External artifacts are the only option that is both fast to update and human-readable.
 
-Why not just keep everything in the context window? L3 (Neubig) gives the numbers. If each call's input is a fixed prefix plus all prior history, then input grows linearly per call but cumulative input grows quadratically. In L3's example, calls consume 6K, 11K, 16K, 21K and 26K tokens, for 80K cumulative tokens after only five calls. Across 1,500 OpenHands sessions the mean was 77,922 tokens per session, and tool results alone were 37% of the prompt. Long contexts are also used unevenly: models find evidence at the start or end of the input more reliably than in the middle ("lost in the middle," Liu et al., 2023). So a raw transcript is expensive, noisy, and does not decide what matters.
+Why not just keep everything in the context window? L3 gives the numbers. If each call's input is a fixed prefix plus all prior history, then input grows linearly per call but cumulative input grows quadratically. In L3's example, calls consume 6K, 11K, 16K, 21K and 26K tokens, for 80K cumulative tokens after only five calls. Across 1,500 OpenHands sessions the mean was 77,922 tokens per session, and tool results alone were 37% of the prompt. Long contexts are also used unevenly: models find evidence at the start or end of the input more reliably than in the middle ("lost in the middle," Liu et al., 2023). So a raw transcript is expensive, noisy, and does not decide what matters.
 
 **The central question** of L4 is therefore: *what experience is worth turning into an external artifact?* The rest of this sheet unpacks that question into representation (what form), induction (how to create it), and lifecycle (when to retrieve, check, revise or forget it).
 
@@ -124,7 +120,7 @@ Common misconception: "Agent memory means a vector database." A vector index is 
 
 **Working memory** is whatever the model can see on this call. It is the only memory the model reads directly; every other store must be copied into it before it can influence behavior. So every long-term memory design is ultimately a policy for what to put in the context window, and when.
 
-L3 (Neubig) frames context management as **state estimation**. Let H\_t be the full history up to step t. A **compactor** C with token budget B produces a working state ŝ\_t = C(H\_t; B) with |ŝ\_t| ≤ B. A good compactor has three properties:
+L3 frames context management as **state estimation**. Let H\_t be the full history up to step t. A **compactor** C with token budget B produces a working state ŝ\_t = C(H\_t; B) with |ŝ\_t| ≤ B. A good compactor has three properties:
 
 - **Behavioral fidelity**: the agent should act the same from ŝ\_t as from H\_t, i.e. p(A\_future | H\_t) ≈ p(A\_future | ŝ\_t).
 - **Bounded representation**: the state fits the budget.
@@ -561,9 +557,9 @@ Memory and skills sit at the junction of three course threads: context managemen
 
 **L2 Tool use.** L2 does not treat memory directly, but it supplies the interface: memory reads and writes, skill\_view, and code skills are all tool calls. Its warning that JSON Schema and grammar constraints "guarantee form, not semantic correctness" applies to memory writes too: a well-formed record can still be wrong.
 
-**L3 Context management (Neubig).** L3 is the working-memory lecture. It quantifies why raw history cannot be the memory (quadratic cumulative input; 77,922 mean tokens per OpenHands session; 37% tool results), explains architectural mechanisms that decide what history remains accessible, and treats compaction as state estimation with anchors, checkpoints, a recent tail, an external evidence store and discards. Its final slide calls this "preserve intent, exact task state, recent work, and recovery paths—then evaluate continuation." L3 cites MemGPT for "externalize and retrieve," which is exactly where L4 picks up. Interesting parallel: L3's linear-attention architectures (DeltaNet, Gated DeltaNet, Kimi Delta Attention) are *memory systems inside the model*. The delta rule writes only the prediction error, which is Mem0's UPDATE in matrix form, and the gates α implement forgetting, the in-weights analogue of TroVE's pruning.
+**L3 Context management.** L3 is the working-memory lecture. It quantifies why raw history cannot be the memory (quadratic cumulative input; 77,922 mean tokens per OpenHands session; 37% tool results), explains architectural mechanisms that decide what history remains accessible, and treats compaction as state estimation with anchors, checkpoints, a recent tail, an external evidence store and discards. Its final slide calls this "preserve intent, exact task state, recent work, and recovery paths—then evaluate continuation." L3 cites MemGPT for "externalize and retrieve," which is exactly where L4 picks up. Interesting parallel: L3's linear-attention architectures (DeltaNet, Gated DeltaNet, Kimi Delta Attention) are *memory systems inside the model*. The delta rule writes only the prediction error, which is Mem0's UPDATE in matrix form, and the gates α implement forgetting, the in-weights analogue of TroVE's pruning.
 
-**L4 Memory and Skills (Fried).** L4 is the core. It frames the topic with three questions (representation, induction, lifecycle), a three-location table, and a taxonomy of episodes, facts, lessons and skills. It then moves from authored skills (SKILL.md, progressive disclosure, SkillsBench, OpenHands maintenance) to memories (MemGPT, Mem0, Reflexion, ExpeL family), to induced skills (AWM text workflows, ASI code skills, SkillWeaver testing, PolySkill abstraction), and finally to the lifecycle (ReasoningBank failures and judge noise, over-retrieval, TroVE forgetting, SAGE and AgeMem training). It ends with open tensions: exact episode vs general skill, flexible guidance vs committed execution, reuse vs explore, grow vs update-merge-delete, and a table of when human vs agent effort is valuable.
+**L4 Memory and Skills.** L4 is the core. It frames the topic with three questions (representation, induction, lifecycle), a three-location table, and a taxonomy of episodes, facts, lessons and skills. It then moves from authored skills (SKILL.md, progressive disclosure, SkillsBench, OpenHands maintenance) to memories (MemGPT, Mem0, Reflexion, ExpeL family), to induced skills (AWM text workflows, ASI code skills, SkillWeaver testing, PolySkill abstraction), and finally to the lifecycle (ReasoningBank failures and judge noise, over-retrieval, TroVE forgetting, SAGE and AgeMem training). It ends with open tensions: exact episode vs general skill, flexible guidance vs committed execution, reuse vs explore, grow vs update-merge-delete, and a table of when human vs agent effort is valuable.
 
 **L5 Planning.** L5 draws the boundary between a plan and a skill: a plan is intended future behavior "for this task," whereas a skill "provides reusable guidance across tasks," so plans can be more specific. L5 also revisits Reflexion under test-time interaction: scaling interaction gathers more information from the environment. Together these suggest a pipeline in which a plan that works repeatedly becomes a candidate skill.
 
@@ -600,7 +596,7 @@ L15's monitoring half connects back to the write side of memory. Hodoscope summa
 
 ### L19 · Memory about the user (ToM-SWE)
 
-Every memory in sections 1–14 is about the task or the environment. L19 (Valerie Chen, guest, Stanford) adds a third subject: the person giving the instructions. Its motivating failure is a terminal session. The user types "make me a website", the agent takes 100 actions and announces a shopping-guidance site, and the user replies: "Ugh, after 30 mins, you produce a bunch of useless things." The agent did not lack coding skill. It filled an underspecified goal with a guess. The interaction side of this story (proactivity, timing, Horvitz's principles) is covered in T15; this part covers only the memory.
+Every memory in sections 1–14 is about the task or the environment. L19 adds a third subject: the person giving the instructions. Its motivating failure is a terminal session. The user types "make me a website", the agent takes 100 actions and announces a shopping-guidance site, and the user replies: "Ugh, after 30 mins, you produce a bunch of useless things." The agent did not lack coding skill. It filled an underspecified goal with a guess. The interaction side of this story (proactivity, timing, Horvitz's principles) is covered in T15; this part covers only the memory.
 
 **ToM-SWE's user model.** ToM-SWE (Zhou et al., incl. Chen, ICML 2026) pairs the coding agent with a lightweight *ToM agent* (theory of mind). When instructions are unclear, the SWE agent consults it, and it answers from its model of the user: "personal website, prefer Vercel; academic style; concise communication…". The ToM agent keeps a hierarchical memory: raw previous sessions at the bottom, a user model per session above them, and an overall user model at the top. The model is built offline from past sessions and read only when needed. L19 places this beside Letta's sleep-time compute (idle time between queries spent precomputing inferences) and Anthropic's "components of agent memory" (transcripts, memory notes, memory representations and injected context, consolidated by an offline "dreaming" step). All three use the same consolidate-between-sessions pattern as section 8.
 
@@ -1438,7 +1434,7 @@ All links below were checked; start with CoALA for vocabulary, AWM and ASI for s
 
 ## Related
 
-- Course index: [[CMU 11-768 AI Agents - Course Index]]
+- Course index: [[Course Index]]
 - Lecture: [[L03 - Long-Context Agents]]
 - Lecture: [[L04 - Memory and Skills]]
 - Lecture: [[L13 - Agent Safety]]
@@ -1448,4 +1444,4 @@ All links below were checked; start with CoALA for vocabulary, AWM and ASI for s
 - [[Context Engineering - Concepts and Tutorials]]
 - [[DeepSeek-V4 a million-token context that agents can actually use]]
 
-[[T03 - Context Engineering - KV Cache, Prefix Caching and Compaction|← T3]] · [[CMU 11-768 AI Agents - Course Index|Course index]] · [[T05 - Planning, Task Decomposition and Multi-Agent Systems|T5 →]]
+[[T03 - Context Engineering - KV Cache, Prefix Caching and Compaction|← T3]] · [[Course Index|Course index]] · [[T05 - Planning, Task Decomposition and Multi-Agent Systems|T5 →]]

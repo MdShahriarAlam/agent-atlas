@@ -207,7 +207,7 @@ P.home = () => {
   const show = L.filter(l => f === 'all' || (f === 'todo' ? !d.has(l.id) : l.track === f));
   $('page').innerHTML = `<div class="page-inner home">
     <section class="hero">
-      <div class="hero-text"><p class="step-no">CMU 11-768 · AI Agents</p><h1>Learn how AI agents work, one step at a time</h1>
+      <div class="hero-text"><p class="step-no">AI Agents · interactive course</p><h1>Learn how AI agents work, one step at a time</h1>
         <p class="summary">${L.length} animated lessons, ${steps} steps and ${qs} quiz questions, with live calculators and the full course notes behind every step. About ${Math.round(mins / 60)} hours in all.</p>
         <div class="btns">${ll
           ? `<a class="primary" href="#/${ll.id}/${last[1]}">Continue ${ll.code}: ${esc(ll.title)} <span aria-hidden="true">→</span></a>`

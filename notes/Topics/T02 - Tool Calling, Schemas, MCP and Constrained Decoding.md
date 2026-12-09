@@ -1,24 +1,20 @@
 ---
 tags: [cmu-ai-agents, ai-llms, topic-deep-dive, agents, tool-use, mcp, constrained-decoding]
-aliases: ["CMU T2", "Tool Calling, Schemas, MCP and Constrained Decoding"]
-source: "CMU 11-768 AI Agents, Fall 2026 — lecture slides and cited papers"
+aliases: ["Tool Calling, Schemas, MCP and Constrained Decoding"]
 ---
 
 # Topic 2 · Tool Calling, Schemas, MCP and Constrained Decoding
 
-[[T01 - The Agent Loop and Harness Design|← T1]] · [[CMU 11-768 AI Agents - Course Index|Course index]] · [[T03 - Context Engineering - KV Cache, Prefix Caching and Compaction|T3 →]]
+[[T01 - The Agent Loop and Harness Design|← T1]] · [[Course Index|Course index]] · [[T03 - Context Engineering - KV Cache, Prefix Caching and Compaction|T3 →]]
 
-> [!abstract] CMU 11-768 AI Agents (Fall 2026) · Topic deep dive
+> [!abstract] Topic deep dive
 > **Draws on:** [[L01 - What Are Agents]], [[L02 - Tool Use]], [[L13 - Agent Safety]], [[L14 - OpenHands]], [[L15 - Orchestration and Monitoring]]
-> **Source:** course lecture slides plus the papers listed in References.
-
-Deep dive · draws on lectures L1, L2, L13, L14, L15 · 11-768 AI Agents, Fall 2026
 
 ## Overview
 
 Tool calling is the mechanism by which a language model turns a predicted token sequence into a request that external software validates and executes, and it is the single capability that turns a chatbot into an agent. Everything an agent does to the world (reading a file, querying an API, clicking a button, running code) passes through this narrow channel.
 
-**Why it matters for building real agents.** A model that cannot call tools can only talk. With tools it can fetch fresh evidence, compute exactly, read private data and change the environment. The same channel is also where most operational failures happen: malformed calls, wrong arguments, timeouts, leaked credentials and injected instructions. L2 (Neubig) frames tool use as a *layered system*: capabilities, mechanics, constraints, interfaces and orchestration. A builder has to get every layer right, because a perfect model behind a sloppy harness still fails in production.
+**Why it matters for building real agents.** A model that cannot call tools can only talk. With tools it can fetch fresh evidence, compute exactly, read private data and change the environment. The same channel is also where most operational failures happen: malformed calls, wrong arguments, timeouts, leaked credentials and injected instructions. L2 frames tool use as a *layered system*: capabilities, mechanics, constraints, interfaces and orchestration. A builder has to get every layer right, because a perfect model behind a sloppy harness still fails in production.
 
 **Key questions this sheet answers**
 
@@ -68,7 +64,7 @@ This section builds tool calling from the ground up: what a tool is, how it is d
 
 ### 1. What a tool is: from next-token prediction to actions
 
-A **language model (LM)** only does one thing: given a prefix of tokens, it outputs a probability distribution over the next token. It cannot open a file or send an HTTP request. L2 (Neubig) defines a **tool** as "an interface through which a language model can invoke an external computer program", following the survey *What Are Tools Anyway?* (Wang et al., COLM 2024). The key sentence on the slide is: **the model proposes; external software decides whether and how to execute.**
+A **language model (LM)** only does one thing: given a prefix of tokens, it outputs a probability distribution over the next token. It cannot open a file or send an HTTP request. L2 defines a **tool** as "an interface through which a language model can invoke an external computer program", following the survey *What Are Tools Anyway?* (Wang et al., COLM 2024). The key sentence on the slide is: **the model proposes; external software decides whether and how to execute.**
 
 The trick that makes this work is that a tool call is just another token sequence. L1 calls this "actions as tokens": the model is trained or prompted to emit a special span such as `<tool_call>{"name":"read_file","arguments":{"path":"test.py"}}</tool_call>` instead of ordinary prose. A separate program, the **harness** (also called the scaffold or agent runtime), watches the output, recognizes the span, runs the program, and appends the program's output to the context as new tokens called an **observation**. The model then keeps predicting. An **agent**, in L1's phrasing, is "a model in a loop": reason, call, execute, observe, repeat (the ReAct pattern of Yao et al., ICLR 2023).
 
@@ -662,9 +658,9 @@ No tool schema is shown to a model, no call is parsed, and constrained decoding 
 
 Tool calling is introduced in L1, taught in depth in L2, and then reappears in almost every later lecture as the channel through which context, memory, planning, domains and training all operate. This section traces that thread.
 
-**L1 · What are agents? (Fried and Neubig).** L1 sets up the vocabulary. An agent perceives through observations (messages, file contents, web pages, screenshots, tool results) and acts through actions (replies, file edits, shell commands, API calls, mouse and keyboard events). A tool is "a typed interface exposed to the model": name, description and JSON Schema, rendered by the chat template into a `<tools>` block. A call and its result are shown both as API messages (with `id: call_7` and `tool_call_id: call_7`) and as the text the model actually sees (`<tool_call>` and `<tool_response>`). The central idea is **actions as tokens**: a tool call is just another token sequence, and the harness parses, validates and executes it (Toolformer is cited as the origin). L1 then lists accurate tool calling as capability 1 of 6 and gives the two routes to it that recur all semester: harness engineering (grammar-constrained decoding) and LLM training (SFT on tool-calling traces). It also introduces the surrounding systems (harness, sandbox, inference, monitoring) and flags safety through sandboxing tools and limiting access to credentials.
+**L1 · What are agents?** L1 sets up the vocabulary. An agent perceives through observations (messages, file contents, web pages, screenshots, tool results) and acts through actions (replies, file edits, shell commands, API calls, mouse and keyboard events). A tool is "a typed interface exposed to the model": name, description and JSON Schema, rendered by the chat template into a `<tools>` block. A call and its result are shown both as API messages (with `id: call_7` and `tool_call_id: call_7`) and as the text the model actually sees (`<tool_call>` and `<tool_response>`). The central idea is **actions as tokens**: a tool call is just another token sequence, and the harness parses, validates and executes it (Toolformer is cited as the origin). L1 then lists accurate tool calling as capability 1 of 6 and gives the two routes to it that recur all semester: harness engineering (grammar-constrained decoding) and LLM training (SFT on tool-calling traces). It also introduces the surrounding systems (harness, sandbox, inference, monitoring) and flags safety through sandboxing tools and limiting access to credentials.
 
-**L2 · Tool use (Neubig).** L2 is the main lecture and takes a **systems** view, ending on "tool use is a layered system" with five layers: capabilities, mechanics, constraints, interfaces and systems. Its distinctive contributions: code as a meta-tool and CodeAct results; the exact serialization differences between Qwen, Mistral and DeepSeek; the OpenHands dispatch path; the JSON Schema to PDA to XGrammar chain for constrained decoding; the REST → OpenAPI → MCP progression with credential brokering; the latency arithmetic of parallel calls; and an evaluation framework that spans selection to task success plus operational failure rates. The recurring message is modesty about guarantees: schemas and grammars guarantee *form*, not truth; MCP is *an* interface, not a requirement.
+**L2 · Tool use.** L2 is the main lecture and takes a **systems** view, ending on "tool use is a layered system" with five layers: capabilities, mechanics, constraints, interfaces and systems. Its distinctive contributions: code as a meta-tool and CodeAct results; the exact serialization differences between Qwen, Mistral and DeepSeek; the OpenHands dispatch path; the JSON Schema to PDA to XGrammar chain for constrained decoding; the REST → OpenAPI → MCP progression with credential brokering; the latency arithmetic of parallel calls; and an evaluation framework that spans selection to task success plus operational failure rates. The recurring message is modesty about guarantees: schemas and grammars guarantee *form*, not truth; MCP is *an* interface, not a requirement.
 
 **L3 · Long context.** L3 quantifies what tool use does to context. In 1,500 OpenHands sessions averaging 77,922 tokens, tool results were the largest share (37%), tool calls 20%, and system prompt plus tool definitions 23%. Tool outputs are therefore the main target for compaction (L3's example turns a 24K-line CI log into a four-line summary with the evidence path). L3 also gives the caching rule that shapes tool design: keep instructions, tools and examples as a **stable prefix** and avoid churn such as reordered schemas.
 
@@ -1661,7 +1657,7 @@ All links below were checked when this sheet was written.
 
 ## Related
 
-- Course index: [[CMU 11-768 AI Agents - Course Index]]
+- Course index: [[Course Index]]
 - Lecture: [[L01 - What Are Agents]]
 - Lecture: [[L02 - Tool Use]]
 - Lecture: [[L13 - Agent Safety]]
@@ -1672,4 +1668,4 @@ All links below were checked when this sheet was written.
 - [[Building AI Agents - Tutorials and Toolkits]]
 - [[AI Agent Frameworks]]
 
-[[T01 - The Agent Loop and Harness Design|← T1]] · [[CMU 11-768 AI Agents - Course Index|Course index]] · [[T03 - Context Engineering - KV Cache, Prefix Caching and Compaction|T3 →]]
+[[T01 - The Agent Loop and Harness Design|← T1]] · [[Course Index|Course index]] · [[T03 - Context Engineering - KV Cache, Prefix Caching and Compaction|T3 →]]

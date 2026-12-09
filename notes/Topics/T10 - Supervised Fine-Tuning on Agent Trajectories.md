@@ -1,18 +1,14 @@
 ---
 tags: [cmu-ai-agents, ai-llms, topic-deep-dive, agents, sft, fine-tuning, llm-training]
-aliases: ["CMU T10", "Supervised Fine-Tuning on Agent Trajectories"]
-source: "CMU 11-768 AI Agents, Fall 2026 — lecture slides and cited papers"
+aliases: ["Supervised Fine-Tuning on Agent Trajectories"]
 ---
 
 # Topic 10 · Supervised Fine-Tuning on Agent Trajectories
 
-[[T09 - Evaluating Agents - Benchmarks, Verifiers and Metrics|← T9]] · [[CMU 11-768 AI Agents - Course Index|Course index]] · [[T11 - Policy-Gradient RL for Agents - REINFORCE, PPO and GRPO|T11 →]]
+[[T09 - Evaluating Agents - Benchmarks, Verifiers and Metrics|← T9]] · [[Course Index|Course index]] · [[T11 - Policy-Gradient RL for Agents - REINFORCE, PPO and GRPO|T11 →]]
 
-> [!abstract] CMU 11-768 AI Agents (Fall 2026) · Topic deep dive
+> [!abstract] Topic deep dive
 > **Draws on:** [[L08 - SFT for Agents]], [[L09 - RL Foundations]]
-> **Source:** course lecture slides plus the papers listed in References.
-
-Deep dive · draws on lectures L8, L9 · 11-768 AI Agents, Fall 2026
 
 ## Overview
 
@@ -33,8 +29,8 @@ Supervised fine-tuning (SFT) on agent trajectories is the step that turns record
 
 **Which lectures cover it.**
 
-- **L8 (Yueqi Song, Supervised Fine-Tuning for Agents)** is the main lecture. It walks the whole pipeline: trajectories as token sequences, loss masking, data sources and filtering, the Agent Data Protocol, real training configurations, evaluation, and the handoff to RL.
-- **L9 (Daniel Fried, RL Foundations for Agents)** opens by naming SFT's three limitations (task mismatch, data mismatch, exposure bias) and shows that policy gradients reuse the SFT loss with a reward weight.
+- **L8 (Supervised Fine-Tuning for Agents)** is the main lecture. It walks the whole pipeline: trajectories as token sequences, loss masking, data sources and filtering, the Agent Data Protocol, real training configurations, evaluation, and the handoff to RL.
+- **L9 (RL Foundations for Agents)** opens by naming SFT's three limitations (task mismatch, data mismatch, exposure bias) and shows that policy gradients reuse the SFT loss with a reward weight.
 - **L1** places SFT in the pretraining, SFT, RL stack and lists which agent capabilities SFT targets (tool-call accuracy, long-context coherence, environment understanding).
 - **L3** covers long-context training curricula; several frontier models run SFT at 512K tokens.
 - **L6 and L7** supply the data side for coding and computer-use agents: SWE-Gym, SWE-smith, multi-harness training, human and synthetic GUI demonstrations, and distillation from a teacher.
@@ -297,7 +293,7 @@ Common misconception: "Lower validation loss means a better agent." Validation l
 
 ### 9. The limits of imitation: exposure bias, compounding errors and DAgger
 
-L9 (Fried) opens the RL block by naming three ways SFT's objective differs from what we want, using a running example called Number Search: a hidden integer between 1 and 16, four guesses, and after each wrong guess the environment says higher or lower. Reward is 1 only if the agent finds the number.
+L9 opens the RL block by naming three ways SFT's objective differs from what we want, using a running example called Number Search: a hidden integer between 1 and 16, four guesses, and after each wrong guess the environment says higher or lower. Reward is 1 only if the agent finds the number.
 
 1. **Task mismatch.** SFT maximizes the probability of the *demonstrated* actions; we want to maximize the probability of *completing the task*. "These are not quite the same." For target 11, the runs 8, 12, 10, 11 and 4, 8, 12, 11 both succeed. SFT on the first pushes probability away from the second's equally good moves. And SFT has no notion that some actions are worse than others, such as guessing 13 after being told "12, lower".
 2. **Data mismatch.** We would like to learn from sub-optimal data too. Failed runs such as 16, 8, 9, 10 (timeout) contain information (what not to do), but plain SFT can only imitate, so they must be thrown away.
@@ -368,9 +364,9 @@ SFT on trajectories is taught in one lecture (L8) but is used or questioned in n
 
 **L6 (coding agents) and L7 (computer-use agents): where the data comes from.** These two lectures are SFT's data suppliers. L6 introduces SWE-Gym (executable environments validated before collecting trajectories), SWE-smith (procedural bug injection with execution validation), multi-language repositories, and multi-harness training (Nemotron 3 Ultra: at least two harnesses per task distribution). It also shows SWE-Gym's training-scale and inference-scale curves. L7 lays out the full GUI-agent training stack: pre-training on UI elements for grounding and actions for control, then SFT on human demos and synthetic agent traces ("behavior cloning"), then RL rollouts with task reward. L7 adds numbers (AgentNet's 22,625 trajectories, MolmoWebMix's 36K human plus 105K synthetic, Gym-Anything's 2,000 distilled trajectories lifting a 2B student from 12.7 to 22.5 checklist score) and a warning that offline next-action matching is a poor evaluation. It also explains why RL for GUI agents needs simulated environments (real money, real people, no clean reset), which is one reason SFT on demonstrations stays important there.
 
-**L8 (SFT for agents): the core.** L8 (Yueqi Song) gives the complete pipeline in seven parts: why weight updates; trajectories as token sequences (templates, masks, end-of-turn, reasoning blocks, token weighting, samples versus tokens); choosing the trajectories (sources, filters, teachers, task sources, scaling); one format for many datasets (ADP); running the training (configurations, MoE routing, packing, template drift, released artifacts); knowing it worked (exposure bias, harness evaluation, cross-harness robustness, regressions); and the handoff to RL. Its tone is empirical and cautious. It repeatedly says where evidence is missing (no published agent-masking ablation) or counterintuitive (the best benchmark model is the worst teacher; a crude turn-count filter wins).
+**L8 (SFT for agents): the core.** L8 gives the complete pipeline in seven parts: why weight updates; trajectories as token sequences (templates, masks, end-of-turn, reasoning blocks, token weighting, samples versus tokens); choosing the trajectories (sources, filters, teachers, task sources, scaling); one format for many datasets (ADP); running the training (configurations, MoE routing, packing, template drift, released artifacts); knowing it worked (exposure bias, harness evaluation, cross-harness robustness, regressions); and the handoff to RL. Its tone is empirical and cautious. It repeatedly says where evidence is missing (no published agent-masking ablation) or counterintuitive (the best benchmark model is the worst teacher; a crude turn-count filter wins).
 
-**L9 (RL basics): SFT's limits and its reuse.** L9 (Daniel Fried) starts where L8 ends. It restates the SFT loss on Number Search, then names three problems: task mismatch, data mismatch and exposure bias. It then shows RL fixes all three and, crucially, that the machinery is shared. The policy-gradient loss is the SFT loss with a reward weight, the same masking of prompt and observation tokens, and the end-of-turn token included. With binary rewards, REINFORCE equals SFT on successful runs (ReST, expert iteration). L8 points forward to this ("expert iteration, Sep 22"), and L9 closes the loop.
+**L9 (RL basics): SFT's limits and its reuse.** L9 starts where L8 ends. It restates the SFT loss on Number Search, then names three problems: task mismatch, data mismatch and exposure bias. It then shows RL fixes all three and, crucially, that the machinery is shared. The policy-gradient loss is the SFT loss with a reward weight, the same masking of prompt and observation tokens, and the end-of-turn token included. With binary rewards, REINFORCE equals SFT on successful runs (ReST, expert iteration). L8 points forward to this ("expert iteration, Sep 22"), and L9 closes the loop.
 
 **L10 (deep research agents): SFT in a different domain.** L10 shows the same collect-filter-imitate recipe for web research: questions with known answers, teacher trajectories, and a filter for correct answer, valid format and coherent trajectory. It adds two things L8 does not emphasize. First, agentic mid-training (AgentFounder) improves the base that SFT starts from. Second, DR Tulu's ablation of SFT checkpoints for RL, which agrees with L8's OpenThoughts-Agent table that SFT quality bounds RL.
 
@@ -1208,10 +1204,10 @@ The list below starts with the papers that define agent SFT and its limits, then
 
 ## Related
 
-- Course index: [[CMU 11-768 AI Agents - Course Index]]
+- Course index: [[Course Index]]
 - Lecture: [[L08 - SFT for Agents]]
 - Lecture: [[L09 - RL Foundations]]
 - [[Fine-Tuning Concept Primer]]
 - [[5 Techniques to Fine-Tune LLMs]]
 
-[[T09 - Evaluating Agents - Benchmarks, Verifiers and Metrics|← T9]] · [[CMU 11-768 AI Agents - Course Index|Course index]] · [[T11 - Policy-Gradient RL for Agents - REINFORCE, PPO and GRPO|T11 →]]
+[[T09 - Evaluating Agents - Benchmarks, Verifiers and Metrics|← T9]] · [[Course Index|Course index]] · [[T11 - Policy-Gradient RL for Agents - REINFORCE, PPO and GRPO|T11 →]]

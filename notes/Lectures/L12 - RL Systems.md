@@ -1,18 +1,14 @@
 ---
 tags: [cmu-ai-agents, ai-llms, lecture-notes, agents, reinforcement-learning, rl-systems, llm-infrastructure, llm-training]
-aliases: ["CMU L12", "11-768 Lecture 12", "Reinforcement Learning Systems"]
-source: "CMU 11-768 AI Agents, Fall 2026 — lecture-12-rl-systems.pdf"
+aliases: ["Reinforcement Learning Systems"]
 ---
 
 # Lecture 12 · Reinforcement Learning Systems
 
-[[L11 - Advanced RL|← L11]] · [[CMU 11-768 AI Agents - Course Index|Course index]] · [[L13 - Agent Safety|L13 →]]
+[[L11 - Advanced RL|← L11]] · [[Course Index|Course index]] · [[L13 - Agent Safety|L13 →]]
 
-> [!info] CMU 11-768 AI Agents (Fall 2026) · Lecture 12 · Apurva Gandhi
-> **Source:** lecture slides `lecture-12-rl-systems.pdf` (course folder *CMU AI Agents 2026 Lectures*), expanded with added context and references.
+> [!info] Lecture 12
 > **Deep dives:** [[T03 - Context Engineering - KV Cache, Prefix Caching and Compaction]], [[T11 - Policy-Gradient RL for Agents - REINFORCE, PPO and GRPO]], [[T12 - Rewards, Verifiers and Reward Hacking]]
-
-Apurva Gandhi · 11-768 AI Agents, Fall 2026 · source slides: lecture-12-rl-systems.pdf (43 slides)
 
 ## Overview
 
@@ -223,7 +219,7 @@ Async overlaps inference with weight updates and removes idle time caused by ver
 
 Generation resumes with `POST /continue_generation`. With `retract` or `in_place`, a single trajectory can contain tokens from two policy versions. Off-policy corrections must then work per token, using the log-prob recorded at sampling time.
 
-**Complex harnesses.** Modern harnesses use sub-agents, context compaction and recursion. A sub-agent's call is its own sequence with its own context, so one "episode" becomes a tree of sequences that all need credit from the final reward. The slide points to Recursive Agent Optimization (RAO, 2026; by Gandhi, the lecturer, with Chakraborty, Wang, Kumar and Neubig), which trains agents that spawn and delegate sub-tasks to new instances of themselves, and to Recursive Language Models (RLM, Zhang, Kraska and Khattab, 2025). For systems, the consequence is that the trainer must accept many linked sequences per episode and the batch builder must handle broken extension gracefully.
+**Complex harnesses.** Modern harnesses use sub-agents, context compaction and recursion. A sub-agent's call is its own sequence with its own context, so one "episode" becomes a tree of sequences that all need credit from the final reward. The slide points to Recursive Agent Optimization (RAO, 2026; by Gandhi, Chakraborty, Wang, Kumar and Neubig), which trains agents that spawn and delegate sub-tasks to new instances of themselves, and to Recursive Language Models (RLM, Zhang, Kraska and Khattab, 2025). For systems, the consequence is that the trainer must accept many linked sequences per episode and the batch builder must handle broken extension gracefully.
 
 ### 6. System design choices
 
@@ -319,7 +315,7 @@ Every slide of the 43-slide deck, in PDF order, with what it shows, what it mean
 
 ### Slides 1–8 · What an RL framework must do
 
-**Slide 1 — Title.** "Reinforcement Learning Systems", Apurva Gandhi, CMU Language Technologies Institute, 11-768 AI Agents.
+**Slide 1 — Title.** "Reinforcement Learning Systems".
 
 **Slide 2 — RL Systems: Overview.** Section divider for the first part.
 
@@ -888,7 +884,7 @@ Links were checked in October 2026. arXiv abstract pages are preferred.
 
 ## Related
 
-- Course index: [[CMU 11-768 AI Agents - Course Index]]
+- Course index: [[Course Index]]
 - Topic deep dive: [[T03 - Context Engineering - KV Cache, Prefix Caching and Compaction]]
 - Topic deep dive: [[T11 - Policy-Gradient RL for Agents - REINFORCE, PPO and GRPO]]
 - Topic deep dive: [[T12 - Rewards, Verifiers and Reward Hacking]]
@@ -896,4 +892,4 @@ Links were checked in October 2026. arXiv abstract pages are preferred.
 - [[Fine-Tuning Concept Primer]]
 - [[5 Techniques to Fine-Tune LLMs]]
 
-[[L11 - Advanced RL|← L11]] · [[CMU 11-768 AI Agents - Course Index|Course index]] · [[L13 - Agent Safety|L13 →]]
+[[L11 - Advanced RL|← L11]] · [[Course Index|Course index]] · [[L13 - Agent Safety|L13 →]]

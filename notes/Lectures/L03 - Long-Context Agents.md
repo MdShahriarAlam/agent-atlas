@@ -1,18 +1,14 @@
 ---
 tags: [cmu-ai-agents, ai-llms, lecture-notes, agents, context-engineering, kv-cache, long-context]
-aliases: ["CMU L3", "11-768 Lecture 3", "Context Management for Long-Context Agents"]
-source: "CMU 11-768 AI Agents, Fall 2026 — lecture-03-long-context.pdf"
+aliases: ["Context Management for Long-Context Agents"]
 ---
 
 # Lecture 3 · Context Management for Long-Context Agents
 
-[[L02 - Tool Use|← L2]] · [[CMU 11-768 AI Agents - Course Index|Course index]] · [[L04 - Memory and Skills|L4 →]]
+[[L02 - Tool Use|← L2]] · [[Course Index|Course index]] · [[L04 - Memory and Skills|L4 →]]
 
-> [!info] CMU 11-768 AI Agents (Fall 2026) · Lecture 3 · Graham Neubig
-> **Source:** lecture slides `lecture-03-long-context.pdf` (course folder *CMU AI Agents 2026 Lectures*), expanded with added context and references.
+> [!info] Lecture 3
 > **Deep dives:** [[T01 - The Agent Loop and Harness Design]], [[T03 - Context Engineering - KV Cache, Prefix Caching and Compaction]], [[T04 - Agent Memory and Skills]]
-
-Graham Neubig · 11-768 AI Agents, Fall 2026 · source slides: lecture-03-long-context.pdf (54 slides)
 
 ## Overview
 
@@ -476,7 +472,7 @@ A walk through all 54 slides in order: what each one shows (including the figure
 
 ### Slides 1–5 · Why agent context grows
 
-**Slide 1 — Context Management for Long-Context Agents.** Title slide: "How agents keep working as their history grows", Graham Neubig, Language Technologies Institute, Carnegie Mellon University.
+**Slide 1 — Context Management for Long-Context Agents.** Title slide: "How agents keep working as their history grows".
 
 **Slide 2 — Agent context growth.** Section divider for Part 1.
 
@@ -1194,11 +1190,11 @@ The first list covers every source the slides cite, grouped by the lecture's par
 
 ## Related
 
-- Course index: [[CMU 11-768 AI Agents - Course Index]]
+- Course index: [[Course Index]]
 - Topic deep dive: [[T01 - The Agent Loop and Harness Design]]
 - Topic deep dive: [[T03 - Context Engineering - KV Cache, Prefix Caching and Compaction]]
 - Topic deep dive: [[T04 - Agent Memory and Skills]]
 - [[Context Engineering - Concepts and Tutorials]]
 - [[DeepSeek-V4 a million-token context that agents can actually use]]
 
-[[L02 - Tool Use|← L2]] · [[CMU 11-768 AI Agents - Course Index|Course index]] · [[L04 - Memory and Skills|L4 →]]
+[[L02 - Tool Use|← L2]] · [[Course Index|Course index]] · [[L04 - Memory and Skills|L4 →]]

@@ -1,22 +1,18 @@
 ---
 tags: [cmu-ai-agents, ai-llms, lecture-notes, agents, tool-use, mcp, constrained-decoding]
-aliases: ["CMU L2", "11-768 Lecture 2", "Tool Use for Language Model Agents"]
-source: "CMU 11-768 AI Agents, Fall 2026 — lecture-02-tool-use.pdf"
+aliases: ["Tool Use for Language Model Agents"]
 ---
 
 # Lecture 2 · Tool Use for Language Model Agents
 
-[[L01 - What Are Agents|← L1]] · [[CMU 11-768 AI Agents - Course Index|Course index]] · [[L03 - Long-Context Agents|L3 →]]
+[[L01 - What Are Agents|← L1]] · [[Course Index|Course index]] · [[L03 - Long-Context Agents|L3 →]]
 
-> [!info] CMU 11-768 AI Agents (Fall 2026) · Lecture 2 · Graham Neubig
-> **Source:** lecture slides `lecture-02-tool-use.pdf` (course folder *CMU AI Agents 2026 Lectures*), expanded with added context and references.
+> [!info] Lecture 2
 > **Deep dives:** [[T01 - The Agent Loop and Harness Design]], [[T02 - Tool Calling, Schemas, MCP and Constrained Decoding]], [[T14 - Agent Safety and Security - Sandboxes, Permissions, Injection and Monitoring]]
-
-Graham Neubig · 11-768 AI Agents, Fall 2026 · source slides: lecture-02-tool-use.pdf (60 slides)
 
 ## Overview
 
-Tool use turns a language model's token predictions into real actions: the model *proposes* a structured call, and external software (the harness) decides whether and how to execute it. Graham Neubig's lecture treats tool use as a layered system. It covers what tools are for, how tool definitions and calls are serialized into tokens, how constrained decoding guarantees well-formed calls, how REST APIs and MCP expose capabilities, how to orchestrate many calls, and how to evaluate the whole stack.
+Tool use turns a language model's token predictions into real actions: the model *proposes* a structured call, and external software (the harness) decides whether and how to execute it. The lecture treats tool use as a layered system. It covers what tools are for, how tool definitions and calls are serialized into tokens, how constrained decoding guarantees well-formed calls, how REST APIs and MCP expose capabilities, how to orchestrate many calls, and how to evaluate the whole stack.
 
 **After this lecture you can…**
 
@@ -539,7 +535,7 @@ This section walks through all 60 slides in order, saying what each one shows, w
 
 ### Slides 1–5 · The basic idea
 
-**Slide 1 — Tool Use for Language Model Agents.** Title slide: "How models turn token predictions into actions", Graham Neubig, CMU Language Technologies Institute. The subtitle is the thesis of the whole lecture: a tool call is still just predicted tokens until software acts on them.
+**Slide 1 — Tool Use for Language Model Agents.** Title slide: "How models turn token predictions into actions". The subtitle is the thesis of the whole lecture: a tool call is still just predicted tokens until software acts on them.
 
 **Slide 2 — Basic idea.** Section divider for the first of nine parts.
 
@@ -1193,7 +1189,7 @@ The first list covers every source the slides cite or show; the second adds high
 
 ## Related
 
-- Course index: [[CMU 11-768 AI Agents - Course Index]]
+- Course index: [[Course Index]]
 - Topic deep dive: [[T01 - The Agent Loop and Harness Design]]
 - Topic deep dive: [[T02 - Tool Calling, Schemas, MCP and Constrained Decoding]]
 - Topic deep dive: [[T14 - Agent Safety and Security - Sandboxes, Permissions, Injection and Monitoring]]
@@ -1202,4 +1198,4 @@ The first list covers every source the slides cite or show; the second adds high
 - [[Building AI Agents - Tutorials and Toolkits]]
 - [[AI Agent Frameworks]]
 
-[[L01 - What Are Agents|← L1]] · [[CMU 11-768 AI Agents - Course Index|Course index]] · [[L03 - Long-Context Agents|L3 →]]
+[[L01 - What Are Agents|← L1]] · [[Course Index|Course index]] · [[L03 - Long-Context Agents|L3 →]]

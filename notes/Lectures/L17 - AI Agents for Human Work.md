@@ -1,24 +1,20 @@
 ---
 tags: [cmu-ai-agents, ai-llms, lecture-notes, agents, human-agent-interaction, evaluation, future-of-work]
-aliases: ["CMU L17", "11-768 Lecture 17", "AI Agents for Human Work"]
-source: "CMU 11-768 AI Agents, Fall 2026 — 2026-10-27-zora-wang.pdf"
+aliases: ["AI Agents for Human Work"]
 ---
 
 # Lecture 17 · AI Agents for Human Work
 
-[[L15 - Orchestration and Monitoring|← L15]] · [[CMU 11-768 AI Agents - Course Index|Course index]] · [[L18 - Multi-agent Systems|L18 →]]
+[[L15 - Orchestration and Monitoring|← L15]] · [[Course Index|Course index]] · [[L18 - Multi-agent Systems|L18 →]]
 
-> [!info] CMU 11-768 AI Agents (Fall 2026) · Lecture 17 · Zora Wang (guest)
-> **Source:** lecture slides `2026-10-27-zora-wang.pdf` (course folder *CMU AI Agents 2026 Lectures*), expanded with added context and references.
+> [!info] Lecture 17
 > **Deep dives:** [[T05 - Planning, Task Decomposition and Multi-Agent Systems]], [[T06 - Coding Agents and Software-Engineering Benchmarks]], [[T07 - Computer-Use and Web Agents - Perception, Grounding and Action]], [[T09 - Evaluating Agents - Benchmarks, Verifiers and Metrics]], [[T12 - Rewards, Verifiers and Reward Hacking]], [[T13 - Workflow Orchestration and Agent Monitoring]], [[T14 - Agent Safety and Security - Sandboxes, Permissions, Injection and Monitoring]], [[T15 - Human-Agent Interaction and Agents for Real-World Work]]
-
-Zora Wang (guest, Carnegie Mellon University) · 11-768 AI Agents, Fall 2026 · 27 October 2026 · source slides: 2026-10-27-zora-wang.pdf (62 slides)
 
 ## Overview
 
 Agents now score very well on benchmarks, but those benchmarks cover a narrow, verifiable slice of human work, so making agents genuinely useful for work requires realistic tasks, environments and evaluations, plus agents that collaborate with people, work efficiently and safely, and leave the meaningful parts of work to humans.
 
-Zora Wang (CMU; first author of Agent Workflow Memory, which L4 covered) organises the talk in three parts. First, a **reality check**: agent capability is growing fast (METR's time horizon doubles about every 7 months), yet the best agent scores only about 21 on the Remote Labor Index leaderboard shown, benchmark effort is concentrated on the Computer and Mathematical occupation group (5% of U.S. employment), and enterprises say agents don't learn from feedback or fit their workflows. Second, **how we made agents capable**: the three ingredients of every agent benchmark or training setup — the task, the environment and the evaluation — and what each still lacks. Third, **beyond capability**: human–agent collaboration, efficiency, safety, the joy of work, and what labour economics says about the future of work.
+The talk is organised in three parts. First, a **reality check**: agent capability is growing fast (METR's time horizon doubles about every 7 months), yet the best agent scores only about 21 on the Remote Labor Index leaderboard shown, benchmark effort is concentrated on the Computer and Mathematical occupation group (5% of U.S. employment), and enterprises say agents don't learn from feedback or fit their workflows. Second, **how we made agents capable**: the three ingredients of every agent benchmark or training setup — the task, the environment and the evaluation — and what each still lacks. Third, **beyond capability**: human–agent collaboration, efficiency, safety, the joy of work, and what labour economics says about the future of work.
 
 **Learning objectives.** After this lecture you can:
 
@@ -34,7 +30,7 @@ Zora Wang (CMU; first author of Agent Workflow Memory, which L4 covered) organis
 **How it connects to earlier lectures.**
 
 - **L1 (agents) and L2 (tool use):** the lecture asks what the agent loop is *for* — which human jobs, and with how much human involvement.
-- **L4 (memory and skills):** workflow induction (AWM) is Zora Wang's own earlier work; here it reappears as "agents must learn from feedback and fit human workflows", the top enterprise complaint.
+- **L4 (memory and skills):** workflow induction (AWM) is the speaker's own earlier work; here it reappears as "agents must learn from feedback and fit human workflows", the top enterprise complaint.
 - **L6 (coding agents):** SWE-bench is the archetype of a verifiable, execution-graded task; the lecture shows its saturation and contamination, and patch bloat in successful patches.
 - **L7 (computer use):** OSWorld, WebArena and TheAgentCompany environments; this lecture explains how such environments are built and scaled (Gym-Anything, CUA-World).
 - **L9–L11 (RL) and L10 (deep research):** DR Tulu's evolving rubrics return as a general recipe for rewarding fuzzy work; interaction-derived rubrics extend it to test time.
@@ -248,7 +244,7 @@ The proposal is to train agents to recognise the user's mode and to be aware of 
 
 This companion walks all 62 slides in order (numbered by page, since the slides carry no numbers), describing each figure and what it is meant to show.
 
-**Slide 1 — AI Agents for Human Work.** Title slide: Zora Wang, Carnegie Mellon University, with four person icons in different frames (square, pentagon, hexagon, circle) hinting at different kinds of workers.
+**Slide 1 — AI Agents for Human Work.** Title slide, with four person icons in different frames (square, pentagon, hexagon, circle) hinting at different kinds of workers.
 
 **Slide 2 — More People Using AI Agents for Work.** A horizontal bar chart from Anthropic's "How AI is transforming work at Anthropic" (2025), titled "Daily Users for Various Coding Tasks". The x-axis is the percentage of daily users (0–50%+); the y-axis lists 11 task categories. Debugging is longest (about 55%), then code understanding and exploration (about 42%), implementing new features (about 37%), writing tests and refactoring (about 24% each), documentation and learning (about 17% each), infrastructure/DevOps and design/planning (about 12% each), and data science and front-end development (about 7–8% each). Meaning: agent use at a frontier lab is already daily and broad, dominated by understanding and fixing existing code. Why it matters: it establishes that the question is no longer *whether* people use agents at work but *for which parts* — the theme of the whole talk.
 
@@ -821,7 +817,7 @@ Links were checked by web search; items with no verifiable page (2026 announceme
 
 ## Related
 
-- Course index: [[CMU 11-768 AI Agents - Course Index]]
+- Course index: [[Course Index]]
 - Previous lecture: [[L15 - Orchestration and Monitoring]]
 - Topic deep dive: [[T05 - Planning, Task Decomposition and Multi-Agent Systems]]
 - Topic deep dive: [[T06 - Coding Agents and Software-Engineering Benchmarks]]
@@ -835,4 +831,4 @@ Links were checked by web search; items with no verifiable page (2026 announceme
 - [[Building AI Agents - Tutorials and Toolkits]]
 - [[AI Agent Frameworks]]
 
-[[L15 - Orchestration and Monitoring|← L15]] · [[CMU 11-768 AI Agents - Course Index|Course index]] · [[L18 - Multi-agent Systems|L18 →]]
+[[L15 - Orchestration and Monitoring|← L15]] · [[Course Index|Course index]] · [[L18 - Multi-agent Systems|L18 →]]

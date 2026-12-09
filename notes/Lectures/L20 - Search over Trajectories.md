@@ -1,22 +1,18 @@
 ---
 tags: [cmu-ai-agents, ai-llms, lecture-notes, agents, test-time-compute, search, evaluation]
-aliases: ["CMU L20", "11-768 Lecture 20", "Search over Trajectories"]
-source: "CMU 11-768 AI Agents, Fall 2026 — lecture-20-search-basics.pdf"
+aliases: ["Search over Trajectories"]
 ---
 
 # Lecture 20 · Search over Trajectories
 
-[[L19 - Human-AI Collaboration|← L19]] · [[CMU 11-768 AI Agents - Course Index|Course index]] · [[L21 - Search and Planning|L21 →]]
+[[L19 - Human-AI Collaboration|← L19]] · [[Course Index|Course index]] · [[L21 - Search and Planning|L21 →]]
 
-> [!info] CMU 11-768 AI Agents (Fall 2026) · Lecture 20 · Daniel Fried
-> **Source:** lecture slides `lecture-20-search-basics.pdf` (course folder *CMU AI Agents 2026 Lectures*), expanded with added context and references.
+> [!info] Lecture 20
 > **Deep dives:** [[T05 - Planning, Task Decomposition and Multi-Agent Systems]], [[T06 - Coding Agents and Software-Engineering Benchmarks]], [[T09 - Evaluating Agents - Benchmarks, Verifiers and Metrics]], [[T11 - Policy-Gradient RL for Agents - REINFORCE, PPO and GRPO]], [[T12 - Rewards, Verifiers and Reward Hacking]]
-
-Daniel Fried · 11-768 AI Agents, Fall 2026 · 12 November 2026 · source slides: lecture-20-search-basics.pdf (31 slides)
 
 ## Overview
 
-Spending more inference compute on many trajectories raises the chance that a correct one exists (coverage), but the final accuracy is set by how well you can select, refine and reuse those trajectories, so the selector and the representation of each attempt matter as much as the number of samples. Daniel Fried builds this in four steps: repeated sampling and pass@k; selecting an answer (verifiers, reward models, voting, execution consensus); iterative refinement (Reflexion, Self-Refine, Parallel-Distill-Refine); and putting it together for long agent runs (trajectory summaries, Recursive Tournament Voting). The lecture closes with search over the harness itself (Meta-Harness, WHALE) and a rule of thumb for where to spend extra compute.
+Spending more inference compute on many trajectories raises the chance that a correct one exists (coverage), but the final accuracy is set by how well you can select, refine and reuse those trajectories, so the selector and the representation of each attempt matter as much as the number of samples. The lecture builds this in four steps: repeated sampling and pass@k; selecting an answer (verifiers, reward models, voting, execution consensus); iterative refinement (Reflexion, Self-Refine, Parallel-Distill-Refine); and putting it together for long agent runs (trajectory summaries, Recursive Tournament Voting). The lecture closes with search over the harness itself (Meta-Harness, WHALE) and a rule of thumb for where to spend extra compute.
 
 **Learning objectives.** After this lecture you can:
 
@@ -259,7 +255,7 @@ The red caption, "Sharing across attempts: bounded workspace", is the key design
 
 ### 10. Putting it together for agents: summaries and Recursive Tournament Voting
 
-Everything so far works smoothly for short answers. Agent trajectories break it: a SWE-bench run can be tens of thousands of tokens of tool calls, file views and test output. You cannot vote on patches that differ textually, a judge cannot read sixteen full trajectories in one context, and PDR's "distill" step has too much to distill. Kim et al. (2026, "Scaling Test-Time Compute for Agentic Coding", co-authored by Fried) answer with one idea: change the *representation* of each attempt.
+Everything so far works smoothly for short answers. Agent trajectories break it: a SWE-bench run can be tens of thousands of tokens of tool calls, file views and test output. You cannot vote on patches that differ textually, a judge cannot read sixteen full trajectories in one context, and PDR's "distill" step has too much to distill. Kim et al. (2026, "Scaling Test-Time Compute for Agentic Coding") answer with one idea: change the *representation* of each attempt.
 
 **Structured summaries (slide 23; Appendix G, Figure 23).** An LLM converts each trajectory into a structured summary that keeps its hypotheses, progress and failure modes and drops low-signal trace detail. The slide's excerpt is from a SymPy issue:
 
@@ -346,7 +342,7 @@ Every slide in order, with what it shows and why it matters. Section-divider sli
 
 ### Slides 1–8: repeated sampling and coverage
 
-**Slide 1 — Search over Trajectories.** Title slide: Lecture 20, 12 November 2026, Daniel Fried, 11-768 AI Agents, CMU Language Technologies Institute.
+**Slide 1 — Search over Trajectories.** Title slide: Lecture 20, 12 November 2026.
 
 **Slide 2 — Repeated sampling.** Subtitle: "Generate independent trajectories in parallel from the same starting page." On the left, a highlighted screenshot of a shopping product page (a canned longan product with a nutrition label) is labeled "Same start". Three arrows fan out to Run 1, Run 2 and Run 3. Each run is a row of faded page thumbnails (product grids, product pages) followed by "…" and a "Stop" box. Run 1 ends with a red X (Fail), Run 2 with a green check (Pass), Run 3 with a red X (Fail). The thumbnails come from Fried's 2024 VisualWebArena search talk. The point: the same agent on the same task produces different trajectories, and sometimes one of them succeeds. If you could tell which, one success in three would be enough. This frames the whole lecture: generate several, then pick.
 
@@ -826,7 +822,7 @@ Everything cited on the slides, in slide order, followed by extra reading; arXiv
 
 ## Related
 
-- Course index: [[CMU 11-768 AI Agents - Course Index]]
+- Course index: [[Course Index]]
 - Previous lecture: [[L19 - Human-AI Collaboration]]
 - Topic deep dive: [[T05 - Planning, Task Decomposition and Multi-Agent Systems]]
 - Topic deep dive: [[T06 - Coding Agents and Software-Engineering Benchmarks]]
@@ -838,4 +834,4 @@ Everything cited on the slides, in slide order, followed by extra reading; arXiv
 - [[AI Agent Frameworks]]
 - [[4 Ways to Test ML Models in Production]]
 
-[[L19 - Human-AI Collaboration|← L19]] · [[CMU 11-768 AI Agents - Course Index|Course index]] · [[L21 - Search and Planning|L21 →]]
+[[L19 - Human-AI Collaboration|← L19]] · [[Course Index|Course index]] · [[L21 - Search and Planning|L21 →]]

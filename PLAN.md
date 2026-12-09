@@ -1,8 +1,8 @@
-# Agent Atlas: interactive lessons for CMU 11-768 AI Agents
+# Agent Atlas: interactive lessons on AI agents
 
 Source notes: originally `G:\My Drive\Obsidian\CMU AI Agents`, **copied into `notes/`** (21 lectures incl. L22, 16 topics, course index, concept-map images in `notes/images/`). The site only reads from this folder, so it works on any static host (Vercel, Netlify, GitHub Pages) with no local paths.
 
-To refresh after editing the notes in Obsidian, re-copy them with the command below, then run `node scripts/build-notes.js`. That regenerates the list of notes, the reading list and the notes search index:
+To refresh after editing the notes in Obsidian, re-copy them with the command below, then run `node scripts/build-notes.js`. That removes source attribution (lecturer names, the course code, slide file names; see `scripts/clean-notes.js`) and regenerates the list of notes, the reading list and the notes search index:
 ```powershell
 Copy-Item -Recurse -Force "G:\My Drive\Obsidian\CMU AI Agents\*" notes\; Copy-Item -Force "G:\My Drive\Obsidian\images\cmu-ai-agents-*" notes\images\
 ```

@@ -1,18 +1,14 @@
 ---
 tags: [cmu-ai-agents, ai-llms, topic-deep-dive, agents, evaluation, benchmarks]
-aliases: ["CMU T9", "Evaluating Agents: Benchmarks, Verifiers and Metrics"]
-source: "CMU 11-768 AI Agents, Fall 2026 — lecture slides and cited papers"
+aliases: ["Evaluating Agents: Benchmarks, Verifiers and Metrics"]
 ---
 
 # Topic 9 · Evaluating Agents: Benchmarks, Verifiers and Metrics
 
-[[T08 - Deep Research Agents - Search, Retrieval and Synthesis|← T8]] · [[CMU 11-768 AI Agents - Course Index|Course index]] · [[T10 - Supervised Fine-Tuning on Agent Trajectories|T10 →]]
+[[T08 - Deep Research Agents - Search, Retrieval and Synthesis|← T8]] · [[Course Index|Course index]] · [[T10 - Supervised Fine-Tuning on Agent Trajectories|T10 →]]
 
-> [!abstract] CMU 11-768 AI Agents (Fall 2026) · Topic deep dive
+> [!abstract] Topic deep dive
 > **Draws on:** [[L01 - What Are Agents]], [[L06 - Coding Agents]], [[L07 - Computer Use Agents]], [[L10 - Deep Research Agents]], [[L13 - Agent Safety]], [[L14 - OpenHands]], [[L15 - Orchestration and Monitoring]], [[L17 - AI Agents for Human Work]], [[L18 - Multi-agent Systems]], [[L19 - Human-AI Collaboration]], [[L20 - Search over Trajectories]], [[L22 - How to Trust Your AI Agents]]
-> **Source:** course lecture slides plus the papers listed in References.
-
-Deep dive · draws on lectures L1, L6, L7, L10, L13, L14, L15, L17, L18, L19, L20, L22 · 11-768 AI Agents, Fall 2026
 
 *Related deep dive:* [[T16 - Test-Time Search and Compute Scaling for Agents]] treats coverage, selection and compute budgets as one search problem; this sheet keeps the measurement side.
 
@@ -35,26 +31,26 @@ Agent evaluation is the science of turning "the agent seemed to work" into a tru
 
 **Which lectures cover it and from what angle.**
 
-- **L1 (Fried and Neubig)** frames the agent as environment, observations, actions and reward, where reward means "passing test cases, satisfying LLM-as-a-judge rubrics, positive user feedback". It names observability (traces, quality, cost) as part of agent engineering.
+- **L1** frames the agent as environment, observations, actions and reward, where reward means "passing test cases, satisfying LLM-as-a-judge rubrics, positive user feedback". It names observability (traces, quality, cost) as part of agent engineering.
 - **L2 (tool use)** gives a four-level stack — selection, arguments, trajectory, task — plus operational metrics such as provider tool-call error rates.
 - **L3 (long context)** adds serving metrics (TTFT, TPOT, throughput, cost) and continuation-based evaluation of compaction.
 - **L4 (memory and skills)** shows streaming evaluation (cumulative success over a task stream) and how judge accuracy affects self-improving agents.
 - **L5 (planning)** uses PlanBench, Vending-Bench and small OSWorld ablations to study long-horizon failure.
-- **L6 (Neubig, coding)** is the deepest source on execution-based evaluation: exact match versus BLEU versus tests, pass@k, SWE-bench's fail-to-pass and pass-to-pass tests, and decontamination.
-- **L7 (Koh, computer use)** is the deepest source on evaluator types: action matching, programmatic state checks, VLM judges, human review and hybrid trajectory checks, across roughly twenty GUI benchmarks.
+- **L6 (coding)** is the deepest source on execution-based evaluation: exact match versus BLEU versus tests, pass@k, SWE-bench's fail-to-pass and pass-to-pass tests, and decontamination.
+- **L7 (computer use)** is the deepest source on evaluator types: action matching, programmatic state checks, VLM judges, human review and hybrid trajectory checks, across roughly twenty GUI benchmarks.
 - **L8 (SFT)** warns about harness-dependent numbers, splits that must match the claim, and regressions outside the target domain.
 - **L9 and L11 (RL)** treat the verifier as the reward and document false negatives, false positives, reward hacking and benchmark plateaus.
-- **L10 (Asai, deep research)** covers open-ended outputs: BrowseComp-style verifiable questions, expert rubrics, rubric auditing and citation checking.
+- **L10 (deep research)** covers open-ended outputs: BrowseComp-style verifiable questions, expert rubrics, rubric auditing and citation checking.
 
 **Lectures 12–15.** L13 (Agent Safety) makes safety evaluation two-sided: utility and harm on the same tasks, unsafe attempts separated from completed harm, and monitor precision at a low base rate (Core concept 11, Mechanics M1). L14 (OpenHands) traces coding-agent evaluation from HumanEval to SWE-bench and argues that 2026 bottlenecks are deployment requirements, backed by a human study of delegation. L15 (Orchestration and Monitoring) adds tests for explicit workflows and evaluation from traces: explaining a Terminal-Bench regression with Docent and discovering benchmark exploits with Hodoscope (Core concept 12). See "Across the lectures" for per-lecture notes, plus new patterns, Landscape rows, open problems 11–13, glossary terms and practice questions 16–23.
 
 **Lectures 17–18.** L17 (AI Agents for Human Work) asks whether benchmarks measure real work: construct validity, occupation coverage and realistic tasks and environments (Core concept 13), and rubric judging of fuzzy work with evolving rubrics and self-preference bias (Core concept 14). L18 (Multi-agent Systems) adds fair comparison of agent teams with independent attempts at equal compute (Mechanics M2), held-out user simulators, calibration games and debate as an evaluation aid. See "Across the lectures" for per-lecture notes, plus new patterns, Landscape rows, open problems 14–15, glossary terms and practice questions 24–29.
 
-**Lecture 19.** L19 (Valerie Chen, Rethinking Human-AI Collaboration in the Agentic Era) evaluates agents with real users: PULSE's prediction-powered A/B tests from implicit signals, selection bias in who rates, and downstream effects on comprehension and code maintainability (Core concept 15, Mechanics M3). See "Across the lectures" for the L19 note, plus new patterns, Landscape rows, open problems 16–17, glossary terms and practice questions 30–34. Interaction design is in T15.
+**Lecture 19.** L19 (Rethinking Human-AI Collaboration in the Agentic Era) evaluates agents with real users: PULSE's prediction-powered A/B tests from implicit signals, selection bias in who rates, and downstream effects on comprehension and code maintainability (Core concept 15, Mechanics M3). See "Across the lectures" for the L19 note, plus new patterns, Landscape rows, open problems 16–17, glossary terms and practice questions 30–34. Interaction design is in T15.
 
-**Lecture 20.** L20 (Daniel Fried, Search over Trajectories) shows that once agents search over many attempts, pass@k measures coverage, not what the system returns. Core concept 16 separates pass@1, pass@k and final accuracy, uses their gaps to decide where compute should go, and lists what to report with search-augmented scores; "L20 · Search over Trajectories" adds oracle-free refinement, judging trajectory summaries and harness search. Verifier and selector mechanics are in T12.
+**Lecture 20.** L20 (Search over Trajectories) shows that once agents search over many attempts, pass@k measures coverage, not what the system returns. Core concept 16 separates pass@1, pass@k and final accuracy, uses their gaps to decide where compute should go, and lists what to report with search-augmented scores; "L20 · Search over Trajectories" adds oracle-free refinement, judging trajectory summaries and harness search. Verifier and selector mechanics are in T12.
 
-**Lecture 22.** L22 (Karthik Narasimhan, guest) organises evaluation as a verification ladder of ground-truth sources, explains why static benchmarks saturate, and argues that week-long agent tasks have no ready-made check. Its answer is reliability measured at scale (pass^k, testing in volume, outcome plus process scoring) and outputs that carry checkable evidence. See Core concepts 17–18, the L22 section of Across the lectures and Mechanics M4; trust and earned autonomy are in T15.
+**Lecture 22.** L22 organises evaluation as a verification ladder of ground-truth sources, explains why static benchmarks saturate, and argues that week-long agent tasks have no ready-made check. Its answer is reliability measured at scale (pass^k, testing in volume, outcome plus process scoring) and outputs that carry checkable evidence. See Core concepts 17–18, the L22 section of Across the lectures and Mechanics M4; trust and earned autonomy are in T15.
 
 **Prerequisites.** Basic probability (Bernoulli trials, binomial distribution, expectation), Python, and the agent loop from L1 (model proposes an action, harness executes it, observation returns). Familiarity with unit testing (pytest) helps; RPA experience with test automation and assertions transfers directly.
 
@@ -471,7 +467,7 @@ Common misconception: "A strong LLM judge reading every trajectory will catch al
 
 ### 13. Construct validity: do benchmark tasks represent real work?
 
-Core concepts 3 and 9 asked whether tasks are realistic and whether scores still mean anything. L17 (Zora Wang) asks a prior question: does the benchmark measure the thing the claim is about? Bean et al. (2025) call this *construct validity*: "the degree to which a benchmark score provides evidence for making claims about the target phenomenon." A coding benchmark can be graded perfectly and still say little about "agents automating work".
+Core concepts 3 and 9 asked whether tasks are realistic and whether scores still mean anything. L17 asks a prior question: does the benchmark measure the thing the claim is about? Bean et al. (2025) call this *construct validity*: "the degree to which a benchmark score provides evidence for making claims about the target phenomenon." A coding benchmark can be graded perfectly and still say little about "agents automating work".
 
 **How often benchmarks check it.** Bean et al. reviewed LLM benchmarks; L17 shows their findings as a Sankey diagram:
 
@@ -543,7 +539,7 @@ Common misconception: "A rubric makes an LLM judge objective." A rubric narrows 
 
 ### 15. Evaluating agents in the wild: real users, implicit signals and downstream effects
 
-Sections 1–14 score an agent on tasks someone wrote down. L19 (Valerie Chen) asks two questions no benchmark answers. Which agent design do real users actually prefer? And what does using the agent do to the person, and to the next person or agent who builds on its code? Both need evaluation designs built around people, not task suites.
+Sections 1–14 score an agent on tasks someone wrote down. L19 asks two questions no benchmark answers. Which agent design do real users actually prefer? And what does using the agent do to the person, and to the next person or agent who builds on its code? Both need evaluation designs built around people, not task suites.
 
 **Why real-user evaluation is hard.** L19: "Collaboration requires learning from multi-turn interactions", but most interactions get no explicit feedback; the five-star rating stays empty. Prior work used proxies: environment signals such as SWE-bench's fail-to-pass tests (Section 4), and model judges that give a trajectory three of five stars (Section 5). Chen's insight is a third source: the unlabeled interactions themselves. Users reveal satisfaction through what they do: follow-up messages, sentiment, whether the code is committed.
 
@@ -603,7 +599,7 @@ Common mistake: reporting only the naive A/B difference on volunteer ratings. It
 
 ### 16. Coverage versus selected accuracy: reading pass@k honestly
 
-Section 7 and the Mechanics subsection "pass@k: an unbiased estimator" define pass@k and show how to estimate it. L20 (Daniel Fried, "Search over Trajectories") changes how to read it. Once an agent spends extra inference compute on several trajectories, three different numbers describe the same system. A report that gives only one of them can mislead.
+Section 7 and the Mechanics subsection "pass@k: an unbiased estimator" define pass@k and show how to estimate it. L20 ("Search over Trajectories") changes how to read it. Once an agent spends extra inference compute on several trajectories, three different numbers describe the same system. A report that gives only one of them can mislead.
 
 **Three numbers, three questions.** The slide definition is pass@k = 1 − (1 − p)^k for k independent attempts with per-attempt success p (slide 5). Slide 6 states what it means: pass@k is "the success rate you would get with an oracle that can perfectly tell correct from incorrect candidates". A deployed agent has no oracle. It must return one patch, one answer or one action sequence. Slide 30 calls that number the *final accuracy*.
 
@@ -697,7 +693,7 @@ Common mistake: quoting pass@k, or a score selected with hidden tests, as if it 
 
 ### 17. The verification ladder: who supplies ground truth, and why benchmarks saturate
 
-L22 (Karthik Narasimhan, Princeton, guest) reframes agent evaluation around one thesis (slide 3): "Generation is cheap. Verification is expensive." Its subtitle: "Every era of AI has depended on the source (who) and expense (time, money) of obtaining ground truth." Ground truth is whatever decides that an output is correct. If a person must decide, evaluation costs human time; if a program can, evaluation and RL training (T12) scale, but only to tasks where such a program exists.
+L22 reframes agent evaluation around one thesis (slide 3): "Generation is cheap. Verification is expensive." Its subtitle: "Every era of AI has depended on the source (who) and expense (time, money) of obtaining ground truth." Ground truth is whatever decides that an output is correct. If a person must decide, evaluation costs human time; if a program can, evaluation and RL training (T12) scale, but only to tasks where such a program exists.
 
 **From demos to datasets.** In the demo era (slide 4: SHRDLU, ELIZA, expert systems) success meant an impressive demo, and the ground truth was "the presenter's say-so". With no shared test there was no way to measure progress. The task era (slide 5) introduced Rung 1, human labels: define a narrow task, pay humans once for gold labels, train, report accuracy. Labelling is expensive, but after that "checking is free".
 
@@ -792,7 +788,7 @@ Evaluation is not one lecture's topic; it runs through all eleven, and each lect
 
 **How the ideas connect.** Three threads tie the lectures together. First, *verifiability determines trainability*: L6, L7 and L10 all show that the domains with cheap, reliable verifiers (tests, state checks, short answers) are the ones where RL works best, and L10's DR Tulu is an attempt to extend RL to domains without them. Second, *the evaluator and the reward are the same object*: L9 and L11 make this explicit, L7's CUA-Gym and Gym-Anything build verifiers as training infrastructure, and L4 builds judges into memory. Third, *realism costs reproducibility*: L7's live-web benchmarks and L10's BrowseComp-Plus both confront it.
 
-**Where the lectures differ in emphasis.** L6 (Neubig) prefers execution and treats similarity metrics as mostly obsolete; L10 (Asai) accepts that open-ended research needs model judges and focuses on making them trustworthy through rubrics, audits and agreement studies. L7 (Koh) is pragmatic, recommending that the evaluator "match the capability you want to measure" and mixing all types. L2 and L3 weigh efficiency and operational reliability as heavily as accuracy, whereas L10's benchmarks mostly report accuracy and add cost only as a Pareto plot. L8 and L11 are the most skeptical about published numbers, warning about harness selection, shortcuts and flawed tests. Taken together they suggest a hierarchy: use programmatic checks where possible, calibrated judges where necessary, humans to audit both, and always report cost and uncertainty.
+**Where the lectures differ in emphasis.** L6 prefers execution and treats similarity metrics as mostly obsolete; L10 accepts that open-ended research needs model judges and focuses on making them trustworthy through rubrics, audits and agreement studies. L7 is pragmatic, recommending that the evaluator "match the capability you want to measure" and mixing all types. L2 and L3 weigh efficiency and operational reliability as heavily as accuracy, whereas L10's benchmarks mostly report accuracy and add cost only as a Pareto plot. L8 and L11 are the most skeptical about published numbers, warning about harness selection, shortcuts and flawed tests. Taken together they suggest a hierarchy: use programmatic checks where possible, calibrated judges where necessary, humans to audit both, and always report cost and uncertainty.
 
 ### L13 · Agent Safety: two-sided metrics and monitors as classifiers
 
@@ -833,7 +829,7 @@ Two added details from the sources (not on the slides) give scale. Cognition's l
 
 ### L15 · Orchestration and Monitoring: tests for workflows, traces for diagnosis
 
-L15 (Daniel Fried) is the first lecture since L7 and L10 whose second half is mainly about evaluation methodology. It adds three things (details in Core concept 12).
+L15 is the first lecture since L7 and L10 whose second half is mainly about evaluation methodology. It adds three things (details in Core concept 12).
 
 **Testing explicit workflows.** L15 brings software-testing levels into agent evaluation: unit tests for nodes with a stubbed model, controlled workflow tests (four scenarios including "Pause for approval; nothing sent yet"), regression checks after "swapping in a new model", and integration tests with real models and services. This refines Section 2's anatomy. In a workflow, the deterministic steps get ordinary tests and only the LLM steps need evaluation datasets. Orchestration itself is covered in T13.
 
@@ -845,7 +841,7 @@ L15 (Daniel Fried) is the first lecture since L7 and L10 whose second half is ma
 
 ### L17 · AI Agents for Human Work
 
-L17 (Zora Wang, guest) is the course's most direct lecture on what agent benchmarks are for. It adds Core concepts 13 (construct validity and realistic tasks) and 14 (rubric evaluation of fuzzy work), and updates four earlier threads.
+L17 is the course's most direct lecture on what agent benchmarks are for. It adds Core concepts 13 (construct validity and realistic tasks) and 14 (rubric evaluation of fuzzy work), and updates four earlier threads.
 
 **Benchmark lifecycle (Core concept 9).** OpenAI's 2026 post on SWE-bench Verified says the benchmark "is now saturated due to test-design issues and contamination from public repositories". Frontier models converge near 80–81% (Opus 4.6 at 80.8%, MiniMax M2.5 at 80.2%), which confirms L11's plateau reading from the vendor side. LiveCodeBench shows contamination directly: pass@1 on LeetCode problems drops sharply for problems released after a model's cutoff (DeepSeek-Instruct-33B after September, GPT-4o after November). The fix, a live benchmark of fresh problems, makes evaluation "expensive and a moving target".
 
@@ -859,7 +855,7 @@ L17 (Zora Wang, guest) is the course's most direct lecture on what agent benchma
 
 ### L18 · Multi-agent Systems
 
-L18 (Saujas Vaduguru) contributes three evaluation lessons. Compare multi-agent systems with independent sampling at equal compute. Treat user simulators as evaluation partners whose diversity matters. Use games and debate to elicit honest signals.
+L18 contributes three evaluation lessons. Compare multi-agent systems with independent sampling at equal compute. Treat user simulators as evaluation partners whose diversity matters. Use games and debate to elicit honest signals.
 
 **team@k versus pass@k.** A team of k communicating agents uses at least k agents' compute, so the fair baseline is k independent attempts scored with pass@k (or best@k with a real selector). Park et al. (2026) report both outcomes. On 25 ARC-AGI-3 games with Sonnet 4.6, a communicating Team@5 beats Best@5 on 18 games and loses on 7; on lp85 it reaches about level 6.8 against about 2.5. On Terminal-Bench 2.0 the result reverses:
 
@@ -886,7 +882,7 @@ The rule: report results on simulators the agent never trained against, with int
 
 ### L19 · Rethinking Human-AI Collaboration in the Agentic Era
 
-L19 (Valerie Chen, Stanford, guest, 10 Nov 2026) is organised as three thrusts: Optimize interaction, Learn from interaction, Understand downstream effects. The interaction design of the first thrust belongs to T15. For evaluation, the second and third thrusts matter, and Section 15 covers them. Here is how they connect to the rest of this sheet.
+L19 is organised as three thrusts: Optimize interaction, Learn from interaction, Understand downstream effects. The interaction design of the first thrust belongs to T15. For evaluation, the second and third thrusts matter, and Section 15 covers them. Here is how they connect to the rest of this sheet.
 
 **The evaluated unit changes again.** Sections 1–10 score the agent alone. L14's "Code with Me or for Me?" study and L17's interaction modes moved the unit to the human–agent pair. L19 goes further: it scores the pair in deployment (PULSE on 15k+ OpenHands users), and it scores what the pair leaves behind (the user's understanding, the maintainability of the code). L19's Thrust 3 takeaway: "Agent evaluation should capture user-centric metrics beyond auto-evals."
 
@@ -900,7 +896,7 @@ L19 (Valerie Chen, Stanford, guest, 10 Nov 2026) is organised as three thrusts: 
 
 ### L20 · Search over Trajectories
 
-L20 (Daniel Fried, 12 Nov 2026) treats inference-time compute as search: generate many trajectories, then select, refine or reuse them. It is not an evaluation lecture, but every search method is judged by numbers this sheet defines. Section 16 covers its main contribution here, the gap between coverage and final accuracy. Verifier quality, best-of-N, voting and RTV mechanics belong to T12; see T12. Four smaller points matter for evaluation.
+L20 treats inference-time compute as search: generate many trajectories, then select, refine or reuse them. It is not an evaluation lecture, but every search method is judged by numbers this sheet defines. Section 16 covers its main contribution here, the gap between coverage and final accuracy. Verifier quality, best-of-N, voting and RTV mechanics belong to T12; see T12. Four smaller points matter for evaluation.
 
 **Self-correction results can hide an oracle.** Huang et al. (2023/2024, slide 20) asked GPT-3.5 to review its own answers without oracle correctness labels. On GSM8K, 7.6% of answers went from incorrect to correct and 8.8% from correct to incorrect. On CommonSenseQA, 39.8% flipped from correct to incorrect and only 5.8% the other way. The L20 sheet's pitfall: many early self-correction gains came from prompts that stopped refining once the answer was correct, which secretly used the oracle. When you evaluate a refinement loop, check what its stopping rule can see. Report the four flip rates, not just the net score.
 
@@ -912,7 +908,7 @@ L20 (Daniel Fried, 12 Nov 2026) treats inference-time compute as search: generat
 
 ### L22 · How to Trust Your AI Agents: evaluation when generation is cheap
 
-L22 (Karthik Narasimhan, Princeton, guest, 19 Nov 2026) is an evaluation lecture from a co-author of WebShop, SWE-bench and τ-bench. It adds Core concepts 17 (the verification ladder and saturation) and 18 (reliability and continuous evaluation), and Mechanics M4 (pass^k in practice). It also connects five earlier threads.
+L22 is an evaluation lecture from a co-author of WebShop, SWE-bench and τ-bench. It adds Core concepts 17 (the verification ladder and saturation) and 18 (reliability and continuous evaluation), and Mechanics M4 (pass^k in practice). It also connects five earlier threads.
 
 **Coverage versus consistency.** L20 (Section 16) showed that pass@k is what search can exploit when a selector picks well. L22 adds the deployment view: pass^k is what an unattended agent needs. The two lectures would prefer different agents. A search-and-select system gains from Agent B's scattered successes, which give high coverage; a customer-service deployment needs Agent A's consistency. Report pass@1, pass@k and pass^k from the same runs.
 
@@ -2304,7 +2300,7 @@ All links below were checked; start with the core papers, then follow the lectur
 
 ## Related
 
-- Course index: [[CMU 11-768 AI Agents - Course Index]]
+- Course index: [[Course Index]]
 - Lecture: [[L01 - What Are Agents]]
 - Lecture: [[L06 - Coding Agents]]
 - Lecture: [[L07 - Computer Use Agents]]
@@ -2319,4 +2315,4 @@ All links below were checked; start with the core papers, then follow the lectur
 - Lecture: [[L22 - How to Trust Your AI Agents]]
 - [[4 Ways to Test ML Models in Production]]
 
-[[T08 - Deep Research Agents - Search, Retrieval and Synthesis|← T8]] · [[CMU 11-768 AI Agents - Course Index|Course index]] · [[T10 - Supervised Fine-Tuning on Agent Trajectories|T10 →]]
+[[T08 - Deep Research Agents - Search, Retrieval and Synthesis|← T8]] · [[Course Index|Course index]] · [[T10 - Supervised Fine-Tuning on Agent Trajectories|T10 →]]

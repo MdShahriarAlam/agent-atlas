@@ -1,18 +1,14 @@
 ---
 tags: [cmu-ai-agents, ai-llms, lecture-notes, agents, agent-safety, security, prompt-injection]
-aliases: ["CMU L13", "11-768 Lecture 13", "Agent Safety: Limiting What Agents Can Access and Do"]
-source: "CMU 11-768 AI Agents, Fall 2026 — lecture-13-agent-safety.pdf"
+aliases: ["Agent Safety: Limiting What Agents Can Access and Do"]
 ---
 
 # Lecture 13 · Agent Safety: Limiting What Agents Can Access and Do
 
-[[L12 - RL Systems|← L12]] · [[CMU 11-768 AI Agents - Course Index|Course index]] · [[L14 - OpenHands|L14 →]]
+[[L12 - RL Systems|← L12]] · [[Course Index|Course index]] · [[L14 - OpenHands|L14 →]]
 
-> [!info] CMU 11-768 AI Agents (Fall 2026) · Lecture 13 · Speaker not named on slides
-> **Source:** lecture slides `lecture-13-agent-safety.pdf` (course folder *CMU AI Agents 2026 Lectures*), expanded with added context and references.
+> [!info] Lecture 13
 > **Deep dives:** [[T01 - The Agent Loop and Harness Design]], [[T02 - Tool Calling, Schemas, MCP and Constrained Decoding]], [[T04 - Agent Memory and Skills]], [[T06 - Coding Agents and Software-Engineering Benchmarks]], [[T07 - Computer-Use and Web Agents - Perception, Grounding and Action]], [[T09 - Evaluating Agents - Benchmarks, Verifiers and Metrics]], [[T12 - Rewards, Verifiers and Reward Hacking]], [[T13 - Workflow Orchestration and Agent Monitoring]], [[T14 - Agent Safety and Security - Sandboxes, Permissions, Injection and Monitoring]], [[T15 - Human-Agent Interaction and Agents for Real-World Work]]
-
-11-768 AI Agents, Fall 2026 · speaker not named on the slides · source slides: lecture-13-agent-safety.pdf (42 slides)
 
 ## Overview
 
@@ -296,7 +292,7 @@ Every one of the 42 slides is explained below in order, with figures described i
 
 ### Slides 1–7 · What can go wrong?
 
-**Slide 1 — Agent Safety: Limiting what agents can access and do.** Title slide for 11-768 AI Agents, "Safety" section, with the course's robot-dog mascot. The subtitle is the thesis: safety here means limiting access and actions, not only making the model nicer.
+**Slide 1 — Agent Safety: Limiting what agents can access and do.** Title slide for the "Safety" section, with the course's robot-dog mascot. The subtitle is the thesis: safety here means limiting access and actions, not only making the model nicer.
 
 **Slide 2 — What can go wrong?** Section divider for the incident tour.
 
@@ -876,7 +872,7 @@ Links were checked in October 2026; where a slide's exact source could not be fo
 
 ## Related
 
-- Course index: [[CMU 11-768 AI Agents - Course Index]]
+- Course index: [[Course Index]]
 - Topic deep dive: [[T01 - The Agent Loop and Harness Design]]
 - Topic deep dive: [[T02 - Tool Calling, Schemas, MCP and Constrained Decoding]]
 - Topic deep dive: [[T04 - Agent Memory and Skills]]
@@ -895,4 +891,4 @@ Links were checked in October 2026; where a slide's exact source could not be fo
 - [[How People Use Claude Code]]
 - [[Vibe Coding]]
 
-[[L12 - RL Systems|← L12]] · [[CMU 11-768 AI Agents - Course Index|Course index]] · [[L14 - OpenHands|L14 →]]
+[[L12 - RL Systems|← L12]] · [[Course Index|Course index]] · [[L14 - OpenHands|L14 →]]

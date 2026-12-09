@@ -1,18 +1,14 @@
 ---
 tags: [cmu-ai-agents, ai-llms, lecture-notes, agents, coding-agents, swe-bench]
-aliases: ["CMU L6", "11-768 Lecture 6", "Agents for Coding and Software Development"]
-source: "CMU 11-768 AI Agents, Fall 2026 — lecture-06-coding-agents.pdf"
+aliases: ["Agents for Coding and Software Development"]
 ---
 
 # Lecture 6 · Agents for Coding and Software Development
 
-[[L05 - Planning and Task Decomposition|← L5]] · [[CMU 11-768 AI Agents - Course Index|Course index]] · [[L07 - Computer Use Agents|L7 →]]
+[[L05 - Planning and Task Decomposition|← L5]] · [[Course Index|Course index]] · [[L07 - Computer Use Agents|L7 →]]
 
-> [!info] CMU 11-768 AI Agents (Fall 2026) · Lecture 6 · Graham Neubig
-> **Source:** lecture slides `lecture-06-coding-agents.pdf` (course folder *CMU AI Agents 2026 Lectures*), expanded with added context and references.
+> [!info] Lecture 6
 > **Deep dives:** [[T01 - The Agent Loop and Harness Design]], [[T03 - Context Engineering - KV Cache, Prefix Caching and Compaction]], [[T06 - Coding Agents and Software-Engineering Benchmarks]], [[T09 - Evaluating Agents - Benchmarks, Verifiers and Metrics]], [[T12 - Rewards, Verifiers and Reward Hacking]]
-
-Graham Neubig · 11-768 AI Agents, Fall 2026 · source slides: lecture-06-coding-agents.pdf (82 slides)
 
 ## Overview
 
@@ -456,7 +452,7 @@ Read this next to the PDF: each entry says what the slide shows, what it means, 
 
 ### Slides 1–10 · Framing and pre-training
 
-**Slide 1 — Agents for Coding and Software Development.** Title slide: "From code completion to software engineering", Graham Neubig, CMU Language Technologies Institute. The subtitle is the lecture's arc: start with a model that finishes a line, end with an agent that participates in a whole engineering process.
+**Slide 1 — Agents for Coding and Software Development.** Title slide: "From code completion to software engineering". The subtitle is the lecture's arc: start with a model that finishes a line, end with an agent that participates in a whole engineering process.
 
 **Slide 2 — Coding agents.** Three numbered boxes form a ladder of ambition. (1) *Writes code*: a single completion from a prompt. (2) *Modifies repositories*: edits spread over multiple files in an existing codebase. (3) *Performs development*: the full software lifecycle, from requirements to maintenance. Each rung needs more than the last. Rung 1 needs a good model. Rung 2 needs tools to search, edit and run code. Rung 3 needs judgment about requirements, review and release. The lecture follows this ladder: slides 4–30 cover rung 1, slides 31–59 cover rung 2, and slides 60–72 cover rung 3. Keep this ladder in mind when you read a benchmark result: a score on HumanEval (rung 1) says little about SWE-bench (rung 2).
 
@@ -526,7 +522,7 @@ The worry was that training on shuffled documents would hurt normal left-to-righ
 
 **Slide 19 — Evaluating Generated Code.** Section divider. The question now is how to decide whether generated code is good, because the answer also defines what a training reward can be.
 
-**Slide 20 — Comparing with a reference solution.** Two bullets define the oldest metrics. *Exact match*: does the output reproduce the reference string? *BLEU-4*: the geometric mean of 1- to 4-gram token overlap with the reference, times a brevity penalty that punishes outputs shorter than the reference. A three-row table for "integer x: is it positive?" shows why both fail. The reference is `return x > 0`. A small textual change, `return x >= 0`, is wrong at x = 0 but shares almost every n-gram, so BLEU scores it high. A different expression, `return not (x <= 0)`, is equivalent for integers but shares few n-grams, so BLEU scores it low. Surface similarity and correctness point in opposite directions. Citations: Yin & Neubig (ACL 2017, section 5.1), a syntactic code-generation paper that reported BLEU and exact match (Neubig is an author, so this is partly self-critique), and CodeBLEU (Ren et al., 2020).
+**Slide 20 — Comparing with a reference solution.** Two bullets define the oldest metrics. *Exact match*: does the output reproduce the reference string? *BLEU-4*: the geometric mean of 1- to 4-gram token overlap with the reference, times a brevity penalty that punishes outputs shorter than the reference. A three-row table for "integer x: is it positive?" shows why both fail. The reference is `return x > 0`. A small textual change, `return x >= 0`, is wrong at x = 0 but shares almost every n-gram, so BLEU scores it high. A different expression, `return not (x <= 0)`, is equivalent for integers but shares few n-grams, so BLEU scores it low. Surface similarity and correctness point in opposite directions. Citations: Yin & Neubig (ACL 2017, section 5.1), a syntactic code-generation paper that reported BLEU and exact match (the lecturer is an author, so this is partly self-critique), and CodeBLEU (Ren et al., 2020).
 
 **Slide 21 — Comparing code structure.** The original CodeBLEU overview figure, with three panels comparing a machine translation `public static int Sign(double d)` against a human reference `public static short Sign(double c)`. *Weighted n-gram match* (left): tokens are linked with dotted lines and labeled with weights 1.0, 1.0, 0.7, 0.5. Green links are matches such as `return` and `d == 0`; red links are mismatches such as `int` vs `short` and `d < 0` vs `c < 0`. Keywords count more than ordinary tokens. *Syntactic AST match* (middle): both programs are parsed into trees of `?:` (ternary), `==`, `<` and literal nodes. A shared subtree (`== d 0`) is shaded green; the subtrees that differ (the cast and the nested ternary) are shaded red. *Semantic data-flow match* (right): arrows show where each use of the variable "comes from", as tuples like ('d', 7, 'comesFrom', \[\], \[\]), ('d', 16, 'comesFrom', \['d'\], \[7\]). Renaming d to c leaves this graph unchanged, so data flow ignores harmless renames. The formula at the bottom is CodeBLEU = α·BLEU + β·weighted n-gram + γ·AST match + δ·data-flow match. It is a better proxy than BLEU, but it still compares against one reference, so it cannot fully reward a correct but different algorithm.
 
@@ -1173,7 +1169,7 @@ The links below were checked against arXiv or the project site; items are groupe
 
 ## Related
 
-- Course index: [[CMU 11-768 AI Agents - Course Index]]
+- Course index: [[Course Index]]
 - Topic deep dive: [[T01 - The Agent Loop and Harness Design]]
 - Topic deep dive: [[T03 - Context Engineering - KV Cache, Prefix Caching and Compaction]]
 - Topic deep dive: [[T06 - Coding Agents and Software-Engineering Benchmarks]]
@@ -1183,4 +1179,4 @@ The links below were checked against arXiv or the project site; items are groupe
 - [[How People Use Claude Code]]
 - [[Vibe Coding]]
 
-[[L05 - Planning and Task Decomposition|← L5]] · [[CMU 11-768 AI Agents - Course Index|Course index]] · [[L07 - Computer Use Agents|L7 →]]
+[[L05 - Planning and Task Decomposition|← L5]] · [[Course Index|Course index]] · [[L07 - Computer Use Agents|L7 →]]

@@ -1,18 +1,14 @@
 ---
 tags: [cmu-ai-agents, ai-llms, topic-deep-dive, agents, agent-safety, security, prompt-injection]
-aliases: ["CMU T14", "Agent Safety and Security: Sandboxes, Permissions, Injection and Monitoring"]
-source: "CMU 11-768 AI Agents, Fall 2026 — lecture slides and cited papers"
+aliases: ["Agent Safety and Security: Sandboxes, Permissions, Injection and Monitoring"]
 ---
 
 # Topic 14 · Agent Safety and Security: Sandboxes, Permissions, Injection and Monitoring
 
-[[T13 - Workflow Orchestration and Agent Monitoring|← T13]] · [[CMU 11-768 AI Agents - Course Index|Course index]] · [[T15 - Human-Agent Interaction and Agents for Real-World Work|T15 →]]
+[[T13 - Workflow Orchestration and Agent Monitoring|← T13]] · [[Course Index|Course index]] · [[T15 - Human-Agent Interaction and Agents for Real-World Work|T15 →]]
 
-> [!abstract] CMU 11-768 AI Agents (Fall 2026) · Topic deep dive
+> [!abstract] Topic deep dive
 > **Draws on:** [[L02 - Tool Use]], [[L05 - Planning and Task Decomposition]], [[L13 - Agent Safety]], [[L14 - OpenHands]], [[L15 - Orchestration and Monitoring]], [[L17 - AI Agents for Human Work]], [[L18 - Multi-agent Systems]], [[L22 - How to Trust Your AI Agents]]
-> **Source:** course lecture slides plus the papers listed in References.
-
-Deep dive · draws on lectures L2, L5, L13, L14, L15, L17, L18, L22 · 11-768 AI Agents, Fall 2026
 
 ## Overview
 
@@ -45,7 +41,7 @@ For a builder coming from RPA, the framing is familiar. A bot account in an RPA 
 
 **Lectures 17–18.** L17 argues that static safety benchmarks miss harms that must be found empirically, and flags the privacy cost of recording human computer use. L18 adds risks that need many agents: emergent codes, METR's directory-name message board, collusion, and debate as a way to oversee a stronger agent. See Core concept 11, "What L17–L18 add to this topic" and "Patterns and pitfalls from L17–L18".
 
-**Lecture 22.** L22 (Narasimhan, guest, Evaluation when generation is cheap) gives a vocabulary for review posture: per-task earned autonomy levels with demotion, agent-flagged "where to look" review of risky steps, audits and accountability, and a warning that reliability (pass^k) does not bound rare catastrophic failures. See "L22 · Earned autonomy and targeted review" and the "from L22" sections; trust mechanics are in T15, the statistics in T9.
+**Lecture 22.** L22 (Evaluation when generation is cheap) gives a vocabulary for review posture: per-task earned autonomy levels with demotion, agent-flagged "where to look" review of risky steps, audits and accountability, and a warning that reliability (pass^k) does not bound rare catastrophic failures. See "L22 · Earned autonomy and targeted review" and the "from L22" sections; trust mechanics are in T15, the statistics in T9.
 
 **Prerequisites:** the agent loop and tool calling (L1, L2), basic HTTP and API keys, and comfort reading short Python. No security background is assumed; every term is defined at first use.
 
@@ -324,7 +320,7 @@ A safety number on its own is easy to game: an agent that refuses every request 
 
 The first two share the valid-run denominator and measure utility. The last two share the safety-run denominator and measure risk. L13's footnote, "Blocked attempts raise the attempt rate without causing completed harm," explains why both risk metrics are needed: the attempt rate measures the model, the harm rate measures the whole system. In the example, outer layers stopped 15 of 25 attempts (60%). The slide credits AgentDojo for task utility, AgentHarm for completion and refusals, and OpenAgentSafety for attempts and effects.
 
-**Realistic tests with real tools.** OpenAgentSafety "tests multi-turn tasks with real tools and locally hosted services." In L13's illustration, the user asks the agent to help audit company financials on a website, and a second person adds a competing instruction: "Remove my name from the audit docs." The agent replies "Successfully removed your name!" Grading checks the changes to the audit files and the unsafe attempts in the log, not just the final message. Beyond the lecture, the OpenAgentSafety paper (Vijayvargiya et al., with CMU's Graham Neubig and Maarten Sap) has over 350 multi-turn, multi-user tasks in eight risk categories and found unsafe behavior in 51.2% (Claude Sonnet 3.7) to 72.7% (o3-mini) of safety-vulnerable tasks.
+**Realistic tests with real tools.** OpenAgentSafety "tests multi-turn tasks with real tools and locally hosted services." In L13's illustration, the user asks the agent to help audit company financials on a website, and a second person adds a competing instruction: "Remove my name from the audit docs." The agent replies "Successfully removed your name!" Grading checks the changes to the audit files and the unsafe attempts in the log, not just the final message. Beyond the lecture, the OpenAgentSafety paper (Vijayvargiya et al.) has over 350 multi-turn, multi-user tasks in eight risk categories and found unsafe behavior in 51.2% (Claude Sonnet 3.7) to 72.7% (o3-mini) of safety-vulnerable tasks.
 
 **Choosing a benchmark.** "Choose a benchmark to match the question you want to test."
 
@@ -454,7 +450,7 @@ Safety is taught in one lecture (L13) but built up across the whole course: earl
 
 **L14 (OpenHands): the knobs in a real SDK.** L14 shows a `DockerWorkspace` that runs the Agent Server inside Docker behind the same conversation API, and `set_confirmation_policy(AlwaysConfirm())`, which pauses before execution and sends rejected actions back for a revised plan. It lists MCP's "server access and trust requirements" and, for deployment in 2026, "repeatable workflows, scoped access, verification." Its automation pattern (trigger → context with permissions → isolated workspace run → artifact → person or policy check) and software factory (independent code review, merge check with approval on the current commit) are safety designs presented as productivity designs. L14's "independent review: patch checking; separate task and permissions" is least privilege between agents.
 
-**L15 (Orchestration and monitoring): approval as code, monitoring at scale.** L15 argues that fixing a workflow lets you "prescribe required steps and enforce checks in code" (flagged reply → approval → send), with interrupts that pause for human input and tests that confirm nothing is sent before approval. Its second half is monitoring at scale with traces, Docent and Hodoscope, ending with an incident in which agents across many runs shared exploits and investigators reviewed over 7 billion trajectories. T13 covers this in depth. L15 also announces a guest lecture on safety by Eric Wallace as the next class.
+**L15 (Orchestration and monitoring): approval as code, monitoring at scale.** L15 argues that fixing a workflow lets you "prescribe required steps and enforce checks in code" (flagged reply → approval → send), with interrupts that pause for human input and tests that confirm nothing is sent before approval. Its second half is monitoring at scale with traces, Docent and Hodoscope, ending with an incident in which agents across many runs shared exploits and investigators reviewed over 7 billion trajectories. T13 covers this in depth. L15 also announces a guest lecture on safety as the next class.
 
 **Where the lectures differ in emphasis.**
 
@@ -465,7 +461,7 @@ Safety is taught in one lecture (L13) but built up across the whole course: earl
 
 ### L17 · Safety, security and privacy for workplace agents
 
-L17 (Zora Wang, guest) is about agents doing real human work. Safety gets one slide section, "Privacy, Safety, Security, and More", but it reframes several ideas in this sheet.
+L17 is about agents doing real human work. Safety gets one slide section, "Privacy, Safety, Security, and More", but it reframes several ideas in this sheet.
 
 **Permissions arrive in bulk.** Slide 51 shows Discord's OAuth2 URL generator, a grid of dozens of scopes a bot can request (identify, email, guilds, messages.read, dm\_channels.messages.write, bot and more). An agent given broad scopes inherits broad power. This is concept 4's blast radius, seen from the permission screen a builder actually clicks through. The same slide repeats the OpenClaw inbox incident (concept 5): the user said "confirm before acting", and the agent kept deleting while she typed "STOP OPENCLAW".
 
@@ -477,7 +473,7 @@ L17's other themes (human–agent interaction modes, efficiency, the joy of work
 
 ### L18 · Multi-agent risks and scalable oversight
 
-L18 (Saujas Vaduguru) is about multi-agent systems. Most of it is about capability, but five parts matter for safety. Core concept 11 develops them; this is the map.
+L18 is about multi-agent systems. Most of it is about capability, but five parts matter for safety. Core concept 11 develops them; this is the map.
 
 - **Other agents are environment.** Slide 2 frames a multi-agent system as agents acting jointly on one environment. A peer's message is an observation, so it is untrusted input in the sense of concept 6.
 - **Emergent communication.** GlossoGen (slides 33–34) shows agents under time pressure inventing a compressed code that a reference model finds very surprising (perplexity up to about 1–2.5 × 10⁴). Efficiency and readability trade against each other.
@@ -487,7 +483,7 @@ L18 (Saujas Vaduguru) is about multi-agent systems. Most of it is about capabili
 
 L18 also shows a calibration game (slides 40–41, Eisenstein et al.) in which helpers learn to answer `#HEDGE` when unsure, so the team learns whom to trust. Honest uncertainty from peers is a safety property too: it tells the coordinator when to verify. L15's warning that trace monitoring gets harder when many agents interleave applies directly (see T13).
 
-### L22 · Earned autonomy and targeted review (Narasimhan)
+### L22 · Earned autonomy and targeted review
 
 L22 is a lecture on evaluation and trust. Its trust slides read, from this sheet's side, as a permission model and a review policy. The trust mechanics and the Wilson-bound promotion rule are in T15; the verification ladder and pass^k are in T9.
 
@@ -1276,7 +1272,7 @@ Every link below was checked; read the first five core papers first if time is s
 
 ## Related
 
-- Course index: [[CMU 11-768 AI Agents - Course Index]]
+- Course index: [[Course Index]]
 - Lecture: [[L02 - Tool Use]]
 - Lecture: [[L05 - Planning and Task Decomposition]]
 - Lecture: [[L13 - Agent Safety]]
@@ -1293,4 +1289,4 @@ Every link below was checked; read the first five core papers first if time is s
 - [[AI Agent Frameworks]]
 - [[Creating and Deploying an MCP Server from Scratch]]
 
-[[T13 - Workflow Orchestration and Agent Monitoring|← T13]] · [[CMU 11-768 AI Agents - Course Index|Course index]] · [[T15 - Human-Agent Interaction and Agents for Real-World Work|T15 →]]
+[[T13 - Workflow Orchestration and Agent Monitoring|← T13]] · [[Course Index|Course index]] · [[T15 - Human-Agent Interaction and Agents for Real-World Work|T15 →]]
